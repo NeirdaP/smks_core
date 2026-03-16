@@ -1,5 +1,6 @@
 from enum import Enum
 
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.smks_utils.colors import Color
 
 
@@ -83,3 +84,30 @@ class MayaColor(Enum):
     LIGHT_FADE_BLUE = Color(0.19, 0.40, 0.63)
     PURPLE = Color(0.43, 0.19, 0.63)
     MAUVE = Color(0.63, 0.19, 0.42)
+
+
+class RigMode:
+    """Types of RigModes"""
+    DEFAULT = 0
+    PARENT_CONSTRAINT = 0
+    CONNECTION = 1
+    HIERARCHY = 2
+
+
+class RigModeName(Enum):
+    HIERARCHY = 'hierarchy'
+    CONNECTION = 'connection'
+    PARENT_CONSTRAINT = MayaXform.PARENT_CONSTRAINT.value
+    POINT_CONSTRAINT = MayaXform.POINT_CONSTRAINT.value
+    ORIENT_CONSTRAINT = MayaXform.ORIENT_CONSTRAINT.value
+    POINT_AND_ORIENT = 'point_and_orient'
+
+
+class AnimTypes:
+    FK = 'fk'
+    IK = 'ik'
+    BLEND = 'blend'
+    BEND = 'bend'
+    MICRO = 'micro'
+    SWITCH = 'switch'
+    SPECIAL = 'special'

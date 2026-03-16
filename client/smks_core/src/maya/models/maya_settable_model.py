@@ -17,7 +17,7 @@ from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
-from smks_core.src.maya.rigging.enums import RigModeName
+from smks_core.src.maya.core.enums import RigModeName
 
 
 class MayaSettableModel(MayaReadOnlyModel):

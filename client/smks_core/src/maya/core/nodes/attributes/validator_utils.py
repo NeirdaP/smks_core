@@ -11,12 +11,8 @@ from maya import cmds
 from smks_core.src.smks_utils.python import check_types
 
 # ─────────────────────────────────────────────────────────────
-# Pymonk
-from pymonk.src.core.exceptions.limb_models import LimbModelMultiAttributeError
-
-# ─────────────────────────────────────────────────────────────
 # Local Relative Imports
-from .exceptions import LockedMayaAttributeError
+from .exceptions import LockedMayaAttributeError, NonMultiAttributeError
 from .enums import MayaAttrArg
 from .new_attribute_settings import NewAttributeSettings
 
@@ -102,7 +98,7 @@ def ensure_expected_multi_state(maya_attribute: str,
     expected_multi_state = attribute_settings.multi
     is_multi = is_multi_attribute(maya_attribute)
     if is_multi != expected_multi_state:
-        raise LimbModelMultiAttributeError(
+        raise NonMultiAttributeError(
                 f"Expected {expected_multi_state}, got {maya_attribute} with "
                 f"state multi={is_multi}.")
 

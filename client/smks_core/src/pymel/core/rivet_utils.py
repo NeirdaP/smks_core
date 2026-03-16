@@ -19,7 +19,7 @@ from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_AIM_AXIS)
-from smks_core.src.maya.rigging.enums import RigModeName
+from smks_core.src.maya.core.enums import RigModeName
 from smks_core.src.maya.rigging.rivet import (create_loft,
                                               get_curve_from_mesh_edge,
                                               create_tmp_curve,

@@ -2,8 +2,7 @@ from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
-from smks_core.src.maya.rigging.enums import RigModeName
-
+from smks_core.src.maya.core.enums import RigModeName
 
 RASTER_EXTS = ('png', 'bmp', 'tif', 'tiff', 'gif', 'jpg', 'jpeg')
 VECTOR_EXTS = ('svg', 'eps', 'pdf', 'ai', 'dxf')
