@@ -1,8 +1,12 @@
 import pprint
+
+from maya import cmds
+
+import pymel.core as pm
+
+# Core - Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-import maya.cmds as mc
-import pymel.core as pm
 
 
 def get_interesting_states():
@@ -23,7 +27,7 @@ def get_interesting_states():
         info = None
         for item in items:
             LOGGER.info('{}- {}'.format(SPACE, item))
-            # new_info = mc.getAttr(
+            # new_info = cmds.getAttr(
             #     '.'.join([item, 'isHistoricallyInteresting']))
             new_info = item.isHistoricallyInteresting.get()
             if new_info == 0 and _typ not in non_interesting_types:
@@ -61,7 +65,7 @@ def make_interesting(state=True):
         if pm.objectType(item) not in exceptions:
             try:
                 tried += 1
-                # mc.setAttr(
+                # cmds.setAttr(
                 #     '{}.isHistoricallyInteresting'.format(item), state)
                 item.isHistoricallyInteresting.set(state)
                 succeeded += 1
@@ -92,14 +96,14 @@ def get_history_deformers(item, envelope_attributes=False):
 
 
 def get_deform_history(item, indent=0):
-    history_nodes = mc.listHistory(item, levels=0, allConnections=True)
-    future_history_nodes = mc.listHistory(item, levels=0, future=True,
+    history_nodes = cmds.listHistory(item, levels=0, allConnections=True)
+    future_history_nodes = cmds.listHistory(item, levels=0, future=True,
                                           allConnections=True)
-    # input_connections = mc.listConnections(
+    # input_connections = cmds.listConnections(
     #     item, source=True, destination=False)
     # input_type_exceptions = ('displayLayer', )
     # output_type_exceptions = ('transferAttributes', )
-    # shapes = mc.listRelatives(item, shapes=True)
+    # shapes = cmds.listRelatives(item, shapes=True)
     # LOGGER.debug('{}shapes: {}'.format(SPACE * (indent), shapes))
     real_history_nodes = []
     for node in history_nodes:
@@ -108,7 +112,7 @@ def get_deform_history(item, indent=0):
         #     if node in input_connections:
         #         if shapes:
         #             if node not in shapes:
-        #                 if mc.objectType(node) not in input_type_exceptions:
+        #                 if cmds.objectType(node) not in input_type_exceptions:
         #                     real_history_nodes.append(node)
         real_history_nodes.append(node)
     for node in future_history_nodes:

@@ -1,11 +1,11 @@
-from maya import cmds as mc
+from maya import cmds
 
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.nodes.constraints.constants import CONSTRAINT_TYPES
 
 
 def get_constraint_leaders(constraint):
-    connections = mc.listConnections('{}.target'.format(constraint))
+    connections = cmds.listConnections('{}.target'.format(constraint))
     leaders = []
     for connection in connections:
         if connection != constraint and connection not in leaders:
@@ -16,7 +16,7 @@ def get_constraint_leaders(constraint):
 
 def get_constraints_leaders(constraints=None):
     if not constraints:
-        constraints = mc.ls(type='constraint', sl=True)
+        constraints = cmds.ls(type='constraint', sl=True)
     leaders = []
     for constraint in constraints:
         leaders += get_constraint_leaders(constraint)
@@ -33,5 +33,5 @@ def get_all_constraints():
     """."""
     constraints = []
     for c_type in CONSTRAINT_TYPES:
-        constraints.extend(mc.ls(type='{}Constraint'.format(c_type)))
+        constraints.extend(cmds.ls(type='{}Constraint'.format(c_type)))
     return constraints

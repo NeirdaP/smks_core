@@ -40,11 +40,11 @@ def create_fk_pv(jnts, base_name):
     if len(jnts) != 3:
         raise RuntimeError('Please provide 3 joints.')
 
-    # length1 = mc.getAttr('{}.tx'.format(jnts[1]))
+    # length1 = cmds.getAttr('{}.tx'.format(jnts[1]))
     length1 = jnts[1].tx.get()
-    # length2 = mc.getAttr('{}.tx'.format(jnts[2]))
+    # length2 = cmds.getAttr('{}.tx'.format(jnts[2]))
     length2 = jnts[2].tx.get()
-    # scale_factor = mc.getAttr('{}.radius'.format(jnts[1]))
+    # scale_factor = cmds.getAttr('{}.radius'.format(jnts[1]))
     scale_factor = jnts[1].radius.get()
 
     side = None
@@ -61,7 +61,7 @@ def create_fk_pv(jnts, base_name):
     LOGGER.debug('{}weight_aliases:'.format(SPACE * 2))
     for alias, weight in zip(weight_aliases, [abs(length2), abs(length1)]):
         LOGGER.debug('{}- {}: {}'.format(SPACE * 2, alias, weight))
-        # mc.setAttr('{}.{}'.format(pt_const, alias), weight)
+        # cmds.setAttr('{}.{}'.format(pt_const, alias), weight)
         alias.set(weight)
 
     pm.aimConstraint(
@@ -70,11 +70,11 @@ def create_fk_pv(jnts, base_name):
     pm.parent(middle_loc, system_grp)
 
     offset = length1 + length2
-    # mc.setAttr('{}.tx'.format(fk_pv), abs(offset))
+    # cmds.setAttr('{}.tx'.format(fk_pv), abs(offset))
     fk_pv.tx.set(abs(offset))
-    # fk_pv_shape = mc.listRelatives(fk_pv, s=True)[0]
+    # fk_pv_shape = cmds.listRelatives(fk_pv, s=True)[0]
     fk_pv_shapes = fk_pv.getShapes()
-    # mc.setAttr('{}.localScale'.format(fk_pv_shape), *(scale_factor, ) * 3)
+    # cmds.setAttr('{}.localScale'.format(fk_pv_shape), *(scale_factor, ) * 3)
     for shape in fk_pv_shapes:
         shape.localScale.set(*(scale_factor, ) * 3)
     return fk_pv
@@ -83,8 +83,8 @@ def create_fk_pv(jnts, base_name):
 def create_ik_pv(fk_pv, anim_grp):
     matrix = pm.xform(fk_pv, q=True, ws=True, matrix=True)
     ik_pv_name = fk_pv.replace('fk_', 'ik_')
-    # fk_pv_shape = mc.listRelatives(fk_pv, s=True)[0]
-    # scale_factor = mc.getAttr('{}.lsx'.format(fk_pv_shape))
+    # fk_pv_shape = cmds.listRelatives(fk_pv, s=True)[0]
+    # scale_factor = cmds.getAttr('{}.lsx'.format(fk_pv_shape))
     scale_factor = fk_pv.getShapes()[0].lsx.get()
     ik_pv = create_controller(ik_pv_name,
                               shape_preset=ShapePreset.SPHERE,
@@ -188,8 +188,8 @@ def rig_ik_chain(ik_jnts, ik_pv, base_name):
     matrix_source = end_jnt
     if 'Foot' in anim:
         matrix_source = null
-    # matrix = mc.xform(matrix_source, q=True, ws=True, matrix=True)
-    # mc.xform(anim, ws=True, matrix=matrix)
+    # matrix = cmds.xform(matrix_source, q=True, ws=True, matrix=True)
+    # cmds.xform(anim, ws=True, matrix=matrix)
     hps_tools.mimic_matrix(matrix_source, anim)
 
     LOGGER.debug('ik_handle: {}'.format(ik_handle))
@@ -199,14 +199,14 @@ def rig_ik_chain(ik_jnts, ik_pv, base_name):
     pm.parent(ik_handle, anim, absolute=True)
     pm.poleVectorConstraint(ik_pv, ik_handle)
 
-    # mc.setAttr('{}.v'.format(ik_handle), False)
+    # cmds.setAttr('{}.v'.format(ik_handle), False)
     ik_handle.v.set(False)
 
     return ik_handle, anim
 
 
 def rig_ik_hand(hand_jnt, anim):
-    # hand_offset = mc.getAttr('{}.t'.format(hand_jnt))[0]
+    # hand_offset = cmds.getAttr('{}.t'.format(hand_jnt))[0]
     hand_offset = hand_jnt.t.get()
     # offset = [a * b for a, b in zip(main_axis, hand_offset)]
     # LOGGER.debug('{}offset: {}'.format(SPACE, offset))
@@ -214,7 +214,7 @@ def rig_ik_hand(hand_jnt, anim):
     end_jnt = hps_tools.create_joint('{}_end'.format(hand_jnt))
     hps_tools.place_like_jnt(end_jnt, hand_jnt)
     pm.parent(end_jnt, hand_jnt)
-    # mc.setAttr('{}.t'.format(end_jnt), *hand_offset)
+    # cmds.setAttr('{}.t'.format(end_jnt), *hand_offset)
     end_jnt.t.set(hand_offset)
     ik_handle, effector = pm.ikHandle(
         solver='ikSCsolver', sj=hand_jnt, ee=end_jnt, n='{}_ik_handle'.format(
@@ -222,7 +222,7 @@ def rig_ik_hand(hand_jnt, anim):
     LOGGER.debug('{}ik_handle: {}'.format(SPACE, ik_handle))
     LOGGER.debug('{}effector: {}'.format(SPACE, effector))
     pm.parent(ik_handle, anim, absolute=True)
-    # mc.setAttr('{}.v'.format(ik_handle), False)
+    # cmds.setAttr('{}.v'.format(ik_handle), False)
     ik_handle.v.set(False)
 
 
@@ -245,9 +245,9 @@ def connect_foot_roll_bank(
                 dest_name = 'neg'
             core_name = '_'.join([base_name, dest_name, attr_name])
             cnd = pm.createNode('condition', n='{}_cnd'.format(core_name))
-            # mc.setAttr('{}.operation'.format(cnd), 2)
+            # cmds.setAttr('{}.operation'.format(cnd), 2)
             cnd.operation.set(2)
-            # mc.setAttr('{}.colorIfFalse'.format(cnd), 0, 0, 0)
+            # cmds.setAttr('{}.colorIfFalse'.format(cnd), 0, 0, 0)
             cnd.colorIfFalse.set(0, 0, 0)
             mult = pm.createNode(
                 'multDoubleLinear', n='{}_cnd'.format(core_name))
@@ -258,7 +258,7 @@ def connect_foot_roll_bank(
             mult.input2.set(
                 1 if attr == foot_bank and 'Right' in base_name else -1)
             # else:
-            #     # mc.setAttr('{}.input2'.format(mult), -1)
+            #     # cmds.setAttr('{}.input2'.format(mult), -1)
             #     mult.input2.set(-1)
             pm.connectAttr(mult.output, '{}.r{}'.format(rf, dest))
 
@@ -291,7 +291,7 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
 
     # Set Handles Visibility
     for handle in (ik_handle, toes_ik_handle, end_ik_handle):
-        # mc.setAttr('{}.v'.format(handle), False)
+        # cmds.setAttr('{}.v'.format(handle), False)
         handle.v.set(False)
 
     # Create Reverse Foot Joints
@@ -314,7 +314,7 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
         rf_inv_jnt = hps_tools.create_joint('{}{}_inv_rf'.format(
             foot_jnt, name))
         pm.parent(rf_inv_jnt, rf_jnt, r=True)
-        # mc.setAttr('{}.jox'.format(rf_jnt), 180)
+        # cmds.setAttr('{}.jox'.format(rf_jnt), 180)
         rf_inv_jnts.append(rf_inv_jnt)
         rf_jnts.append(rf_jnt)
     swing_rf, heel_rf, in_rf, out_rf = rf_jnts
@@ -346,7 +346,7 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
     pm.parent(ik_handle, foot_rf, absolute=True)
     pm.parent(toes_ik_handle, ball_rf, absolute=True)
     pm.parent(end_ik_handle, toes_rf, absolute=True)
-    # end_rf = mc.parent(end_rf, anim, absolute=True)[0]
+    # end_rf = cmds.parent(end_rf, anim, absolute=True)[0]
 
     # Create Reverse Foot Attributes
     add_separator(anim, 'foot_ctrls')
@@ -377,7 +377,7 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
             'multDoubleLinear',
             n='{}_swing_inv_mult'.format(base_name))
         pm.connectAttr(foot_swing, '{}.input1'.format(mult))
-        # mc.setAttr('{}.input2'.format(mult), -1)
+        # cmds.setAttr('{}.input2'.format(mult), -1)
         mult.input2.set(-1)
         pm.connectAttr(mult.output, swing_rf.ry)
 
@@ -388,7 +388,7 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
         ['heel_offset', heel_rf, heel_inv_rf, 'z'],
         ['in_offset', in_rf, in_inv_rf, 'x'],
         ['out_offset', out_rf, out_inv_rf, 'x'])
-    # anim_null = mc.listRelatives(anim, p=True)[0]
+    # anim_null = cmds.listRelatives(anim, p=True)[0]
     anim_null = anim.getParent()
     add_separator(anim_null, 'reverse_foot_settings')
     for attr_name, rf, inv_rf, axis in settings:
@@ -396,7 +396,7 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
         pm.connectAttr(attr, '{}.t{}'.format(rf, axis))
         mult = pm.createNode('multDoubleLinear', n='{}_mult'.format(inv_rf))
         pm.connectAttr(attr, mult.input1)
-        # mc.setAttr('{}.input2'.format(mult), -1)
+        # cmds.setAttr('{}.input2'.format(mult), -1)
         mult.input2.set(-1)
         pm.connectAttr(mult.output, '{}.t{}'.format(inv_rf, axis))
         attrs.append(attr)

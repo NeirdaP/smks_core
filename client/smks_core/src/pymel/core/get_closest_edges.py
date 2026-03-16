@@ -1,76 +1,76 @@
-import maya.cmds as mc
+from maya import cmds
 
 from .rivet_utils import create_rivet
 
 
 def get_closest_face(ref_item, geometry):
-    if mc.objExists(ref_item) == 0:
+    if cmds.objExists(ref_item) == 0:
         raise NameError("Given ref_item '{}' does not exist".format(ref_item))
 
-    locator = mc.spaceLocator(name='{}_tmp_loc'.format(ref_item))
-    mc.parentConstraint(ref_item, locator)
-    locator_shape = mc.listRelatives(locator, s=True)[0]
+    locator = cmds.spaceLocator(name='{}_tmp_loc'.format(ref_item))
+    cmds.parentConstraint(ref_item, locator)
+    locator_shape = cmds.listRelatives(locator, s=True)[0]
 
-    poly_mesh_shape = mc.listRelatives(geometry, s=True)[0]
+    poly_mesh_shape = cmds.listRelatives(geometry, s=True)[0]
 
-    closest_point_node = mc.createNode('closestPointOnMesh')
+    closest_point_node = cmds.createNode('closestPointOnMesh')
 
-    mc.connectAttr(
+    cmds.connectAttr(
         '{}.worldPosition[0]'.format(locator_shape),
         '{}.inPosition'.format(closest_point_node)
     )
-    mc.connectAttr(
+    cmds.connectAttr(
         '{}.worldMesh[0]'.format(poly_mesh_shape),
         '{}.inMesh'.format(closest_point_node)
     )
 
-    face_index = mc.getAttr(
+    face_index = cmds.getAttr(
         '{}.closestFaceIndex'.format(closest_point_node)
     )
 
     face = '{}.f[{}]'.format(geometry, face_index)
 
-    mc.delete(locator, closest_point_node)
+    cmds.delete(locator, closest_point_node)
 
     return face
 
-    mc.select(face, replace=True)
+    cmds.select(face, replace=True)
 
-    logger.debug(mc.xform(face, q=True, ws=True, t=True))
+    logger.debug(cmds.xform(face, q=True, ws=True, t=True))
 
 
 def get_closest_edges(ref_item, geometry):
     face = get_closest_face(ref_item, geometry)
 
-    # vertices_collapsed = mc.polyListComponentConversion(
+    # vertices_collapsed = cmds.polyListComponentConversion(
     #     face, fromFace=True, toVertex=True
     # )
-    # vertices = mc.ls(vertices_collapsed, fl=True)
+    # vertices = cmds.ls(vertices_collapsed, fl=True)
     # logger.debug( 'vertices: {}'.format(vertices)
 
-    edges_collapsed = mc.polyListComponentConversion(
+    edges_collapsed = cmds.polyListComponentConversion(
         face, fromFace=True, toEdge=True
     )
-    edges = mc.ls(edges_collapsed, fl=True)
+    edges = cmds.ls(edges_collapsed, fl=True)
 
     closest_edges = []
     used_vertices = []
     for edge in edges:
-        vertices_collapsed = mc.polyListComponentConversion(
+        vertices_collapsed = cmds.polyListComponentConversion(
             edge, fromEdge=True, toVertex=True)
-        vertex1, vertex2 = mc.ls(vertices_collapsed, fl=True)
+        vertex1, vertex2 = cmds.ls(vertices_collapsed, fl=True)
         if vertex1 not in used_vertices and vertex2 not in used_vertices:
             used_vertices.extend([vertex1, vertex2])
             closest_edges.append(edge)
-    mc.select(closest_edges, replace=True)
+    cmds.select(closest_edges, replace=True)
     return closest_edges
 
 
 def create_closest_rivet(ref_item, geometry, auto_parent=False):
-    if mc.objExists(ref_item) == 0:
+    if cmds.objExists(ref_item) == 0:
         raise NameError(f"Given ref_item '{ref_item}' does not exist")
 
-    if mc.objExists(geometry) == 0:
+    if cmds.objExists(geometry) == 0:
         raise NameError(f"Given geometry '{geometry}' does not exist")
 
     closest_edges = get_closest_edges(ref_item, geometry)
@@ -79,4 +79,4 @@ def create_closest_rivet(ref_item, geometry, auto_parent=False):
 
     auto_parent = True  # tmp
     if auto_parent:
-        mc.parent(ref_item, new_rivet)
+        cmds.parent(ref_item, new_rivet)

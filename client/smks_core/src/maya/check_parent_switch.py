@@ -1,8 +1,8 @@
-import maya.cmds as mc
+from maya import cmds
 
 
 def check_parent_switch(item, ref_item):
-    mc.select(cl=True)
+    cmds.select(cl=True)
 
     master_items = get_parent_nulls(item)
     for i in master_items:
@@ -14,12 +14,12 @@ def get_parent_nulls(item):
     parent_nulls = []
 
     # get parent null
-    parent = mc.listRelatives(item, p=True)[0]
+    parent = cmds.listRelatives(item, p=True)[0]
 
     if not parent:
         raise RuntimeError('No parent found from item: {}'.format(item))
 
-    input_connections = mc.listConnections(parent, p=False, s=True)
+    input_connections = cmds.listConnections(parent, p=False, s=True)
     # logger.debug('{}input_connections:')
     # for input_connection in input_connections:
     #     logger.debug('{}  - {}'.format(input_connection))
@@ -29,12 +29,12 @@ def get_parent_nulls(item):
     constraint_types = ['parentConstraint', 'orientConstraint',
                         'pointConstraint', 'scaleConstraint']
     for input_connection in input_connections:
-        if mc.objectType(input_connection) in constraint_types:
+        if cmds.objectType(input_connection) in constraint_types:
             if input_connection not in input_constraints:
                 input_constraints.append(input_connection)
 
     for input_constraint in input_constraints:
-        connections = mc.listConnections(f'{input_constraint}.target')
+        connections = cmds.listConnections(f'{input_constraint}.target')
         clean_connections = set(connections)
         for connection in clean_connections:
             if connection != input_constraint:
@@ -51,18 +51,18 @@ def mimic_xform(source_transform, destination_transform):
 
         # Rotates
         ref_item_rot = get_xform(destination_transform, 'ro')
-        mc.xform(destination_transform, ws=True, ro=ref_item_rot)
+        cmds.xform(destination_transform, ws=True, ro=ref_item_rot)
         get_xform(destination_transform, 'ro')
 
         # Scales
         ref_item_scl = get_xform(destination_transform, 's')
-        mc.xform(destination_transform, ws=True, s=ref_item_scl)
+        cmds.xform(destination_transform, ws=True, s=ref_item_scl)
         get_xform(destination_transform, 's')
 
 
 def get_xform(transform, xform_type):
-    return mc.xform(transform, **{'q': True, 'ws': True, xform_type: True})
+    return cmds.xform(transform, **{'q': True, 'ws': True, xform_type: True})
 
 
 def set_xform(transform, xform_type, values):
-    return mc.xform(transform, **{'ws': True, xform_type: values})
+    return cmds.xform(transform, **{'ws': True, xform_type: values})

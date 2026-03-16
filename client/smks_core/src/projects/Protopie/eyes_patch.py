@@ -10,17 +10,17 @@ def karlab_patch():
 
 
 def supatch():
-    import maya.cmds as mc
+    from maya import cmds
     for side in 'LR':
         aim = '_'.join(['AimEye', side])
-        new_up = mc.duplicate(aim, n='_'.join(['UpEye', side]), rr=True)[0]
-        mc.parent(new_up, aim)
-        mc.xform(new_up, r=True, t=(0, 30, 0))
+        new_up = cmds.duplicate(aim, n='_'.join(['UpEye', side]), rr=True)[0]
+        cmds.parent(new_up, aim)
+        cmds.xform(new_up, r=True, t=(0, 30, 0))
         aim_constraint = 'FKAimEye_{}_aimConstraint1'.format(side)
-        mc.setAttr('.'.join([aim_constraint, 'worldUpType']), 1)
-        mc.setAttr('.'.join([aim_constraint, 'upVector']), 0, 1, 0)
-        mc.aimConstraint(aim_constraint, e=True, worldUpObject=new_up)
+        cmds.setAttr('.'.join([aim_constraint, 'worldUpType']), 1)
+        cmds.setAttr('.'.join([aim_constraint, 'upVector']), 0, 1, 0)
+        cmds.aimConstraint(aim_constraint, e=True, worldUpObject=new_up)
         attr_name = 'up_display'
-        mc.addAttr(aim, attributeType='bool', longName=attr_name, k=True)
+        cmds.addAttr(aim, attributeType='bool', longName=attr_name, k=True)
         display_attr = '.'.join([aim, attr_name])
-        mc.connectAttr(display_attr, '.'.join([new_up, 'v']))
+        cmds.connectAttr(display_attr, '.'.join([new_up, 'v']))

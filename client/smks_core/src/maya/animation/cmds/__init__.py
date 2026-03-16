@@ -1,4 +1,4 @@
-from maya import cmds as mc
+from maya import cmds
 
 from smks_core.src.maya.decorators import undoable
 
@@ -7,5 +7,5 @@ from smks_core.src.maya.decorators import undoable
 def offset_time_range(offset_value):
     for param in ('minTime', 'maxTime', 'animationStartTime',
                   'animationEndTime'):
-        value = mc.playbackOptions(**{'query': True, param: True})
-        mc.playbackOptions(**{param: value + offset_value})
+        value = cmds.playbackOptions(**{'query': True, param: True})
+        cmds.playbackOptions(**{param: value + offset_value})

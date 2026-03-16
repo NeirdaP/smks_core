@@ -1,5 +1,7 @@
+from maya import cmds
+
 import pymel.core as pm
-from maya import cmds as mc
+
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.indent import Indent
 
@@ -32,13 +34,13 @@ def get_set_members(set_name, recursive=True, recursive_members=[]):
 
 def get_containing_sets(item=None):
     if not item:
-        item = mc.ls(sl=True)[0]
+        item = cmds.ls(sl=True)[0]
 
-    all_sets = mc.ls(type='objectSet')
+    all_sets = cmds.ls(type='objectSet')
 
     containing_sets = []
     for selection_set in all_sets:
-        if mc.sets(item, im=selection_set):
+        if cmds.sets(item, im=selection_set):
             containing_sets.append(selection_set)
 
     if not containing_sets:
@@ -56,11 +58,11 @@ def get_non_set_members_by_pattern(
         patterns=('*anim', 'facial:*anim'), select=False, indent=0):
     ind = Indent(indent)
     non_set_members = []
-    for anim in mc.ls(patterns):
+    for anim in cmds.ls(patterns):
         containing_sets = get_containing_sets(anim)
         if not containing_sets:
             non_set_members.append(anim)
     if select:
-        mc.select(non_set_members, r=True)
+        cmds.select(non_set_members, r=True)
 
     return non_set_members

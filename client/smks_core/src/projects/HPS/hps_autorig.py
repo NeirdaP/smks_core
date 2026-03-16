@@ -127,11 +127,11 @@ class HpsAutoRig(AutoRig):
                 status='Rigging Roll Bone {}/{}... ({})'.format(
                     self.progress, len(self.roll_jnts), roll_jnt))
             LOGGER.debug('{}- {}'.format(SPACE, roll_jnt))
-            # roll_parent = mc.listRelatives(roll_jnt, p=True)[0]
+            # roll_parent = cmds.listRelatives(roll_jnt, p=True)[0]
             roll_parent = roll_jnt.getParent()
             LOGGER.debug('{}roll_parent: {}'.format(SPACE * 2, roll_parent))
 
-            # roll_drivers = mc.listRelatives(roll_parent, c=True)
+            # roll_drivers = cmds.listRelatives(roll_parent, c=True)
             roll_drivers = roll_parent.getChildren()
             for exception in self.roll_exceptions:
                 if exception in roll_drivers:
@@ -149,7 +149,7 @@ class HpsAutoRig(AutoRig):
             if self.foot in roll_driver:
                 pma = pm.createNode(
                     'plusMinusAverage', n='{}_pma'.format(roll_jnt))
-                # mc.setAttr("{}.operation".format(pma), 3)
+                # cmds.setAttr("{}.operation".format(pma), 3)
                 pma.operation.set(3)
                 for i, axis in enumerate('xy'):
                     pm.connectAttr(
@@ -215,9 +215,9 @@ class HpsAutoRig(AutoRig):
                                                    scale_factor,
                                                    scale_factor))
 
-            # anim = mc.parent(anim, anim_null)[0]
+            # anim = cmds.parent(anim, anim_null)[0]
             pm.parent(anim, anim_null)
-            # anim_null = mc.parent(anim_null, anim_input_null)[0]
+            # anim_null = cmds.parent(anim_null, anim_input_null)[0]
             pm.parent(anim_null, anim_input_null)
             LOGGER.debug('{}input_jnt: {}'.format(SPACE * 2, input_jnt))
             LOGGER.debug('{}anim_input_null: {}'.format(
@@ -248,7 +248,7 @@ class HpsAutoRig(AutoRig):
                     place_like_jnt(ik_fingers_jnt, jnt)
                     anim_grp = get_system_grp(f'{jnt}_anim_grp')
                     self.anim_grps[jnt] = anim_grp
-                    # ik_fingers_jnt = mc.parent(ik_fingers_jnt, anim_grp)[0]
+                    # ik_fingers_jnt = cmds.parent(ik_fingers_jnt, anim_grp)[0]
                     pm.parent(ik_fingers_jnt, anim_grp)
 
             # connect attributes
@@ -323,9 +323,9 @@ class HpsAutoRig(AutoRig):
             return
 
         # Get Hips informations
-        # hips_anim_parent = mc.listRelatives(hips_anim, p=True)[0]
+        # hips_anim_parent = cmds.listRelatives(hips_anim, p=True)[0]
         hips_anim_parent = hips_anim.getParent()
-        # hips_radius = mc.getAttr('{}.radius'.format(self.hips))
+        # hips_radius = cmds.getAttr('{}.radius'.format(self.hips))
         hips_radius = self.hips.radius.get()
 
         # Rename Hips_anim in Pelvis_anim
@@ -339,17 +339,17 @@ class HpsAutoRig(AutoRig):
                                         scale=[hips_radius, ] * 3,
                                         name=hips_anim)
         self.anims['Hips'] = hips_anim
-        # hips_anim = mc.parent(hips_anim, pelvis_anim, r=True)[0]
+        # hips_anim = cmds.parent(hips_anim, pelvis_anim, r=True)[0]
         pm.parent(hips_anim, pelvis_anim, r=True)
-        # hips_anim = mc.parent(hips_anim, hips_anim_parent)[0]
+        # hips_anim = cmds.parent(hips_anim, hips_anim_parent)[0]
         pm.parent(hips_anim, hips_anim_parent)
 
         # Parent Pelvis_anim to Hips_anim
-        # pelvis_anim = mc.parent(pelvis_anim, hips_anim)[0]
+        # pelvis_anim = cmds.parent(pelvis_anim, hips_anim)[0]
         pm.parent(pelvis_anim, hips_anim)
 
         # Re Assign Hips children
-        # pelvis_children = mc.listRelatives(pelvis_anim, type='transform')
+        # pelvis_children = cmds.listRelatives(pelvis_anim, type='transform')
         pelvis_children = pelvis_anim.getChildren(type='transform')
         legs_jnt_nulls = [
             _ for _ in pelvis_children
@@ -390,13 +390,13 @@ class HpsAutoRig(AutoRig):
         rig_layer = add_to_display_layer([self.anim_grp], 'Rig', 17)
         mocap_layer = add_to_display_layer(list(self.inputs.values()), 'Mocap',
                                            13)
-        # mc.setAttr('{}.displayType'.format('Geo'), 2)
+        # cmds.setAttr('{}.displayType'.format('Geo'), 2)
         geo_layer = pm.PyNode('Geo')
         geo_layer.displayType.set(2)
 
         for layer, v in (
                 [rig_layer, True], ['Skin', False], [mocap_layer, False]):
-            # mc.setAttr('{}.v'.format(layer), v)
+            # cmds.setAttr('{}.v'.format(layer), v)
             layer = pm.PyNode(layer)
             layer.v.set(v)
 
@@ -437,7 +437,7 @@ class HpsAutoRig(AutoRig):
             anim = pm.PyNode(self.anims.get(str(sided_limb)))
             LOGGER.debug('{}anim: {}'.format(SPACE, anim))
 
-            # item_children = mc.listRelatives(sided_limb, c=True)
+            # item_children = cmds.listRelatives(sided_limb, c=True)
             item_children = sided_limb.getChildren()
             item_child = item_children[0]
 
@@ -472,16 +472,16 @@ class HpsAutoRig(AutoRig):
             aim, up = targets
 
             # Apply aim constraint
-            # anim_null_children = mc.listRelatives(anim_null, c=True)
+            # anim_null_children = cmds.listRelatives(anim_null, c=True)
             anim_null_children = anim_null.getChildren()
-            # anim_null_children = mc.parent(anim_null_children, w=True)
+            # anim_null_children = cmds.parent(anim_null_children, w=True)
             pm.parent(anim_null_children, w=True)
             LOGGER.debug('{}anim_null_children: {}'.format(
                 SPACE, anim_null_children))
 
             orient_null = pm.createNode(
                 'transform', n='{}_orient_null'.format(anim))
-            # orient_null = mc.parent(orient_null, anim_null, r=True)[0]
+            # orient_null = cmds.parent(orient_null, anim_null, r=True)[0]
             pm.parent(orient_null, anim_null, r=True)
             aim_constraint = pm.aimConstraint(
                 aim, orient_null,

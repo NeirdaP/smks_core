@@ -107,7 +107,7 @@ def get_system_grp(grp_name):
     if not pm.objExists(grp_name):
         grp = pm.createNode('transform', n=grp_name)
         if grp in ('setup_grp', 'anim_grp'):
-            # grp = mc.parent(grp, get_asset_root())[0]
+            # grp = cmds.parent(grp, get_asset_root())[0]
             pm.parent(grp, get_asset_root())
         else:
             if 'system_grp' in grp_name:
@@ -127,7 +127,7 @@ def parent_like_jnt(item, jnt, callback=None, alt_callback=None):
     """
     Parent item like jnt, or any alternative parent baced on callback's output
     """
-    # jnt_parent = mc.listRelatives(jnt, p=True, type='transform')[0]
+    # jnt_parent = cmds.listRelatives(jnt, p=True, type='transform')[0]
     jnt_parent = pm.listRelatives(jnt, p=True, type='transform')[0]
     # jnt_parent = jnt.getParent(type='transform')
     if callback or alt_callback:
@@ -136,7 +136,7 @@ def parent_like_jnt(item, jnt, callback=None, alt_callback=None):
         item_parent = callback(jnt_parent)
         if pm.objExists(item_parent):
             LOGGER.debug("Parenting '{}' to '{}'".format(item, item_parent))
-            # item = mc.parent(item, item_parent)[0]
+            # item = cmds.parent(item, item_parent)[0]
             pm.parent(item, item_parent)
         else:
             if not alt_callback:
@@ -145,10 +145,10 @@ def parent_like_jnt(item, jnt, callback=None, alt_callback=None):
             alt_parent = alt_callback(jnt_parent)
             LOGGER.debug("Parenting '{}' to '{}' (alt parent)".format(
                 item, alt_parent))
-            # item = mc.parent(item, alt_parent)[0]
+            # item = cmds.parent(item, alt_parent)[0]
             pm.parent(item, alt_parent)
     else:
-        # item = mc.parent(item, jnt_parent)[0]
+        # item = cmds.parent(item, jnt_parent)[0]
         pm.parent(item, jnt_parent)
     return item
 
@@ -165,7 +165,7 @@ def get_all_ancestors(item):
     item = pm.PyNode(item)
     LOGGER.debug('{}item {}'.format(SPACE, item))
 
-    # ancestors = mc.listRelatives(item, p=True)
+    # ancestors = cmds.listRelatives(item, p=True)
     ancestors = pm.listRelatives(item, p=True)
     if ancestors is not None:
         if ancestors:
@@ -191,10 +191,10 @@ def place_like_jnt(item, jnt):
         dest_attr = '{}.{}'.format(item, attr)
         if pm.objExists(src_attr):
             src_attr = pm.PyNode(src_attr)
-            # value = mc.getAttr(src_attr)[0]
+            # value = cmds.getAttr(src_attr)[0]
             if pm.objExists(dest_attr):
                 dest_attr = pm.PyNode(dest_attr)
-                # mc.setAttr(dest_attr, *src_attr.get())
+                # cmds.setAttr(dest_attr, *src_attr.get())
                 dest_attr.set(*src_attr.get())
 
 
@@ -203,11 +203,11 @@ def place_like_jnt(item, jnt):
 # /~~\  |   |  |  \ | |__) \__/  |  |___ .__/
 def mirror_radius(src, dest, ns=''):
     src_jnts = pm.ls('{}{}*'.format(ns, src))
-    # dest_jnts = mc.ls('{}{}*'.format(ns, dest))
+    # dest_jnts = cmds.ls('{}{}*'.format(ns, dest))
 
     for src_jnt in src_jnts:
         dest_jnt = src_jnt.replace(src, dest)
-        # mc.setAttr('{}.radius'.format(src_jnt), mc.getAttr(
+        # cmds.setAttr('{}.radius'.format(src_jnt), cmds.getAttr(
         #     '{}.radius'.format(dest_jnt)))
         src_jnt.radius.set(dest_jnt.radius.get())
 
@@ -257,7 +257,7 @@ def place_roll_bones(root):
         parent_jnt = parent_name
         LOGGER.debug('{}parent_jnt: {}'.format(SPACE * 2, parent_jnt))
 
-        # children = mc.listRelatives(parent_jnt, c=True)
+        # children = cmds.listRelatives(parent_jnt, c=True)
         children = parent_jnt.getChildren()
         real_children = []
         for child in children:
@@ -270,13 +270,13 @@ def place_roll_bones(root):
         if len(real_children) > 1:
             raise RuntimeError('More than on real child has been found.')
         real_child = real_children[0]
-        # translate = mc.getAttr('{}.{}'.format(real_child, 't'))[0]
+        # translate = cmds.getAttr('{}.{}'.format(real_child, 't'))[0]
         translate = real_child.t.get()
         LOGGER.debug('{}translate: {}'.format(SPACE * 2, translate))
         roll_translate = [float(_) * .5 for _ in translate]
-        # mc.setAttr('{}.{}'.format(roll_jnt, 't'), *roll_translate)
+        # cmds.setAttr('{}.{}'.format(roll_jnt, 't'), *roll_translate)
         roll_jnt.t.set(roll_translate)
-        # mc.setAttr('{}.{}'.format(roll_jnt, 'jo'), *(0, 0, 0))
+        # cmds.setAttr('{}.{}'.format(roll_jnt, 'jo'), *(0, 0, 0))
         roll_jnt.jo.set(0, 0, 0)
 
 

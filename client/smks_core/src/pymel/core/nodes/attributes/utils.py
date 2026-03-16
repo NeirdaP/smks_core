@@ -1,10 +1,10 @@
 # Standard Libraries
 import random
 import traceback
-from typing import Any, Optional, Union, List
+from typing import Any
 
 # Maya
-from maya import cmds, cmds as mc
+from maya import cmds
 
 # Pymel
 from pymel import core as pm
@@ -15,8 +15,8 @@ from pymel.core.nodetypes import Transform, NurbsCurve, Shape
 from smks_core.src.exceptions import (AttributeNameError,
                                       MissingResetAttributeError)
 from smks_core.src.maya.animation import ANIM_CURVE_TYPES
-from smks_core.src.maya.core.nodes.attributes.connection_utils import \
-    connect_attributes
+from smks_core.src.maya.core.nodes.attributes.connection_utils import (
+    connect_attributes)
 from smks_core.src.maya.core.nodes.attributes.reset_utils import (
     get_stored_reset_attr_data, get_reset_value_bis)
 from smks_core.src.maya.core.nodes.attributes.validator_utils import (
@@ -923,7 +923,7 @@ def get_out_mesh_attr(source_shape: Shape):
 def get_add_attr_arg_setting(
         attr, attr_arg: MayaAttrArg, prefix: str=None,
         forbidden_attribute_types=FORBIDDEN_ATTRIBUTE_TYPES,
-        forbidden_data_types=FORBIDDEN_DATA_TYPES) -> Optional[Any]:
+        forbidden_data_types=FORBIDDEN_DATA_TYPES) -> Any | None:
     str_arg = attr_arg.value
     q_kwargs = {str_arg: True}
     try:
@@ -933,7 +933,7 @@ def get_add_attr_arg_setting(
         try:
             value = pm.addAttr(str(attr), **q_kwargs)
         except TypeError as e2:
-            value = mc.addAttr(str(attr), **q_kwargs)
+            value = cmds.addAttr(str(attr), **q_kwargs)
 
     # value overrides
     if attr_arg is MayaAttrArg.PARENT:
@@ -1270,9 +1270,9 @@ def reset_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
     return True
 
 
-def get_node_attrs(node: Union[str, PyNode], ignore_parents_for_multi=False,
+def get_node_attrs(node: str | PyNode, ignore_parents_for_multi=False,
                    short_names=False, unlocked=False,
-                   user_defined=False) -> List[str]:
+                   user_defined=False) -> list[str]:
     """
     Get Item Attrs.
 

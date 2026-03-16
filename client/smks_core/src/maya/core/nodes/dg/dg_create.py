@@ -30,16 +30,16 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
         leader = PyNode(leader)
     if type(follower) is not pm.nodetypes.Transform:
         follower = PyNode(follower)
-    # master_wim = mc.getAttr(leader + '.wim')
+    # master_wim = cmds.getAttr(leader + '.wim')
 
     basename = '_'.join([_f for _f in [follower.name(), leader.name(),
                                        suffix] if _f])
     mm = pm.createNode('multMatrix', n=f'{basename}_mm')
 
     if mo:
-        # follower_m = mc.getAttr(follower + '.wm')
-        # rp = list(mc.getAttr(follower + '.rp')[0])
-        # rpt = list(mc.getAttr(follower + '.rpt')[0])
+        # follower_m = cmds.getAttr(follower + '.wm')
+        # rp = list(cmds.getAttr(follower + '.rp')[0])
+        # rpt = list(cmds.getAttr(follower + '.rpt')[0])
         rp = list(follower.rp.get())
         rpt = list(follower.rpt.get())
         rp_ofs = [-p - t for p, t in zip(rp, rpt)]
@@ -69,6 +69,6 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
 
     dm = pm.createNode(f'decomposeMatrix', n='{basename}_dm')
 
-    # mc.connectAttr(mm + '.o', dm + '.imat', f=1)
+    # cmds.connectAttr(mm + '.o', dm + '.imat', f=1)
     pm.connectAttr(mm.o, dm.imat, f=True)
     return [mm, dm]

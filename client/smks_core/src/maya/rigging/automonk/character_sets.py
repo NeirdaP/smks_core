@@ -1,5 +1,5 @@
 # Maya
-from maya import cmds as mc
+from maya import cmds
 import pymel.core as pm
 
 # Core - Logging
@@ -7,7 +7,8 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.indent import Indent
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.naming.utils import get_items_from_name_pattern
+from smks_core.src.maya.core.nodes.naming.utils import (
+    get_items_from_name_pattern)
 
 # Core - Automonk
 from smks_core.src.maya.rigging.automonk.lib import (EXCEPTIONS,
@@ -94,9 +95,9 @@ def create_character_sets(type_suffix, indent=0):
                     sub_set = create_set(name_pattern, set_name,
                                          remove_name_pattern)
                     sub_sets.append(sub_set)
-                    registered_items.extend(mc.sets(set_name, q=True))
+                    registered_items.extend(cmds.sets(set_name, q=True))
             if sub_sets:
-                body_set_name = (f'{sided_body_part}_{type_suffix}_set')
+                body_set_name = f'{sided_body_part}_{type_suffix}_set'
                 body_set = create_set(sub_sets, body_set_name)
                 body_sets.append(body_set)
 
@@ -105,10 +106,10 @@ def create_character_sets(type_suffix, indent=0):
         full_body_set = create_set(body_sets, 'all_{}_set'.format(type_suffix))
 
         # Add every missing items to the all_anim_set
-        all_items = mc.ls('*{}'.format(type_suffix), sn=True)
-        tip_items = mc.ls('*_tip_{}'.format(type_suffix), sn=True)
+        all_items = cmds.ls('*{}'.format(type_suffix), sn=True)
+        tip_items = cmds.ls('*_tip_{}'.format(type_suffix), sn=True)
 
-        # registered_items = mc.sets(full_body_set, query=True)
+        # registered_items = cmds.sets(full_body_set, query=True)
         LOGGER.debug('registered_items:')
         for item in registered_items:
             LOGGER.debug('{}- {}'.format(ind.nt(1), item))
@@ -122,7 +123,7 @@ def create_character_sets(type_suffix, indent=0):
             LOGGER.debug('unregistered_items:')
             for item in unregistered_items:
                 LOGGER.debug('{}- {}'.format(ind.nt(1), item))
-            mc.sets(unregistered_items, addElement=full_body_set)
+            cmds.sets(unregistered_items, addElement=full_body_set)
 
     LOGGER.info('full_body_set: {}'.format(full_body_set))
     return full_body_set
@@ -143,7 +144,7 @@ def additionnal_set(pattern='*_anim', parent_set='all_anim_set'):
             parent_set))
 
     valid_type = 'objectSet'
-    parent_set_type = mc.objectType(parent_set)
+    parent_set_type = cmds.objectType(parent_set)
     if parent_set_type != valid_type:
         raise RuntimeError('Expected a parent set of type {}, got: {}'.format(
             valid_type, parent_set_type))

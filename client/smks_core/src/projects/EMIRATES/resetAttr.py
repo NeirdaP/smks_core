@@ -10,9 +10,10 @@ import resetAttr as ra
 ra.reset_attr()
 """
 
-import maya.cmds as mc
 from collections import OrderedDict
 import fnmatch
+
+from maya import cmds
 
 
 def reset_attr(objs=(), kw='reset_', kwpos='prefix', fromsel=True, shapes=True, ignore='rotateOrder', gpufix=True,
@@ -29,12 +30,12 @@ def reset_attr(objs=(), kw='reset_', kwpos='prefix', fromsel=True, shapes=True, 
     :param bool gpufix: Re-evaluate blendshape nodes to alleviate refresh problems since maya 2018
     :return:
     """
-    sel = mc.ls(sl=1)
+    sel = cmds.ls(sl=1)
     if fromsel:
-        mc.select(sel, r=1)
-        objs = mc.ls(sl=1)
+        cmds.select(sel, r=1)
+        objs = cmds.ls(sl=1)
         if shapes:
-            shp = mc.listRelatives(objs, s=1, ni=1, pa=1) or []
+            shp = cmds.listRelatives(objs, s=1, ni=1, pa=1) or []
             objs.extend(shp)
 
     ignore = as_list(ignore)
@@ -45,15 +46,15 @@ def reset_attr(objs=(), kw='reset_', kwpos='prefix', fromsel=True, shapes=True, 
             obj = split[0]
             attrlist = ['.'.join(split[1:])]
         else:
-            attrlist = mc.listAttr(obj, u=1, k=1) or []
+            attrlist = cmds.listAttr(obj, u=1, k=1) or []
 
         if force_ud:
-            user_attrlist = mc.listAttr(obj, ud=1, s=1) or []
+            user_attrlist = cmds.listAttr(obj, ud=1, s=1) or []
             user_attrlist = [a for a in user_attrlist if a not in attrlist]
             attrlist.extend(user_attrlist)
 
-        attrlist = [at for at in attrlist if mc.objExists(obj + '.' + at)]
-        attrlist = [at for at in attrlist if not mc.getAttr(obj + '.' + at, type=True) in ['TdataCompound']]
+        attrlist = [at for at in attrlist if cmds.objExists(obj + '.' + at)]
+        attrlist = [at for at in attrlist if not cmds.getAttr(obj + '.' + at, type=True) in ['TdataCompound']]
 
         atval = OrderedDict()
 
@@ -67,7 +68,7 @@ def reset_attr(objs=(), kw='reset_', kwpos='prefix', fromsel=True, shapes=True, 
                 continue
             fullname = obj + '.' + attr
             value = get_user_value(fullname, kw=kw, kwpos=kwpos)
-            if value != mc.getAttr(fullname) and value is not None:
+            if value != cmds.getAttr(fullname) and value is not None:
                 atval[fullname] = value
 
         # Sort attributes so transformations are set after user attributes
@@ -76,22 +77,22 @@ def reset_attr(objs=(), kw='reset_', kwpos='prefix', fromsel=True, shapes=True, 
 
         for attr in attrlist:
             value = atval[attr]
-            if mc.getAttr(attr, se=1):
+            if cmds.getAttr(attr, se=1):
                 try:
-                    mc.setAttr(attr, value)
+                    cmds.setAttr(attr, value)
                 except:
                     pass
 
     if gpufix:
-        bslist = mc.ls(typ='blendShape')
+        bslist = cmds.ls(typ='blendShape')
         for bs in bslist:
             try:
-                mc.setAttr(bs + '.nds', 1)
-                mc.setAttr(bs + '.nds', 0)
+                cmds.setAttr(bs + '.nds', 1)
+                cmds.setAttr(bs + '.nds', 0)
             except:
                 pass
 
-    mc.select(sel, ne=1, r=1)
+    cmds.select(sel, ne=1, r=1)
     return 'Reset attributes complete.'
 
 
@@ -111,13 +112,13 @@ def add_user_value(objs=(), kw='reset_', kwpos='prefix', fromsel=True, remove=Fa
     if kw == '' or kwpos == '':
         return 'Please specify keyword for user attributes.'
 
-    sel = mc.ls(sl=1)
+    sel = cmds.ls(sl=1)
 
     if fromsel:
-        mc.select(sel, r=1)
-        objs = mc.ls(sl=1)
+        cmds.select(sel, r=1)
+        objs = cmds.ls(sl=1)
         if shapes:
-            shp = mc.ls(mc.listRelatives(objs, s=1, ni=1, f=1))
+            shp = cmds.ls(cmds.listRelatives(objs, s=1, ni=1, f=1))
             if shp:
                 objs += shp
 
@@ -132,27 +133,27 @@ def add_user_value(objs=(), kw='reset_', kwpos='prefix', fromsel=True, remove=Fa
         suffix = kw
 
     for obj in objs:
-        attrlist = mc.listAttr(obj, k=1, u=1, sn=1) or []
+        attrlist = cmds.listAttr(obj, k=1, u=1, sn=1) or []
         for attr in attrlist:
-            if '.' in attr or mc.getAttr('{0}.{1}'.format(obj, attr), type=True) not in attr_valid_types:
+            if '.' in attr or cmds.getAttr('{0}.{1}'.format(obj, attr), type=True) not in attr_valid_types:
                 continue
-            value = mc.getAttr(obj + '.' + attr)
+            value = cmds.getAttr(obj + '.' + attr)
             default = get_default_value(obj + '.' + attr)
             # print (obj + '.' + attr), value, default
             userattr = '{}{}{}'.format(prefix, attr, suffix)
             different = abs(value - default) >= tol
             fullname = obj + '.' + userattr
             try:
-                if mc.objExists(fullname):
-                    mc.setAttr(fullname, l=0)
-                    mc.deleteAttr(obj, at=userattr)
+                if cmds.objExists(fullname):
+                    cmds.setAttr(fullname, l=0)
+                    cmds.deleteAttr(obj, at=userattr)
                 if different and not remove:
-                    mc.addAttr(obj, ln=userattr, at='double', dv=default)
-                    mc.setAttr(fullname, value, l=1)
+                    cmds.addAttr(obj, ln=userattr, at='double', dv=default)
+                    cmds.setAttr(fullname, value, l=1)
             except:
                 pass
 
-    mc.select(sel, ne=1, r=1)
+    cmds.select(sel, ne=1, r=1)
     return 'User values changed.'
 
 
@@ -164,12 +165,12 @@ def get_default_value(attr):
     :return: Attribute default value
     """
     value = 0
-    sn = mc.ls(attr, sn=1)
+    sn = cmds.ls(attr, sn=1)
     if sn:
         sn = sn[0].split('.')[-1]
-        check = mc.listAttr(attr, ud=1)
+        check = cmds.listAttr(attr, ud=1)
         if check:
-            value = mc.addAttr(attr, q=1, dv=1)
+            value = cmds.addAttr(attr, q=1, dv=1)
         if sn in ['sx', 'sy', 'sz', 'v']:
             value = 1
         if sn == 'ro':
@@ -191,7 +192,7 @@ def get_user_value(attr, kw='reset_', kwpos='prefix'):
         return value
     prefix, suffix = '', ''
     obj = attr.split('.')[0]
-    sn = mc.ls(attr, sn=1)
+    sn = cmds.ls(attr, sn=1)
     if sn:
         sn = sn[0].split('.')[-1]
     if kwpos is 'prefix':
@@ -199,8 +200,8 @@ def get_user_value(attr, kw='reset_', kwpos='prefix'):
     elif kwpos is 'suffix':
         suffix = kw
     user = '{}.{}{}{}'.format(obj, prefix, sn, suffix)
-    if mc.objExists(user):
-        value = mc.getAttr(user)
+    if cmds.objExists(user):
+        value = cmds.getAttr(user)
     return value
 
 
@@ -212,7 +213,7 @@ def sort_attrlist(attrlist):
     :return: Sorted list
     :rtype: list
     """
-    user_attrlist = [a for a in attrlist if mc.listAttr(a, ud=1)]
+    user_attrlist = [a for a in attrlist if cmds.listAttr(a, ud=1)]
     other_attrlist = [a for a in attrlist if a not in user_attrlist]
     return user_attrlist + other_attrlist
 

@@ -1,7 +1,7 @@
 from pathlib import Path
 from xml.etree.ElementTree import ElementTree
 
-from maya import cmds as mc
+from maya import cmds
 
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
@@ -28,7 +28,7 @@ def get_missing_influences(skin_data):
     influences = skin_data.get('influences')
     missing_influences = []
     for influence in influences:
-        if not mc.objExists(influence):
+        if not cmds.objExists(influence):
             LOGGER.warning(f"{SPACE}- influence: '{influence}' does not exist "
                            f"in the current scene and will be ignored.")
             missing_influences.append(influence)

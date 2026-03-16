@@ -1,15 +1,18 @@
-from maya import cmds as mc
+from maya import cmds
+
 from pymel import core as pm
 
-from smks_core.src.maya.core.maya_build_manager import MayaBuildManager
-from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.core.nodes.naming.utils import get_item_short_name
-from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS
-from smks_core.src.maya.rigging.naming import get_mult_attr_name
-
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.maths import AXES
+
+# Core - Maya
+from smks_core.src.maya.core.maya_build_manager import MayaBuildManager
+from smks_core.src.maya.core.nodes.naming.utils import get_item_short_name
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS
+from smks_core.src.maya.rigging.naming import get_mult_attr_name
 
 # Local Relative Imports
 from .nodes.attributes.utils import (add_attr, add_separator, split_attr,
@@ -182,7 +185,7 @@ class FkChainRigBuilder(MayaBuildManager):
                 self.attrs_dict[str(controller)] = self._multiply_item_attrs(
                     controller, self.attr_names)
                 self.progress += step
-                mc.progressWindow(edit=True, progress=self.progress,
+                cmds.progressWindow(edit=True, progress=self.progress,
                                   status='Multiplying Attrs...')
 
     def _get_controller_from_master(self, master):
@@ -458,7 +461,7 @@ class FkChainRigBuilder(MayaBuildManager):
                 item,
                 self.attr_names, prev_master, smart_next_master, indent=3)
             self.progress += step
-            mc.progressWindow(edit=True, progress=self.progress,
+            cmds.progressWindow(edit=True, progress=self.progress,
                               status='Connecting attributes...')
 
     @undoable
@@ -478,15 +481,15 @@ class FkChainRigBuilder(MayaBuildManager):
             self._connect_attrs,
         ]
         self.progress = 0
-        mc.progressWindow(title=self.__class__.__name__, progress=self.progress,
+        cmds.progressWindow(title=self.__class__.__name__, progress=self.progress,
                           status=__name__,
                           maxValue=len(callbacks) * self.multiplier)
         for i, callback in enumerate(callbacks):
             self.progress = i * self.multiplier
-            mc.progressWindow(edit=True, progress=self.progress,
+            cmds.progressWindow(edit=True, progress=self.progress,
                               status=self._get_callback_name(callback.__name__))
             callback()
-        mc.progressWindow(endProgress=1)
+        cmds.progressWindow(endProgress=1)
 
         pm.select(selected_items, replace=True)
         LOGGER.info('rig_fk_chain has been completed successfully.')

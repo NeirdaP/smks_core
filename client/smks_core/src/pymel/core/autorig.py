@@ -247,7 +247,7 @@ class AutoRig(AbstractAutorig):
             if item.endswith('Hips'):
                 self.hips = item
         children_dict = {}
-        # children = mc.listRelatives(item, c=True, type='transform')
+        # children = cmds.listRelatives(item, c=True, type='transform')
         children = item.getChildren(type='transform')
         if children:
             for child in children:
@@ -333,9 +333,9 @@ class AutoRig(AbstractAutorig):
                                                    scale_factor,
                                                    scale_factor))
 
-            # anim = mc.parent(anim, anim_null)[0]
+            # anim = cmds.parent(anim, anim_null)[0]
             pm.parent(anim, anim_null)
-            # anim_null = mc.parent(anim_null, anim_input_null)[0]
+            # anim_null = cmds.parent(anim_null, anim_input_null)[0]
             pm.parent(anim_null, anim_input_null)
             LOGGER.debug('{}input_jnt: {}'.format(SPACE * 2, input_jnt))
             LOGGER.debug('{}anim_input_null: {}'.format(
@@ -369,7 +369,7 @@ class AutoRig(AbstractAutorig):
                     anim_grp = hps_tools.get_system_grp(
                         '{}_anim_grp'.format(jnt))
                     self.anim_grps[jnt.name()] = anim_grp.name()
-                    # ik_fingers_jnt = mc.parent(ik_fingers_jnt, anim_grp)[0]
+                    # ik_fingers_jnt = cmds.parent(ik_fingers_jnt, anim_grp)[0]
                     pm.parent(ik_fingers_jnt, anim_grp)
 
             # connect attributes
@@ -467,7 +467,7 @@ class AutoRig(AbstractAutorig):
                         self.ik_pvs[sided_limb] = ik_pv.name()
                         self.anim_grps[sided_limb] = anim_grp.name()
 
-                # parent_jnt = mc.listRelatives(base_jnts[0], p=True)[0]
+                # parent_jnt = cmds.listRelatives(base_jnts[0], p=True)[0]
                 parent_jnt = base_jnts[0].getParent()
                 parent_anim = pm.PyNode(self.anims.get(parent_jnt.name()))
                 LOGGER.debug('{}parent_anim: {}'.format(
@@ -493,7 +493,7 @@ class AutoRig(AbstractAutorig):
                     side, parent_anim, switch_dest_attrs)
 
                 if self.foot in limbs:
-                    # mc.setAttr(switch_attr, 10)
+                    # cmds.setAttr(switch_attr, 10)
                     switch_attr.set(10)
 
                 LOGGER.debug('{}ik_jnts:'.format(SPACE * 3))
@@ -553,7 +553,7 @@ class AutoRig(AbstractAutorig):
 
                         for item in leader_items:
                             LOGGER.debug('{}- {}'.format(SPACE * 3, item))
-                        # anim_null = mc.listRelatives(anim, p=True)[0]
+                        # anim_null = cmds.listRelatives(anim, p=True)[0]
                         anim_null = anim.getParent()
                         add_constraint_switch(
                                 constraint_types=['parent', 'scale'],
@@ -564,7 +564,7 @@ class AutoRig(AbstractAutorig):
                                 maintain_offset=True)
 
                         # Constrain Ik
-                        # ik_pv_null = mc.listRelatives(ik_pv, p=True)[0]
+                        # ik_pv_null = cmds.listRelatives(ik_pv, p=True)[0]
                         ik_pv_null = ik_pv.getParent()
                         leader_items.append(anim)
                         add_constraint_switch(
@@ -587,16 +587,16 @@ class AutoRig(AbstractAutorig):
 
             anim = pm.PyNode(self.anims.get(jnt.name()))
             LOGGER.debug('{}anim: {}'.format(SPACE * 2, anim))
-            # jnt_children = mc.listRelatives(jnt, ad=True, type='joint')
+            # jnt_children = cmds.listRelatives(jnt, ad=True, type='joint')
             jnt_children = jnt.getChildren(ad=True, type='joint')
 
             LOGGER.debug('{}jnt_children: {}'.format(SPACE * 2, jnt_children))
             LOGGER.debug('{}Listing anim {} children...'.format(SPACE, anim))
-            # anim_children = mc.listRelatives(anim, c=True, type='transform')
+            # anim_children = cmds.listRelatives(anim, c=True, type='transform')
             anim_children = anim.getChildren(type='transform')
             LOGGER.debug('{}anim_children: {}'.format(
                 SPACE * 2, anim_children))
-            # anim_children = mc.parent(anim_children, ik_fingers_jnt)
+            # anim_children = cmds.parent(anim_children, ik_fingers_jnt)
             pm.parent(anim_children, ik_fingers_jnt)
 
             for child in jnt_children:
@@ -620,13 +620,13 @@ class AutoRig(AbstractAutorig):
             [self.anim_grp], 'Rig', 17)
         mocap_layer = hps_display.add_to_display_layer(
             list(self.inputs.values()), 'Mocap', 13)
-        # mc.setAttr('{}.displayType'.format('Geo'), 2)
+        # cmds.setAttr('{}.displayType'.format('Geo'), 2)
         geo_layer = pm.PyNode('Geo')
         geo_layer.displayType.set(2)
 
         for layer, v in (
                 [rig_layer, True], ['Skin', False], [mocap_layer, False]):
-            # mc.setAttr('{}.v'.format(layer), v)
+            # cmds.setAttr('{}.v'.format(layer), v)
             layer.v.set(v)
 
     def _clean_outliner(self):
@@ -656,7 +656,7 @@ class AutoRig(AbstractAutorig):
         # hps_tools.store_text_data(root_anim, 'asset_name', self.asset_root)
         transform, node = pm.textCurves(name=data_type, object=True, text=data)
         transform = pm.PyNode(transform)
-        # mc.setAttr('{}.rx'.format(transform), -90)
+        # cmds.setAttr('{}.rx'.format(transform), -90)
         transform.rx.set(90)
         pm.parent(transform, root_anim)
         # root_anim_shape = pm.listRelatives(root_anim, s=True)
@@ -693,7 +693,7 @@ class AutoRig(AbstractAutorig):
         scale_ratio = .35 / (t_sizex / sizex)
         pm.xform(transform, ws=True, s=(scale_ratio,) * 3)
 
-        # mc.setAttr('{}.template'.format(transform), 1)
+        # cmds.setAttr('{}.template'.format(transform), 1)
         transform.template.set(1)
 
     def _store_version(self):

@@ -39,7 +39,7 @@ def set_smooth_level(shape, smooth_level):
             if smooth_level > 3:
                 smooth_level = 3
 
-            # mc.setAttr('{}.smoothLevel'.format(sub_shape, smooth_level))
+            # cmds.setAttr('{}.smoothLevel'.format(sub_shape, smooth_level))
             sub_shape.smoothLevel.set(smooth_level)
             # cmds.setAttr(sub_shape+'.useSmoothPreviewForRender', 0)
 

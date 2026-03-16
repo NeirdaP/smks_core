@@ -1,5 +1,5 @@
 # Maya
-import maya.cmds as mc
+from maya import cmds
 
 # Pymel
 import pymel.core as pm
@@ -20,21 +20,21 @@ def shoulder(side):
     clavicle_anim = '{}_clavicle_anim'.format(side)
     arm1_jnt = '{}_arm_1_ribbonJnt'.format(side)
     arm2_jnt = '{}_arm_2_ribbonJnt'.format(side)
-    mc.delete('{}_parentConstraint1'.format(first_ribbon_null))
+    cmds.delete('{}_parentConstraint1'.format(first_ribbon_null))
 
-    up_null = mc.duplicate(
+    up_null = cmds.duplicate(
         first_ribbon_null, po=True, n='{}_arm_fix_up_null'.format(side))[0]
     sign = 1
     if side == 'r':
         sign = -1
     value = 15 * sign
-    # mc.setAttr('{}.ty'.format(up_null), value)
-    mc.move(0, 0, value, up_null, r=True, os=True, wd=True,)
-    mc.parent(up_null, clavicle_anim)
-    mc.aimConstraint(
+    # cmds.setAttr('{}.ty'.format(up_null), value)
+    cmds.move(0, 0, value, up_null, r=True, os=True, wd=True,)
+    cmds.parent(up_null, clavicle_anim)
+    cmds.aimConstraint(
         arm2_jnt, first_ribbon_null, aimVector=(sign, 0, 0),
         upVector=(0, 0, sign), worldUpType="object", worldUpObject=up_null)
-    mc.pointConstraint(arm1_jnt, first_ribbon_null)
+    cmds.pointConstraint(arm1_jnt, first_ribbon_null)
 
 
 # def hand(side):
@@ -46,14 +46,14 @@ def shoulder(side):
 #     arm3_anim = '{}_arm_3_fk_anim'.format(side)
 #     hand_anim = '{}_hand_fk_anim'.format(side)
 
-#     mc.parent(hand_null, arm2_anim)
-#     mc.parent(arm3_null, hand_anim)
+#     cmds.parent(hand_null, arm2_anim)
+#     cmds.parent(arm3_null, hand_anim)
 #     for item in (arm3_null, arm3_anim):
 #         for channel in ('t', 'r', 's'):
 #             for axis in ('x', 'y', 'z'):
-#                 mc.setAttr(
+#                 cmds.setAttr(
 #                     '{}.{}{}'.format(item, channel, axis), lock=True)
-#         mc.setAttr('{}.v'.format(item), 0, lock=True)
+#         cmds.setAttr('{}.v'.format(item), 0, lock=True)
 
 
 def hand():
@@ -71,10 +71,10 @@ def hand():
 
             if limb == 'arm':
                 child_limb = 'hand'
-                mc.parent(
+                cmds.parent(
                     '{}_{}_fk_anim_null'.format(side, child_limb),
                     '{}_{}_2_fk_anim'.format(side, limb))
-                mc.parent(
+                cmds.parent(
                     '{}_{}_3_fk_anim_null'.format(side, limb),
                     '{}_{}_fk_anim'.format(side, child_limb))
 
@@ -103,14 +103,14 @@ def neck():
     neck2_anim = 'c_neck_2_anim'
     head_anim = 'c_head_anim'
 
-    mc.parent(head_anim_null, neck1_anim)
-    mc.parent(neck2_null, head_anim)
+    cmds.parent(head_anim_null, neck1_anim)
+    cmds.parent(neck2_null, head_anim)
     for item in (neck2_null, neck2_anim):
         for channel in ('t', 'r', 's'):
             for axis in ('x', 'y', 'z'):
-                mc.setAttr(
+                cmds.setAttr(
                     '{}.{}{}'.format(item, channel, axis), lock=True)
-        mc.setAttr('{}.v'.format(item), 0, lock=True)
+        cmds.setAttr('{}.v'.format(item), 0, lock=True)
 
 
 def eyes():
@@ -119,13 +119,13 @@ def eyes():
     eye scale bug when scaling the head controller.
     """
     LOGGER.info('Running eyes() patch...')
-    aim_jnts = mc.ls('?_eye_aim_jnt', type='transform')
+    aim_jnts = cmds.ls('?_eye_aim_jnt', type='transform')
 
     for jnt in aim_jnts:
         src = 'c_head_anim.scale'
         dest = '{}.inverseScale'.format(jnt)
         print(('Diconnecting {} from {}...'.format(src, dest)))
-        mc.disconnectAttr(src, dest)
+        cmds.disconnectAttr(src, dest)
 
 
 def remove_attributes_by_type(attributes_list, attribute_type):
@@ -145,10 +145,10 @@ def remove_attributes_by_type(attributes_list, attribute_type):
 def create_super_master_from_offset_anim(offset_anim):
     """."""
     short_name = offset_anim.split('|')[-1]
-    super_master = mc.spaceLocator(p=[0, 0, 0],
+    super_master = cmds.spaceLocator(p=[0, 0, 0],
                                    name=f'{short_name}_super_master')[0]
-    matrix = mc.xform(offset_anim, q=True, ws=True, matrix=True)
-    mc.xform(super_master, ws=True, matrix=matrix)
+    matrix = cmds.xform(offset_anim, q=True, ws=True, matrix=True)
+    cmds.xform(super_master, ws=True, matrix=matrix)
     return super_master
 
 

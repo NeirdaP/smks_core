@@ -1,6 +1,6 @@
 import os
 
-from maya import cmds as mc
+from maya import cmds
 
 from smks_core.src.maya.core.file_utils import get_maya_path
 from smks_core.src.pipe import SKIN_DATA_EXT
@@ -12,7 +12,7 @@ def remap_skin_data(adict, k, suffix='', degree=0, max_value=0):
     :return: remapped skin data dict
     :rtype: dict
     """
-    mc.progressWindow(
+    cmds.progressWindow(
         edit=True,
         status='Reading Skin Data\'s degree {}'.format(degree),
         maxValue=max_value + len(adict))
@@ -34,8 +34,8 @@ def remap_skin_data(adict, k, suffix='', degree=0, max_value=0):
                     remap_skin_data(
                         item, k, suffix=suffix, degree=degree + 1,
                         max_value=max_value + len(item))
-        mc.progressWindow(edit=True,
-                          progress=mc.progressWindow(q=True, progress=True) + 1)
+        cmds.progressWindow(edit=True,
+                          progress=cmds.progressWindow(q=True, progress=True) + 1)
 
 
 def remap_influences_into_new_file(skin_cluster_data, file_path,
@@ -61,7 +61,7 @@ def remap_influences_into_new_file(skin_cluster_data, file_path,
     basename = basename.replace(f'.{SKIN_DATA_EXT}',
                                 f'_remaped.{SKIN_DATA_EXT}')
 
-    mc.progressWindow(title='Remapping Skin Data...', progress=0,
+    cmds.progressWindow(title='Remapping Skin Data...', progress=0,
                       status=f'Reading Skin Data\'s degree {0}',
                       maxValue=len(skin_cluster_data),
                       isInterruptable=False)
@@ -72,7 +72,7 @@ def remap_influences_into_new_file(skin_cluster_data, file_path,
     assert length_after_remap == length_before_remap, ('Remape seems to have '
                                                        'changed the skin '
                                                        'data\'s length.')
-    mc.progressWindow(endProgress=1)
+    cmds.progressWindow(endProgress=1)
 
     # add a 'remapped' suffix to the file name to save it to a different
     # location

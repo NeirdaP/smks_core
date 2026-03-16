@@ -1,6 +1,11 @@
+# Standard Libraries
 import os
+
+# Maya
+from maya import cmds
+
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from maya import cmds as mc
 
 
 def get_script_job_cmd(fixed_path, color_switch_attr, vray_user_attr):
@@ -43,10 +48,10 @@ def set_script_node(color_switch_attr, vray_user_attr):
     # Get scriptJob Mel command
     script_job_cmd = get_script_job_cmd(
         fixed_path, color_switch_attr, vray_user_attr)
-    mc.scriptJob(killAll=True)
+    cmds.scriptJob(killAll=True)
 
     # Create scriptNode
-    script_node_id = mc.scriptNode(
+    script_node_id = cmds.scriptNode(
         scriptType=1, beforeScript=script_job_cmd, n='color_switch_scriptNode')
     LOGGER.info('Created new scriptNode (id): {}'.format(script_node_id))
     return script_node_id

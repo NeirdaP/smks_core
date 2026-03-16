@@ -66,10 +66,10 @@ def get_sorted_shapes_dict(item, shape_type='all') -> list:
 #     LOGGER.debug('Setting {} shapes...'.format(len(shapes)))
 #     for shape in shapes:
 #         intermediate_attr = '{}.intermediateObject'.format(shape)
-#         if mc.getAttr(intermediate_attr) != state:
+#         if cmds.getAttr(intermediate_attr) != state:
 #             LOGGER.debug('Setting {} to state {}'.format(
 #                 intermediate_attr, state))
-#             mc.setAttr(intermediate_attr, state)
+#             cmds.setAttr(intermediate_attr, state)
 #             changed_shapes.append(shape)
 #     return changed_shapes
 

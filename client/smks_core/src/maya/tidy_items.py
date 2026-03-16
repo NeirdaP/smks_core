@@ -1,7 +1,8 @@
-from maya import cmds as mc
+from maya import cmds
 
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
+
 from smks_core.src.maya.core.nodes.naming.utils import get_namespaces_from_item
 
 
@@ -14,7 +15,7 @@ def tidy_asset(root_node):
     LOGGER.debug('{}asset: {}'.format(SPACE, asset))
     LOGGER.debug('{}asset_id: {}'.format(SPACE, asset_id))
 
-    relatives = mc.listRelatives(root_node, p=True, fullPath=True)
+    relatives = cmds.listRelatives(root_node, p=True, fullPath=True)
     if relatives:
         id_grp = relatives[0]
     else:
@@ -34,7 +35,7 @@ def tidy_asset(root_node):
             SPACE * 3, id_grp))
 
     if id_grp:
-        relatives = mc.listRelatives(id_grp, p=True, fullPath=True)
+        relatives = cmds.listRelatives(id_grp, p=True, fullPath=True)
         if relatives:
             asset_grp = relatives[0]
         else:
@@ -56,9 +57,9 @@ def tidy_asset(root_node):
 
     if update_asset_grp:
         LOGGER.debug('Updating asset_grp...')
-        if not mc.objExists(asset):
+        if not cmds.objExists(asset):
             LOGGER.debug('{}Creating id_grp {}'.format(SPACE, asset_grp))
-            asset_grp = mc.createNode(
+            asset_grp = cmds.createNode(
                 'transform', name=asset, parent='Char')
             LOGGER.debug('{}asset_grp: {}'.format(SPACE, asset_grp))
         else:
@@ -71,10 +72,10 @@ def tidy_asset(root_node):
         id_grp_long = '|'.join([asset_grp, id_grp])
         LOGGER.debug('{}id_grp_long: {}'.format(SPACE, id_grp_long))
         LOGGER.debug('Updating id_grp {}...'.format(id_grp))
-        if not mc.objExists(id_grp_long):
+        if not cmds.objExists(id_grp_long):
             LOGGER.debug('{}Creating id_grp {}'.format(SPACE, id_grp))
-            id_grp_long = mc.createNode(
+            id_grp_long = cmds.createNode(
                 'transform', name=id_grp, parent=asset_grp)
             LOGGER.debug('{}id_grp_long: {}'.format(SPACE, id_grp_long))
         LOGGER.debug('Parenting {} to {}...'.format(root_node, id_grp_long))
-        mc.parent(root_node, id_grp_long)
+        cmds.parent(root_node, id_grp_long)

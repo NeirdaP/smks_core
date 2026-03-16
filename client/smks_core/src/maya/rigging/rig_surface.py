@@ -1,20 +1,21 @@
+from maya import cmds
+
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-import maya.cmds as mc
 
 
 def distribute_joints(items):
     for item in items:
         LOGGER.debug(item)
         item_short = item.split('|')[-1]
-        min_u, max_u = mc.getAttr('{}.minMaxRangeU'.format(item))[0]
+        min_u, max_u = cmds.getAttr('{}.minMaxRangeU'.format(item))[0]
         LOGGER.debug('{}- u_range: [{}, {}]'.format(SPACE, min_u, max_u))
-        u_spans = mc.getAttr('{}.spansU'.format(item))
+        u_spans = cmds.getAttr('{}.spansU'.format(item))
         LOGGER.debug('{}- u_spans: {}'.format(SPACE, u_spans))
 
-        min_v, max_v = mc.getAttr('{}.minMaxRangeV'.format(item))[0]
+        min_v, max_v = cmds.getAttr('{}.minMaxRangeV'.format(item))[0]
         LOGGER.debug('{}- v_range: [{}, {}]'.format(SPACE, min_v, max_v))
-        v_spans = mc.getAttr('{}.spansV'.format(item))
+        v_spans = cmds.getAttr('{}.spansV'.format(item))
         LOGGER.debug('{}- v_spans: {}'.format(SPACE, v_spans))
 
         joints = []
@@ -28,27 +29,27 @@ def distribute_joints(items):
                 v_val = vs * v_span_size + v_offset
 
                 base_name = '{}_{}_{}'.format(item_short, us, vs)
-                point_on_surf_info = mc.createNode(
+                point_on_surf_info = cmds.createNode(
                     'pointOnSurfaceInfo',
                     n='_'.join([base_name, 'pt_on_surf_info']))
-                mc.connectAttr(
+                cmds.connectAttr(
                     '.'.join([item, 'worldSpace[0]']),
                     '.'.join([point_on_surf_info, 'inputSurface']))
 
-                mc.setAttr('{}.parameterU'.format(point_on_surf_info), u_val)
-                mc.setAttr('{}.parameterV'.format(point_on_surf_info), v_val)
-                # pos = mc.getAttr('{}.position'.format(point_on_surf_info))[0]
+                cmds.setAttr('{}.parameterU'.format(point_on_surf_info), u_val)
+                cmds.setAttr('{}.parameterV'.format(point_on_surf_info), v_val)
+                # pos = cmds.getAttr('{}.position'.format(point_on_surf_info))[0]
                 # LOGGER.debug('{}- pos: {}'.format(SPACE * 2, pos))
-                mc.select(clear=True)
-                joint = mc.joint(n='_'.join([base_name, 'skin']), radius=0.1)
+                cmds.select(clear=True)
+                joint = cmds.joint(n='_'.join([base_name, 'skin']), radius=0.1)
                 LOGGER.debug('{}- joint: {}'.format(SPACE * 3, joint))
-                mc.connectAttr(
+                cmds.connectAttr(
                     '{}.position'.format(point_on_surf_info),
                     '.'.join([joint, 'translate']))
 
-                normal_constraint_node = mc.normalConstraint(
+                normal_constraint_node = cmds.normalConstraint(
                     item, joint, aimVector=(1, 0, 0), upVector=(0, 1, 0))[0]
-                mc.connectAttr(
+                cmds.connectAttr(
                     '{}.tangentU'.format(point_on_surf_info),
                     '.'.join([normal_constraint_node, 'worldUpVector']))
 
@@ -59,5 +60,5 @@ def split_surface(item, param, val):
     print('- item: {}'.format(item))
     print('{}param: {}'.format(SPACE, param))
     print('{}val: {}'.format(SPACE, val))
-    mc.insertKnotSurface(
+    cmds.insertKnotSurface(
         '{}.{}[{}]'.format(item, param, val), ch=1, nk=1, add=1, ib=0, rpo=1)

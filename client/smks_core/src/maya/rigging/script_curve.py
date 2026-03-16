@@ -1,7 +1,8 @@
 """Script Curve."""
-from typing import Dict, Any
+from typing import Any
 
-import maya.cmds as mc
+from maya import cmds
+
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
@@ -106,7 +107,7 @@ def get_shape_dict_from_items(
 
 def get_curve_script(curve_item: Transform, store_shape_name=False,
                      suffix='scripted',
-                     return_transform_name=False) -> Dict:
+                     return_transform_name=False) -> dict:
     """
     Args:
         curve_item: nurbsCurve transform node
@@ -242,7 +243,7 @@ def generate_test_curves():
     # with a knot vector. Notice that there must be
     # (number of CVs + degree - 1) knots and that the knot
     # vector must be non-decreasing.
-    mc.curve(
+    cmds.curve(
         p=[(0, 0, 0), (3, 5, 6), (5, 6, 7), (9, 9, 9), (12, 10, 2)],
         k=[0, 0, 0, 1, 2, 2, 2])
 
@@ -259,7 +260,7 @@ def generate_test_curves():
     # 8th and 9th knots). There must be space between the first
     # "degree" knots, unlike the previous example, where the first
     # "degree" knots are the same.
-    mc.curve(
+    cmds.curve(
         per=True,
         p=[
             (0, 0, 0), (3, 5, 6), (5, 6, 7), (9, 9, 9), (0, 0, 0), (3, 5, 6),

@@ -1,4 +1,4 @@
-import maya.cmds as mc
+from maya import cmds
 import pymel.core as pm
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.nodes.utils import set_color
@@ -37,8 +37,8 @@ def create_locator(name='', transform_reference=None, parent=None):
 def create_snapped_locators(add_frame=True):
     current_frame = ''
     if add_frame:
-        current_frame = '_f{}'.format(int(mc.currentTime(q=True)))
-    selected_transforms = mc.ls(sl=True, type='transform')
+        current_frame = '_f{}'.format(int(cmds.currentTime(q=True)))
+    selected_transforms = cmds.ls(sl=True, type='transform')
     locators = []
     if selected_transforms:
         for transform in selected_transforms:

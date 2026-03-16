@@ -1,5 +1,5 @@
 # Maya
-import maya.cmds as mc
+from maya import cmds
 
 # Pymel
 import pymel.core as pm
@@ -12,8 +12,10 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
+
 # Core - Maya - Nodes
-from smks_core.src.maya.core.nodes.constraints.tools.cmds import remove_constraints
+from smks_core.src.maya.core.nodes.constraints.tools.cmds import (
+    remove_constraints)
 from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.pymel.core.utils import (create_controller,
                                             get_dimensions)
@@ -42,21 +44,21 @@ def insert_child_null(item, name, transform_ref=None):
     Create and return a scale_null which is child or given face_anim_root_name
     """
     # head_controller = 'head'
-    item_homonyms = mc.ls(item)
+    item_homonyms = cmds.ls(item)
     if not item_homonyms:
         LOGGER.error('No item named {} could be found.'.format(item))
     elif len(item_homonyms) > 1:
         LOGGER.error('More than 1 item named {} has been found'.format(item))
     else:
         item = item_homonyms[0]
-        children = mc.listRelatives(item, c=True)
+        children = cmds.listRelatives(item, c=True)
         child_null = dag_node(name, transform_type=MayaXform.TRANSFORM)
 
-        mc.parent(child_null, item, r=True)
+        cmds.parent(child_null, item, r=True)
         if transform_ref:
             pm.xform(child_null, ws=True, t=pm.xform(
                 transform_ref, q=True, ws=True, t=True))
-        mc.parent(children, child_null)
+        cmds.parent(children, child_null)
     return child_null
 
 
@@ -64,12 +66,12 @@ def resize_character():
     # Resize Character to scale 10
     super_root_name = 'superROOT'
     LOGGER.info('Looking for {}...'.format(super_root_name))
-    if not mc.objExists(super_root_name):
+    if not cmds.objExists(super_root_name):
         LOGGER.error('no {} item could be found'.format(super_root_name))
     else:
         LOGGER.info('Resizing character to scale 10...')
         super_root = super_root_name
-        mc.setAttr('{}.globalScale'.format(super_root), 10)
+        cmds.setAttr('{}.globalScale'.format(super_root), 10)
 
 
 def lamp_patch():
@@ -140,10 +142,10 @@ def create_body_squash(geometries):
     squash_anim.highBound.set(2)
 
     # pm.deformer(body_squash, e=True, g=squash_anim)
-    shapes = mc.listRelatives(str(squash_anim), s=True)
+    shapes = cmds.listRelatives(str(squash_anim), s=True)
     for shape in shapes:
         LOGGER.info('shape: {}'.format(shape))
-        mc.deformer('body_squash', e=True, g=shape)
+        cmds.deformer('body_squash', e=True, g=shape)
 
     return squash_anim
 
@@ -153,7 +155,7 @@ def create_head_squash(rest_length, head_jnt='head_s'):
     head_squash_anim_null = create_squash(
         head_jnt, scale=[rest_length, ] * 3)
     pm.showHidden(head_jnt, above=True)
-    set_draw_style(mc.ls(type='joint'), 2)
+    set_draw_style(cmds.ls(type='joint'), 2)
     return head_squash_anim_null
 
 

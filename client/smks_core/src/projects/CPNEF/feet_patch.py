@@ -1,8 +1,10 @@
-from smks_core.src.smks_utils.logging import LOGGER
 import maya.cmds
 
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.linguistics.naming_utils import (
+    get_matching_item_to_snap)
+
 from smks_core.src.pymel.core.create_placed_item import create_placed_clones
-from smks_core.src.maya.rigging.xforms import (get_matching_item_to_snap)
 from smks_core.src.pymel.core.nodes.dag.utils import snap_by_name_pattern
 
 

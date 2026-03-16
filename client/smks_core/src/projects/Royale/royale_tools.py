@@ -3,8 +3,7 @@ import math
 import os
 
 # Maya
-from maya import cmds as mc
-from maya import mel
+from maya import cmds, mel
 
 # Pymel
 import pymel.core as pm
@@ -84,7 +83,7 @@ def get_item_from_list(input_list, ns=''):
     :rtype: str
     """
     namespaced_list = ['{}:{}'.format(ns, _) for _ in input_list]
-    items = mc.ls(namespaced_list)
+    items = cmds.ls(namespaced_list)
     if not items:
         message = 'No item matches given list: {}.'.format(namespaced_list)
         # raise RuntimeError(message)
@@ -99,11 +98,11 @@ def get_item_from_list(input_list, ns=''):
         for i, item in enumerate(items):
             if i:
                 previous_item = items[i - 1]
-                if item in mc.listRelatives(
+                if item in cmds.listRelatives(
                         previous_item, ad=True, type='transform'):
                     resolved_item = previous_item
 
-                elif previous_item in mc.listRelatives(
+                elif previous_item in cmds.listRelatives(
                         item, ad=True, type='transform'):
                     resolved_item = item
 
@@ -129,7 +128,7 @@ def set_script_job(color_switch_attr, vray_user_attr):
             color_switch_attr, vray_user_attr))
     script_job_id = mel.eval(script_job_cmd)
 
-    # script_job_id = mc.scriptJob(attributeChange=[
+    # script_job_id = cmds.scriptJob(attributeChange=[
     #     color_switch_attr,
     #     '"color_switch_callback(\\"{0}\\", \\"{1}\\");"'.format(
     #         color_switch_attr, vray_user_attr)])
@@ -138,7 +137,7 @@ def set_script_job(color_switch_attr, vray_user_attr):
 
 
 def set_mass_script_jobs(ns_exceptions=['UI', 'shared']):
-    namespaces = mc.namespaceInfo(listOnlyNamespaces=True)
+    namespaces = cmds.namespaceInfo(listOnlyNamespaces=True)
     if not namespaces:
         raise RuntimeError('No namespaces found in the scene.')
 
@@ -148,7 +147,7 @@ def set_mass_script_jobs(ns_exceptions=['UI', 'shared']):
     script_jobs_dict = {}
 
     # Wipe previous scriptJobs
-    mc.scriptJob(killAll=True)
+    cmds.scriptJob(killAll=True)
 
     for ns in namespaces:
         LOGGER.info('{}- {}'.format(SPACE, ns))
@@ -165,7 +164,7 @@ def set_mass_script_jobs(ns_exceptions=['UI', 'shared']):
         color_switch_attr = '{}.{}'.format(controller, COLOR_ATTR_NAME)
         LOGGER.info('{}color_switch_attr: {}'.format(
             SPACE * 3, color_switch_attr))
-        if not mc.objExists(color_switch_attr):
+        if not cmds.objExists(color_switch_attr):
             LOGGER.info(
                 'Asset {} has no color_switch_attr {}. Skipping it.'.format(
                     ns, color_switch_attr))
@@ -185,7 +184,7 @@ def set_mass_script_jobs(ns_exceptions=['UI', 'shared']):
 
 
 # def color_switch_callback(color_switch_attr, vray_user_attr):
-#     color = mc.getAttr(color_switch_attr)
+#     color = cmds.getAttr(color_switch_attr)
 
 
 def set_script_node():
@@ -203,7 +202,7 @@ def set_script_node():
     script_node_cmd += 'python("royale_tools.set_mass_script_jobs()");\n'
 
     # Create scriptNode
-    script_node_id = mc.scriptNode(
+    script_node_id = cmds.scriptNode(
         scriptType=1, beforeScript=script_node_cmd,
         n='color_switch_scriptNode')
     LOGGER.info(
@@ -212,13 +211,13 @@ def set_script_node():
 
 
 def rig_color_switch(asset):
-    controller = mc.ls(CONTROLLERS, type='transform')[0]
+    controller = cmds.ls(CONTROLLERS, type='transform')[0]
     # Add Color Switch
     LOGGER.info(
         '{}Adding color_switch to controller \'{}\'...'.format(
             SPACE, controller))
     color_attribute = '{}.color'.format(controller)
-    exists = mc.objExists(color_attribute)
+    exists = cmds.objExists(color_attribute)
     LOGGER.info('{}Checking if color_attribute \'{}\' exists...{}'.format(
         SPACE, color_attribute, exists))
     if not exists:
@@ -230,14 +229,14 @@ def rig_color_switch(asset):
         LOGGER.info('Skipping attribute creation.')
     LOGGER.info('{}color_attribute: \'{}\''.format(
         SPACE * 4, color_attribute))
-    if not mc.objExists('switchcolor'):
+    if not cmds.objExists('switchcolor'):
         raise RuntimeError('Asset has no \'switchcolor\' node.')
 
     # color_attribute = str(add_color_attr(controller))
 
     # Update VrayUserAttribute
     # asset = kbt.get_asset()
-    # item = mc.ls('msh_grp', 'DEFORM', type='transform')[0]
+    # item = cmds.ls('msh_grp', 'DEFORM', type='transform')[0]
     item = get_item_from_list(VRAY_HOLDERS)
     # kbt.update_vray_attr(item, asset)
 

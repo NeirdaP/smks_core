@@ -1,12 +1,22 @@
-import maya.cmds as mc
-from smks_core.src.smks_utils.logging import LOGGER
 import sys
 
+# Maya
+from maya import cmds
+
+from smks_core.src.pipe.kabaret.common import get_scene_info
+from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
+from smks_core.src.projects.BrawlStars.patches import (lamp_patch,
+                                                       resize_character)
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.animation.utils import remove_all_anim_curves
+
+# Core - Pymel
 from smks_core.src.pymel.core.utils import create_controller
 from smks_core.src.projects.BrawlStars import patches
-from smks_core.src.projects import (lamp_patch,
-                                    resize_character, )
+
 
 #  _                                  ____       _   _   _
 # | |    ___   __ _  __ _  ___ _ __  / ___|  ___| |_| |_(_)_ __   __ _ ___
@@ -55,44 +65,44 @@ if get_scene_info('asset_type') == 'CHARS':
 
             face_squash_null = 'face_squash_null'
 
-            if mc.objExists(face_squash_null):
+            if cmds.objExists(face_squash_null):
 
                 patches.squash_scale_patch()
 
             scale_null = patches.insert_child_null(
                 'face_anim_root', 'face_anim_scale_null')
-            mc.scaleConstraint('head', scale_null)
+            cmds.scaleConstraint('head', scale_null)
 
             # add look at controller
 
             pupil_null = 'pupil%s_anim_null'
 
-            bounding_box = mc.exactWorldBoundingBox(pupil_null%'L', pupil_null%'R')
+            bounding_box = cmds.exactWorldBoundingBox(pupil_null%'L', pupil_null%'R')
             distance = abs(bounding_box[0]-bounding_box[3])
 
             pupils_anim = create_controller(
               'Eyes', name='pupils', suffix='', direction='z',
               scale=(0.8*distance,0.8*distance,0.8*distance)).name()
 
-            cls = mc.cluster(pupils_anim)
-            mc.xform(cls, ro=(90,0,90))
-            mc.delete(pupils_anim, ch=1)
-            mc.setAttr(pupils_anim + '.ove', 1)
-            mc.setAttr(pupils_anim + '.ovc', 22)
-            mc.delete(mc.pointConstraint(pupil_null%'L', pupil_null%'R', pupils_anim))
+            cls = cmds.cluster(pupils_anim)
+            cmds.xform(cls, ro=(90,0,90))
+            cmds.delete(pupils_anim, ch=1)
+            cmds.setAttr(pupils_anim + '.ove', 1)
+            cmds.setAttr(pupils_anim + '.ovc', 22)
+            cmds.delete(cmds.pointConstraint(pupil_null%'L', pupil_null%'R', pupils_anim))
 
             # create offset
 
-            off = mc.group(n = pupils_anim + '_null' , em=1, w=1)
-            obj_parent = mc.listRelatives(pupils_anim, p=1)
-            mc.matchTransform(off, pupils_anim)
-            mc.parent(pupils_anim, off)
-            mc.xform(pupils_anim, t=(0, 0, 0), ro=(0,0,0), s=(1,1,1))
-            mc.parent(off, 'eyes_anim')
+            off = cmds.group(n = pupils_anim + '_null' , em=1, w=1)
+            obj_parent = cmds.listRelatives(pupils_anim, p=1)
+            cmds.matchTransform(off, pupils_anim)
+            cmds.parent(pupils_anim, off)
+            cmds.xform(pupils_anim, t=(0, 0, 0), ro=(0,0,0), s=(1,1,1))
+            cmds.parent(off, 'eyes_anim')
 
             for side in ('L', 'R'):
 
-                mc.parentConstraint(pupils_anim, pupil_null%side, mo=1)
+                cmds.parentConstraint(pupils_anim, pupil_null%side, mo=1)
 
 
         # rotate orders
@@ -116,30 +126,30 @@ if get_scene_info('asset_type') == 'CHARS':
 
             for ctrl_list, jnt_lists, ro in zip((side_xzy_ctrl_list, side_yzx_ctrl_list), (side_xzy_jnt_list, side_yzx_jnt_list), ('xzy', 'yzx')):
                 for ctrl, jnt_list in zip(ctrl_list, jnt_lists):
-                    mc.setAttr('%s.ro'%(ctrl%side), e=1, cb=1, k=0)
-                    mc.setAttr('%s.ro'%(ctrl%side), ro_dict[ro])
+                    cmds.setAttr('%s.ro'%(ctrl%side), e=1, cb=1, k=0)
+                    cmds.setAttr('%s.ro'%(ctrl%side), ro_dict[ro])
                     if jnt_list:
                         for jnt in jnt_list:
                             jnt_name = jnt%side
-                            if mc.objExists(jnt_name):
+                            if cmds.objExists(jnt_name):
 
-                                mc.connectAttr('%s.ro'%(ctrl%side), '%s.ro'%(jnt_name))
+                                cmds.connectAttr('%s.ro'%(ctrl%side), '%s.ro'%(jnt_name))
 
         for ctrl, jnts in zip(xzy_ctrl_list, xzy_jnt_list):
-            mc.setAttr('%s.ro'%(ctrl), e=1, k=1)
-            mc.setAttr('%s.ro'%(ctrl), ro_dict['xzy'])
+            cmds.setAttr('%s.ro'%(ctrl), e=1, k=1)
+            cmds.setAttr('%s.ro'%(ctrl), ro_dict['xzy'])
 
             if jnts:
                 for jnt in jnts:
-                    if mc.objExists(jnt):
-                        mc.connectAttr('%s.ro'%(ctrl), '%s.ro'%(jnt))
+                    if cmds.objExists(jnt):
+                        cmds.connectAttr('%s.ro'%(ctrl), '%s.ro'%(jnt))
 
         patches.resize_character()
 
         if asset not in facial_exceptions:
             # Add locator shape to baking_proxy item
             logger.info('Looking for baking_proxy...')
-            baking_proxies = mc.ls('cgfxShader_baking_proxy', type='transform')
+            baking_proxies = cmds.ls('cgfxShader_baking_proxy', type='transform')
             if not baking_proxies:
                 raise RuntimeError('No baking_proxy item could be found')
             elif len(baking_proxies) > 1:
@@ -149,7 +159,7 @@ if get_scene_info('asset_type') == 'CHARS':
             baking_proxy = baking_proxies[0]
             logger.info('baking_proxy: {}'.format(baking_proxy))
             logger.info('Adding locator shape to baking_proxy...')
-            locator_shape = mc.createNode('locator', p=baking_proxy)
+            locator_shape = cmds.createNode('locator', p=baking_proxy)
 
             # Update BKSN
             logger.info(
@@ -162,11 +172,11 @@ if get_scene_info('asset_type') == 'CHARS':
 
         for side in 'LR':
             attr = '{}_upperLeg_fk.space'.format(side)
-            if mc.objExists(attr):
-                mc.setAttr(attr, 2)
+            if cmds.objExists(attr):
+                cmds.setAttr(attr, 2)
 
 if asset == 'Hand':
-    mc.setAttr('c_position_anim.globalScale', 10)
+    cmds.setAttr('c_position_anim.globalScale', 10)
 
 # Remove Animation Curves
 logger.info('Removing all animation curves frm the scene...')

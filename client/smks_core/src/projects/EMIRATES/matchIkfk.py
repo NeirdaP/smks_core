@@ -19,8 +19,10 @@ import math
 from collections import OrderedDict
 import inspect
 
+from maya import cmds
+
 import maya.OpenMaya as om
-import maya.cmds as mc
+
 from .resetAttr import reset_attr
 
 
@@ -42,25 +44,25 @@ def match_ikfk(ctrl=None, do_pin=False, do_key=True, pre_key=False, do_soft=True
     :return:
     """
 
-    ct = mc.currentTime(q=1)
+    ct = cmds.currentTime(q=1)
 
     if fromsel:
-        ctrl = mc.ls(sl=1)
+        ctrl = cmds.ls(sl=1)
         if not ctrl:
             return
 
-    ctrl = mc.listConnections(ctrl, s=0, d=1, t='objectSet') or []
+    ctrl = cmds.listConnections(ctrl, s=0, d=1, t='objectSet') or []
     ctrl = list(set([a for a in ctrl if kw in a]))
-    ctrl = [mc.listConnections(item + '.switchIKFK', s=1, d=0, t='transform') for item in ctrl if
-            mc.objExists(item + '.switchIKFK')]
+    ctrl = [cmds.listConnections(item + '.switchIKFK', s=1, d=0, t='transform') for item in ctrl if
+            cmds.objExists(item + '.switchIKFK')]
     ctrl = [item[0] for item in ctrl if item]
     if not ctrl:
         return
 
     # Temporary disable of autokey
     if do_key:
-        autokey = mc.autoKeyframe(q=1, st=1)
-        mc.autoKeyframe(st=False)
+        autokey = cmds.autoKeyframe(q=1, st=1)
+        cmds.autoKeyframe(st=False)
     fkiksw_val = []
     for item in ctrl:
         kwargs = mattr_to_dict(item, nicename=True, ct='match_attr')
@@ -68,7 +70,7 @@ def match_ikfk(ctrl=None, do_pin=False, do_key=True, pre_key=False, do_soft=True
         ikspecs = fargspecs_to_dict(match_ik)
         fkspecs = fargspecs_to_dict(match_fk)
 
-        fkiksw = mc.getAttr(kwargs['fkiksw'])
+        fkiksw = cmds.getAttr(kwargs['fkiksw'])
         fkiksw_en = kwargs['fkiksw_en']
         fkiksw = abs(fkiksw - fkiksw_en[0]) > abs(fkiksw - fkiksw_en[1])
         fkiksw_val.append(fkiksw)
@@ -87,9 +89,9 @@ def match_ikfk(ctrl=None, do_pin=False, do_key=True, pre_key=False, do_soft=True
                     keyable += values
             keyable = list(set(keyable))
             if pre_key:
-                mc.setKeyframe(keyable, t=ct - 1.0)
+                cmds.setKeyframe(keyable, t=ct - 1.0)
             # Mute keys before matching to avoid evaluation weirdness
-            mc.mute(keyable)
+            cmds.mute(keyable)
 
         kwargs.update({key: as_item(value) for (key, value) in zip(list(kwargs.keys()), list(kwargs.values())) if key in fltr})
 
@@ -105,12 +107,12 @@ def match_ikfk(ctrl=None, do_pin=False, do_key=True, pre_key=False, do_soft=True
             match_fk(do_switch=True, **kwargs)
 
         if do_key:
-            mc.setKeyframe(keyable)
-            mc.mute(keyable, disable=True, force=True)
+            cmds.setKeyframe(keyable)
+            cmds.mute(keyable, disable=True, force=True)
 
     if do_key:
-        mc.autoKeyframe(st=autokey)
-        mc.dgdirty(ctrl, p=1)
+        cmds.autoKeyframe(st=autokey)
+        cmds.dgdirty(ctrl, p=1)
 
     if inview_message:
         sw_message = ''
@@ -126,7 +128,7 @@ def match_ikfk(ctrl=None, do_pin=False, do_key=True, pre_key=False, do_soft=True
             back_color = 0x00993320
         elif 'L_' in item:
             back_color = 0x00203399
-        mc.inViewMessage(amg=sw_message, pos='topCenter', fade=True, bkc=back_color)
+        cmds.inViewMessage(amg=sw_message, pos='topCenter', fade=True, bkc=back_color)
 
 
 def match_fk(joints=('L_arm_01', 'L_arm_02', 'L_wrist'), fkjoints=None,
@@ -152,7 +154,7 @@ def match_fk(joints=('L_arm_01', 'L_arm_02', 'L_wrist'), fkjoints=None,
     """
 
     axis = axis.strip('-')
-    ct = mc.currentTime(q=1)
+    ct = cmds.currentTime(q=1)
 
     if not fkjoints:
         fkjoints = joints
@@ -161,7 +163,7 @@ def match_fk(joints=('L_arm_01', 'L_arm_02', 'L_wrist'), fkjoints=None,
 
     # Retrieve transformations from ikjoints
     for item in joints:
-        pos.append(mc.xform(item, q=1, a=1, ws=1, rp=1))
+        pos.append(cmds.xform(item, q=1, a=1, ws=1, rp=1))
     rotdata = store_match(joints, fkjoints, chn=[0, 1])
     # Calculate length of each bone
     for i, item in enumerate(joints[:-1]):
@@ -173,7 +175,7 @@ def match_fk(joints=('L_arm_01', 'L_arm_02', 'L_wrist'), fkjoints=None,
 
     # Switch to FK
     if do_switch:
-        mc.setAttr(fkiksw, fkiksw_en[0])
+        cmds.setAttr(fkiksw, fkiksw_en[0])
 
     # Reset given objects (for example : reverse foot controls)
     if fkreset:
@@ -190,12 +192,12 @@ def match_fk(joints=('L_arm_01', 'L_arm_02', 'L_wrist'), fkjoints=None,
     if do_scl:
         if not fkscl:
             fkscl = [item + '.s' + axis for item in fkjoints[:-1]]
-        scl = [mc.getAttr(item) for item in fkscl]
-        curpos = [mc.xform(item, q=1, a=1, ws=1, rp=1) for item in joints]
+        scl = [cmds.getAttr(item) for item in fkscl]
+        curpos = [cmds.xform(item, q=1, a=1, ws=1, rp=1) for item in joints]
         curlen = [(Vector(*curpos[i + 1]) - Vector(*curpos[i])).norm() for i in range(len(curpos) - 1)]
         scl = [scl[i] * length[i] / curlen[i] for i in range(len(curlen))]
         for i, item in enumerate(fkscl):
-            mc.setAttr(item, scl[i])
+            cmds.setAttr(item, scl[i])
     return True
 
 
@@ -251,12 +253,12 @@ def match_ik(joints=('L_arm_01', 'L_arm_02', 'L_wrist'), ikjoints=None,
     axis = axis.strip('-')
 
     if softsw and do_soft:
-        do_soft = (False, True)[mc.getAttr(softsw) > softsw_en[0]]
+        do_soft = (False, True)[cmds.getAttr(softsw) > softsw_en[0]]
     else:
         do_soft = False
 
     if stsw:
-        stretch = (False, True)[mc.getAttr(stsw) > stsw_en[0]]
+        stretch = (False, True)[cmds.getAttr(stsw) > stsw_en[0]]
     else:
         stretch = False
 
@@ -267,7 +269,7 @@ def match_ik(joints=('L_arm_01', 'L_arm_02', 'L_wrist'), ikjoints=None,
 
     # Retrieve transformations from source
     for item in joints:
-        pos.append(mc.xform(item, q=1, a=1, ws=1, rp=1))
+        pos.append(cmds.xform(item, q=1, a=1, ws=1, rp=1))
     # Calculate length of each bone
     for i, item in enumerate(joints[:-1]):
         length.append((Vector(*pos[i + 1]) - Vector(*pos[i])).norm())
@@ -283,7 +285,7 @@ def match_ik(joints=('L_arm_01', 'L_arm_02', 'L_wrist'), ikjoints=None,
 
     # Switch to IK
     if do_switch:
-        mc.setAttr(fkiksw, fkiksw_en[1])
+        cmds.setAttr(fkiksw, fkiksw_en[1])
 
     # Reset given objects (for example : reverse foot controls)
     if softsw and not do_soft:  # To disable soft IK (iterative) match
@@ -293,15 +295,15 @@ def match_ik(joints=('L_arm_01', 'L_arm_02', 'L_wrist'), ikjoints=None,
 
     # Match pin
     if pinctrl:
-        mc.xform(pinctrl, t=pos[1], ws=1)
+        cmds.xform(pinctrl, t=pos[1], ws=1)
     if pinsw:
-        mc.setAttr(pinsw, pinsw_en[int(do_pin)])
+        cmds.setAttr(pinsw, pinsw_en[int(do_pin)])
 
     # Apply transformations on IK ctrl
     restore_match(ikdata)
 
     # Calculate twist value from fk joints and pole vector positions
-    pvpos = Vector(*mc.xform(pvctrl, q=1, a=1, ws=1, rp=1))
+    pvpos = Vector(*cmds.xform(pvctrl, q=1, a=1, ws=1, rp=1))
     base = Vector(*pos[0])
     ikdir = Vector(*pos[-1]) - Vector(*pos[0])
 
@@ -319,16 +321,16 @@ def match_ik(joints=('L_arm_01', 'L_arm_02', 'L_wrist'), ikjoints=None,
 
     # For soft non-stretch
     if do_soft:
-        ikctrl_pos = mc.xform(ikctrl, q=1, a=1, ws=1, rp=1)
+        ikctrl_pos = cmds.xform(ikctrl, q=1, a=1, ws=1, rp=1)
         ikctrl_dir = Vector(*ikctrl_pos) - Vector(*pos[0])
 
     # Apply twist
-    mc.setAttr(twist, tw_val * tw_multofs[0] + tw_multofs[1])
+    cmds.setAttr(twist, tw_val * tw_multofs[0] + tw_multofs[1])
 
     # Get scale attributes and values
     if not ikscl:
         ikscl = [item + '.s' + axis for item in ikjoints[:-1]]
-    scl = [mc.getAttr(item) for item in ikscl]
+    scl = [cmds.getAttr(item) for item in ikscl]
 
     # Apply needed scale from current length
     # TODO : scale should neither be iterated nor compensated in stretch mode when limb is fully elongated
@@ -339,14 +341,14 @@ def match_ik(joints=('L_arm_01', 'L_arm_02', 'L_wrist'), ikjoints=None,
     # nrm = float(len(scl)) / sum(scl)
     # scl = [a * nrm for a in scl]
     # for i, item in enumerate(ikscl):
-    #     mc.setAttr(item, scl[i])
+    #     cmds.setAttr(item, scl[i])
 
     if do_scl:
-        curpos = [mc.xform(item, q=1, a=1, ws=1, rp=1) for item in joints]
+        curpos = [cmds.xform(item, q=1, a=1, ws=1, rp=1) for item in joints]
         curlen = [(Vector(*curpos[i + 1]) - Vector(*curpos[i])).norm() for i in range(len(curpos) - 1)]
         scl = [(length[i] / curlen[i]) * scl[i] for i in range(len(curlen))]
         for i, item in enumerate(ikscl):
-            mc.setAttr(item, scl[i])
+            cmds.setAttr(item, scl[i])
 
     if do_soft:
         if not stretch:
@@ -355,15 +357,15 @@ def match_ik(joints=('L_arm_01', 'L_arm_02', 'L_wrist'), ikjoints=None,
                                        ikctrl=ikctrl)
             value = lerp_find(a=.5, b=1.5, tol=.000001, maxit=32, func=call, debug=debug)
             ikctrl_pos = Vector(*pos[0]) + ikctrl_dir * value
-            mc.xform(ikctrl, a=1, ws=1, t=ikctrl_pos())
+            cmds.xform(ikctrl, a=1, ws=1, t=ikctrl_pos())
             if footlift:
-                mc.setAttr(footlift, footlift_en[0])  # Foot lift MUST be disabled in this case
+                cmds.setAttr(footlift, footlift_en[0])  # Foot lift MUST be disabled in this case
         else:
             # Soft stretch
             call = lambda x: soft_stretch_func(x, length=sum(length), joints=joints, scl=scl, scale_attr=ikscl)
             value = lerp_find(a=.1, b=1.9, tol=.000001, maxit=32, func=call, debug=debug)
             for i, item in enumerate(ikjoints[:-1]):
-                mc.setAttr(ikscl[i], scl[i] * value)
+                cmds.setAttr(ikscl[i], scl[i] * value)
 
     return True
 
@@ -422,50 +424,50 @@ def add_match(obj, kw, viz,
 
     for item in m_msms_at:
         atname = item + 'IKFK'
-        mc.addAttr(obj, ln=atname, nn=item, ct='match_mess', at='message', m=True, h=not viz)
-        mc.setAttr('{}.{}'.format(obj, atname), k=viz)
+        cmds.addAttr(obj, ln=atname, nn=item, ct='match_mess', at='message', m=True, h=not viz)
+        cmds.setAttr('{}.{}'.format(obj, atname), k=viz)
         val = eval(item)
         if val:
             for i, msitem in enumerate(val):
                 if '.' in msitem:
-                    mc.connectAttr(msitem, '{}.{}[{}]'.format(obj, atname, i), f=True)
+                    cmds.connectAttr(msitem, '{}.{}[{}]'.format(obj, atname, i), f=True)
                 else:
-                    mc.connectAttr(msitem + '.message', '{}.{}[{}]'.format(obj, atname, i), f=True)
+                    cmds.connectAttr(msitem + '.message', '{}.{}[{}]'.format(obj, atname, i), f=True)
 
     for item in msms_at:
         atname = item + 'IKFK'
-        mc.addAttr(obj, ln=atname, nn=item, ct='match_mess', at='message', h=not viz)
-        mc.setAttr('{}.{}'.format(obj, atname), k=viz)
+        cmds.addAttr(obj, ln=atname, nn=item, ct='match_mess', at='message', h=not viz)
+        cmds.setAttr('{}.{}'.format(obj, atname), k=viz)
         val = eval(item)
         if val:
-            mc.connectAttr(val + '.message', '{}.{}'.format(obj, atname), f=True)
+            cmds.connectAttr(val + '.message', '{}.{}'.format(obj, atname), f=True)
 
     for item in atms_at:
         atname = item + 'IKFK'
-        mc.addAttr(obj, ln=atname, nn=item, ct='match_mess', at='message', h=not viz)
-        mc.setAttr('{}.{}'.format(obj, atname), k=viz)
+        cmds.addAttr(obj, ln=atname, nn=item, ct='match_mess', at='message', h=not viz)
+        cmds.setAttr('{}.{}'.format(obj, atname), k=viz)
         val = eval(item)
         if val:
-            mc.connectAttr(val, '{}.{}'.format(obj, atname), f=True)
+            cmds.connectAttr(val, '{}.{}'.format(obj, atname), f=True)
 
     for item in list_at:
         atname = item + 'IKFK'
-        mc.addAttr(obj, ln=atname, nn=item, ct='match_attr', dt='string', h=not viz)
+        cmds.addAttr(obj, ln=atname, nn=item, ct='match_attr', dt='string', h=not viz)
         val = eval(item)
         if val:
-            mc.setAttr('{}.{}'.format(obj, atname), str(val), type='string', k=viz)
+            cmds.setAttr('{}.{}'.format(obj, atname), str(val), type='string', k=viz)
 
     if not kw:
         kw = 'ZS_set'
-    ctrlset = mc.listConnections(obj, s=0, d=1, t='objectSet') or []
+    ctrlset = cmds.listConnections(obj, s=0, d=1, t='objectSet') or []
     ctrlset = [a for a in ctrlset if kw in a]
     if not ctrlset:
-        ctrlset = mc.sets(obj, n=obj + '_' + kw)
+        ctrlset = cmds.sets(obj, n=obj + '_' + kw)
     else:
         ctrlset = ctrlset[0]
     atname = 'switchIKFK'
-    mc.addAttr(ctrlset, ln=atname, at='message', h=not viz)
-    mc.connectAttr(obj + '.message', '{}.{}'.format(ctrlset, atname), f=True)
+    cmds.addAttr(ctrlset, ln=atname, at='message', h=not viz)
+    cmds.connectAttr(obj + '.message', '{}.{}'.format(ctrlset, atname), f=True)
 
 
 # ---- Auxiliary functions ----
@@ -484,15 +486,15 @@ def store_match(src, dest, chn=(1, 1)):
     result = OrderedDict()
     for a, b in zip(src, dest):
         if '.' in a:
-            val = mc.getAttr(a)
+            val = cmds.getAttr(a)
             result[b] = val
         else:
             pos = None
             rot = None
             if chn[0]:
-                pos = mc.xform(a, q=1, a=1, ws=1, rp=1)
+                pos = cmds.xform(a, q=1, a=1, ws=1, rp=1)
             if chn[1]:
-                rot = get_rot(a + '.wm', mc.getAttr(b + '.ro'))
+                rot = get_rot(a + '.wm', cmds.getAttr(b + '.ro'))
             result[b] = [pos, rot]
     return result
 
@@ -510,26 +512,26 @@ def restore_match(data):
 
     for item in list(data.keys()):
         if '.' in item:
-            if mc.getAttr(item, se=1):
+            if cmds.getAttr(item, se=1):
                 if do_key:
-                    mc.setKeyframe(item, v=data[item])
+                    cmds.setKeyframe(item, v=data[item])
                 else:
-                    mc.setAttr(item, data[item])
+                    cmds.setAttr(item, data[item])
         else:
             xform = data[item]
             local = get_local_xform(item, pos=xform[0], rot=xform[1])
-            if xform[0] and mc.getAttr(item + '.t', se=1):
+            if xform[0] and cmds.getAttr(item + '.t', se=1):
                 if do_key:
                     for i, val in enumerate(xform[0]):
-                        mc.setKeyframe('{}.t{}'.format(item, axis[i]), v=local[0][i])
+                        cmds.setKeyframe('{}.t{}'.format(item, axis[i]), v=local[0][i])
                 else:
-                    mc.xform(item, t=xform[0], ws=1, a=1)
-            if xform[1] and mc.getAttr(item + '.r', se=1):
+                    cmds.xform(item, t=xform[0], ws=1, a=1)
+            if xform[1] and cmds.getAttr(item + '.r', se=1):
                 if do_key:
                     for i, val in enumerate(xform[1]):
-                        mc.setKeyframe('{}.r{}'.format(item, axis[i]), v=local[1][i])
+                        cmds.setKeyframe('{}.r{}'.format(item, axis[i]), v=local[1][i])
                 else:
-                    mc.xform(item, ro=xform[1], ws=1, a=1)
+                    cmds.xform(item, ro=xform[1], ws=1, a=1)
 
 
 def get_rot(matrix, ro=0):
@@ -541,7 +543,7 @@ def get_rot(matrix, ro=0):
     :rtype: list
     """
     mm = om.MMatrix()
-    om.MScriptUtil.createMatrixFromList(mc.getAttr(matrix), mm)
+    om.MScriptUtil.createMatrixFromList(cmds.getAttr(matrix), mm)
     tm = om.MTransformationMatrix(mm)
     rot = tm.eulerRotation()
     rot.reorderIt(ro)
@@ -582,12 +584,12 @@ def get_local_xform(obj, pos=None, rot=None):
     :rtype: list, list
     """
 
-    ro = mc.getAttr(obj + '.ro')
+    ro = cmds.getAttr(obj + '.ro')
     jo_at = obj + '.jo'
 
     jo = None
-    if mc.objExists(jo_at):
-        jo = mc.getAttr(obj + '.jo')[0]
+    if cmds.objExists(jo_at):
+        jo = cmds.getAttr(obj + '.jo')[0]
 
     rolist = [om.MTransformationMatrix.kXYZ,
               om.MTransformationMatrix.kYZX,
@@ -602,7 +604,7 @@ def get_local_xform(obj, pos=None, rot=None):
 
     # Parent inverse matrix
     pim = om.MMatrix()
-    om.MScriptUtil.createMatrixFromList(mc.getAttr(obj + '.pim'), pim)
+    om.MScriptUtil.createMatrixFromList(cmds.getAttr(obj + '.pim'), pim)
 
     # Transform matrix
     tm = om.MTransformationMatrix()
@@ -627,7 +629,7 @@ def get_local_xform(obj, pos=None, rot=None):
         pos = [pos[0], pos[1], pos[2]]
     if rot:
         rot = om.MTransformationMatrix(rom).eulerRotation()
-        rot.reorderIt(mc.getAttr(obj + '.ro'))
+        rot.reorderIt(cmds.getAttr(obj + '.ro'))
         rot = [math.degrees(a) for a in (rot.x, rot.y, rot.z)]
 
     return pos, rot
@@ -654,15 +656,15 @@ def soft_stretch_func(value, length, joints, scl, scale_attr):
     # Apply values to rig controls as input parameter
     if value != 1.0:
         for i, item in enumerate(scale_attr):
-            mc.setAttr(item, value * scl[i])
+            cmds.setAttr(item, value * scl[i])
     # Get result on rig
-    pos = [mc.xform(item, q=1, a=1, ws=1, rp=1) for item in joints]
+    pos = [cmds.xform(item, q=1, a=1, ws=1, rp=1) for item in joints]
     curlen = [(Vector(*pos[i + 1]) - Vector(*pos[i])).norm() for i in range(len(pos) - 1)]
     result = sum(curlen)
     # As this is not a genuine function since we tweak rig controls, we restore original values afterwards
     if value != 1.0:
         for i, item in enumerate(scale_attr):
-            mc.setAttr(item, scl[i])
+            cmds.setAttr(item, scl[i])
     # Difference with desired result (which has to converge to 0)
     result -= length
     return result
@@ -684,14 +686,14 @@ def soft_func(value, distance, rootpos, ikdir, endjoint, ikctrl):
     pa = Vector(*rootpos)
     if value != 1.0:
         pos = pa + Vector(*ikdir) * value
-        mc.xform(ikctrl, a=1, ws=1, t=pos())
+        cmds.xform(ikctrl, a=1, ws=1, t=pos())
     # Get result on rig
-    pb = mc.xform(endjoint, q=1, a=1, ws=1, rp=1)
+    pb = cmds.xform(endjoint, q=1, a=1, ws=1, rp=1)
     result = (Vector(*pb) - pa).norm()
     # As this is not a genuine function since we tweak rig controls, we restore original values afterwards
     if value != 1.0:
         pos = pa + Vector(*ikdir)
-        mc.xform(ikctrl, a=1, ws=1, t=pos())
+        cmds.xform(ikctrl, a=1, ws=1, t=pos())
     # Difference with desired result (which has to converge to 0)
     result -= distance
     return result
@@ -987,17 +989,17 @@ def mattr_to_dict(obj, ct='args*', nicename=True, fixlist=None, force_eval=False
     :return: Dictionary
     :rtype: dict or OrderedDict
     """
-    attrlist = mc.listAttr(obj, ct=ct)
+    attrlist = cmds.listAttr(obj, ct=ct)
 
     rv = (dict(), OrderedDict())[ordered]
     if not attrlist:
         return rv
 
-    arglist = [at for at in attrlist if at == mc.addAttr(obj + '.' + at, q=1, p=1)]
+    arglist = [at for at in attrlist if at == cmds.addAttr(obj + '.' + at, q=1, p=1)]
 
     argvalues = []
     for arg in arglist:
-        value = mc.getAttr(obj + '.' + arg, asString=True)
+        value = cmds.getAttr(obj + '.' + arg, asString=True)
         if type(value) is list:
             value = value[0]
         elif type(value) is str:
@@ -1014,7 +1016,7 @@ def mattr_to_dict(obj, ct='args*', nicename=True, fixlist=None, force_eval=False
         argvalues.append(value)
 
     if nicename:
-        arglist = [mc.addAttr(obj + '.' + at, q=1, nn=1) or at for at in attrlist]
+        arglist = [cmds.addAttr(obj + '.' + at, q=1, nn=1) or at for at in attrlist]
     if fixlist:
         arglist = rm_fix(arglist, fixlist)
 
@@ -1043,7 +1045,7 @@ def mattrmess_to_dict(obj, ct='message*', nicename=True, fixlist=None, suffix=['
     :rtype: dict or OrderedDict
     """
 
-    attrlist = mc.listAttr(obj, ct=ct)
+    attrlist = cmds.listAttr(obj, ct=ct)
 
     build_dict = (dict(), build_dict)[bool(build_dict)]
 
@@ -1051,19 +1053,19 @@ def mattrmess_to_dict(obj, ct='message*', nicename=True, fixlist=None, suffix=['
     if not attrlist:
         return rv
 
-    arglist = [at for at in attrlist if at == mc.addAttr(obj + '.' + at, q=1, p=1)]
+    arglist = [at for at in attrlist if at == cmds.addAttr(obj + '.' + at, q=1, p=1)]
 
     argvalues = []
     for arg in arglist:
-        plug = mc.listConnections(obj + '.' + arg, s=1, d=0, p=1) or []
+        plug = cmds.listConnections(obj + '.' + arg, s=1, d=0, p=1) or []
         if plug:
             plug = [a.replace('.message', '') for a in plug]
             tmp = []
             for pl in plug:
-                if mc.objectType(pl) == 'objectSet':
+                if cmds.objectType(pl) == 'objectSet':
                     tmp += get_members(pl, fltr='transform')
                     # print pl, tmp
-                    # tmp += mc.sets(pl, q=1)
+                    # tmp += cmds.sets(pl, q=1)
                 else:
                     tmp.append(pl)
             # Remove potential doubles
@@ -1087,7 +1089,7 @@ def mattrmess_to_dict(obj, ct='message*', nicename=True, fixlist=None, suffix=['
         argvalues.append(plug)
 
     if nicename:
-        arglist = [mc.addAttr(obj + '.' + at, q=1, nn=1) or at for at in attrlist]
+        arglist = [cmds.addAttr(obj + '.' + at, q=1, nn=1) or at for at in attrlist]
 
     # Not sure if very useful anymore...
     if fixlist:

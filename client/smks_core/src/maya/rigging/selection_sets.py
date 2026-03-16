@@ -1,9 +1,12 @@
-import maya.cmds as mc
+from maya import cmds
+
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.get_type_objects import get_items_of_type
 from smks_core.src.smks_utils.linguistics import plural
-from smks_core.src.maya.core.nodes.naming.utils import get_items_from_name_pattern
+
+from smks_core.src.maya.get_type_objects import get_items_of_type
+from smks_core.src.maya.core.nodes.naming.utils import (
+    get_items_from_name_pattern)
 
 GLOBAL_ANIM_SELECTION_SET = 'all_anim_set'
 
@@ -12,14 +15,14 @@ def create_set(
         pattern, set_name='new_auto_set#', fill_existing=False,
         delete_old=False):
     LOGGER.debug("Creating set named '{}'...".format(set_name))
-    set_members = mc.ls(pattern)
+    set_members = cmds.ls(pattern)
     if not set_members:
         raise NameError('No item matches pattern {}'.format(pattern))
-    if mc.objExists(set_name):
+    if cmds.objExists(set_name):
         if delete_old:
-            mc.delete(set_name)
+            cmds.delete(set_name)
         else:
-            existing_members = mc.sets(set_name, q=True)
+            existing_members = cmds.sets(set_name, q=True)
 
             if len(existing_members) != len(set_members):
                 LOGGER.warning(
@@ -36,10 +39,10 @@ def create_set(
                     LOGGER.info(
                         'Adding {} difference items from {} set_members'
                         .format(len(difference), len(set_members)))
-                mc.sets(difference, addElement=set_name)
+                cmds.sets(difference, addElement=set_name)
                 return set_name
 
-    new_set = mc.sets(set_members, name=set_name)
+    new_set = cmds.sets(set_members, name=set_name)
     if new_set:
         if new_set != set_name:
             LOGGER.warning(
@@ -108,18 +111,18 @@ def create_suffix_sets(suffixes=[], global_set=False, indent=0):
         }
         new_set = create_pattern_set(
             '*_{}'.format(suffix), set_name=set_name, **kwargs)
-        if mc.sets(new_set, q=True):
+        if cmds.sets(new_set, q=True):
             suffix_sets[suffix] = new_set
         else:
             LOGGER.debug(
                 "{}Newly created set '{}' is empty and will be aotumatically "
                 "deleted.".format(SPACE * indent, new_set))
-            mc.delete(new_set)
+            cmds.delete(new_set)
     LOGGER.debug('{}Created {} new set{}'.format(
         SPACE * indent, len(suffix_sets), plural(suffix_sets)))
 
     # if global_set:
-    #     all_anim_set = mc.sets(new_sets, name=lib.GLOBAL_ANIM_SELECTION_SET)
+    #     all_anim_set = cmds.sets(new_sets, name=lib.GLOBAL_ANIM_SELECTION_SET)
     #     return [all_anim_set]
     # else:
     #     return new_sets
@@ -203,7 +206,7 @@ class SelectionSetsBuilder(object):
         limb_pattern = '_'.join(limb_pattern_parts)
         LOGGER.debug('{}Searching with limb_pattern: {}'.format(
             SPACE * indent, limb_pattern))
-        members = mc.ls(limb_pattern)
+        members = cmds.ls(limb_pattern)
         amount = 0
         if members:
             amount = len(members)
@@ -212,7 +215,7 @@ class SelectionSetsBuilder(object):
         return members
 
     def create_all_anim_set(self):
-        self.all_anim_set = mc.sets(
+        self.all_anim_set = cmds.sets(
             self.created_sets, name=GLOBAL_ANIM_SELECTION_SET)
 
     def create_suffix_sets(self):
@@ -253,16 +256,16 @@ class SelectionSetsBuilder(object):
                 limb_patterns = self.get_limb_patterns(side, limb)
                 LOGGER.debug('{}limb_patterns: {}'.format(
                     SPACE * (indent + 3), limb_patterns))
-                set_members = mc.ls(limb_patterns)
+                set_members = cmds.ls(limb_patterns)
                 LOGGER.debug('{}set_members: {}'.format(
                     SPACE * (indent + 4), set_members))
                 if set_members:
                     set_name_parts = [limb, self.set_name_suffix]
                     if side:
                         set_name_parts.insert(0, side)
-                    new_set = mc.sets(set_members, n='_'.join(set_name_parts))
+                    new_set = cmds.sets(set_members, n='_'.join(set_name_parts))
                     for suffix_set in list(self.suffix_sets.values()):
-                        mc.sets(set_members, remove=suffix_set)
+                        cmds.sets(set_members, remove=suffix_set)
                     self.limb_sets.append(new_set)
 
         self.create_all_anim_set()

@@ -8,9 +8,9 @@ def run():
     pm.scaleConstraint('Reference_anim', ref_out_jnt)
     pm.disconnectAttr(ref_out_jnt.scale, 'Hips_anim_output_jnt.inverseScale')
 
-    # mc.disconnectAttr('Hips_anim_output_jnt.scale', 'Hips.scale')
+    # cmds.disconnectAttr('Hips_anim_output_jnt.scale', 'Hips.scale')
 
     # for side in ('Left', 'Right'):
-    #     mc.disconnectAttr(
+    #     cmds.disconnectAttr(
     #         'Hips_anim_output_jnt.scale',
     #         '{}UpLeg_ik_jnt.inverseScale'.format(side))

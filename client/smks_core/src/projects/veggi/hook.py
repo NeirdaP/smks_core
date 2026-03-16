@@ -2,9 +2,14 @@ import sys
 
 import traceback
 
-import maya.cmds as mc
+# Core - Maya
+from maya import cmds
+
+# Pymel
 import pymel.core as pm
 
+# Core - Pipe
+from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 
 # GLOBAL VARIABLES ############################################################
@@ -66,8 +71,8 @@ try:
 
     from smks_core.src.maya.animation.utils import remove_anim_curves
     from smks_core.src.maya.core.references_utils import import_references
-    from smks_core.src.pymel.core.nodes.attributes.utils import \
-        add_scale_attributes
+    from smks_core.src.pymel.core.nodes.attributes.utils import (
+        add_scale_attributes)
     from smks_core.src.pymel.core.nodes.utils import lock_rig
     from smks_core.src.maya.rigging.selection_sets import create_pattern_set
     from smks_core.src.pipe.kabaret.burrow.assets import (get_asset,
@@ -105,7 +110,7 @@ try:
                 "{} mesh_groups have been found. Adding them to bksn..."
                 .format(amount))
     else:
-        bksn_content = mc.spaceLocator(n='default_bksn_content')
+        bksn_content = cmds.spaceLocator(n='default_bksn_content')
 
     add_to_BKSN(asset, bksn_content)
     # -------------------------------------------------------------------------
@@ -115,11 +120,11 @@ try:
     anim_set_name = 'anim_set'
     all_anim_set_name = 'all_anim_set'
 
-    if mc.objExists(full_body_anim_set_name):
-        mc.rename(full_body_anim_set_name, all_anim_set_name)
+    if cmds.objExists(full_body_anim_set_name):
+        cmds.rename(full_body_anim_set_name, all_anim_set_name)
 
     anim_set = ''
-    if not mc.objExists(anim_set_name):
+    if not cmds.objExists(anim_set_name):
         # Update anim_set with facial controllers
         anim_set = create_pattern_set('*_anim',
                                       set_name=anim_set_name,
@@ -133,14 +138,14 @@ try:
                                       remove_name_pattern=None,
                                       fill_existing=True, delete_old=False)
 
-    if mc.objExists("facial:*"):
+    if cmds.objExists("facial:*"):
         # Update anim_set with facial controllers
         facial_anim_set = create_pattern_set('facial:*_anim',
                                              set_name='facial:anim_set',
                                              remove_name_pattern=None,
                                              fill_existing=True,
                                              delete_old=False)
-        mc.sets(facial_anim_set, addElement=all_anim_set)
+        cmds.sets(facial_anim_set, addElement=all_anim_set)
     # -------------------------------------------------------------------------
 
     # Animation Curves
@@ -161,14 +166,14 @@ try:
     logger.info('{}Applying Scale...'.format(SPACE * 2))
     lineup_attributes = ['{}.lineupSize'.format(POSITION_ANIM)]
     for attribute in lineup_attributes:
-        if not mc.objExists(attribute):
+        if not cmds.objExists(attribute):
             logger.info('{}Attribute {} does not exist.'.format(
                 SPACE * 2, attribute))
             add_scale_attributes(pm.PyNode(POSITION_ANIM))
 
         logger.info('{}Applying scale {} to {}...'.format(
             SPACE * 2, scale_value, attribute))
-        mc.setAttr(attribute, scale_value, lock=True)
+        cmds.setAttr(attribute, scale_value, lock=True)
         logger.info('{}Applied scale {} to {}'.format(
             SPACE * 3, scale_value, attribute))
 
