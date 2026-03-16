@@ -1,6 +1,3 @@
-# Standard Libraries
-from typing import Any
-
 # Maya
 from maya import cmds
 
