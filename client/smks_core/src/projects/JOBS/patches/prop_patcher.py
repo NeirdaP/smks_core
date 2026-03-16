@@ -5,7 +5,7 @@ from maya import cmds
 from smks_core.src.smks_utils.files import get_constant_from_file_ast
 from smks_core.src.maya.rigging.reset_attributes import (store_reset_data)
 from smks_core.src.pymel.core.nodes.attributes.utils import get_reset_data_dict
-from smks_core.src.projects.JOBS.patches.abstract_patcher import (
+from maya_tools.src.lib.py_tools.projects.JOBS.abstract_patcher import (
     AbstractPatcher)
 
 
