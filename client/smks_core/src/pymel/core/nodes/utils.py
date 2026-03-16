@@ -15,6 +15,7 @@ from smks_core.src.maya.core.nodes.dag.transforms.enums import (
     JointDisplayModes)
 from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
+from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.rigging.attributes import (
     get_alt_attributes_from_mismatching_attributes)
 
@@ -248,11 +249,11 @@ def lock_rig(lock_by_suffix=True):
     delete_useless_duplicates()
 
     # Hide items
-    # items_to_hide = mc.ls('*_skin', sn=True)
-    # exceptions = mc.ls('*_hand?_skin', sn=True)
+    # items_to_hide = cmds.ls('*_skin', sn=True)
+    # exceptions = cmds.ls('*_hand?_skin', sn=True)
     # for item in items_to_hide:
     #     if item not in exceptions:
-    #         mc.setAttr('{}.v'.format(item), 0, keyable=False)
+    #         cmds.setAttr('{}.v'.format(item), 0, keyable=False)
 
     # Lock items
     if lock_by_suffix:
@@ -273,7 +274,7 @@ def lock_rig(lock_by_suffix=True):
     # Hide Setup grp
     setup_grp = pm.PyNode('setup_grp')
     try:
-        # mc.setAttr('.'.join([setup_grp, 'v']), 0)
+        # cmds.setAttr('.'.join([setup_grp, 'v']), 0)
         setup_grp.v.set(False)
     except Exception as e:
         print(e)
@@ -378,3 +379,111 @@ def lock_items(items_to_lock):
                 else:
                     # pm.setAttr(full_attr, lock=True)
                     full_attr.set(lock=True)
+
+
+def get_world_position_attr(transform,
+                            naming_convention=DEFAULT_NAMING_CONVENTION):
+    node_type = MayaDgType.DECOMPOSE_MATRIX
+    node_name = naming_convention.compute_name(f'{transform}_ws_pos',
+                                               item_type=node_type)
+    world_position_dm = pm.createNode(node_type, n=node_name)
+    pm.connectAttr(transform.worldMatrix[0], world_position_dm.inputMatrix)
+    return world_position_dm.outputTranslate
+
+
+def get_delta_vector(ws_pos_a_attr, ws_pos_b_attr, core_name, extra_part='',
+                     naming_convention=DEFAULT_NAMING_CONVENTION):
+
+    node_type = MayaDgType.PLUS_MINUS_AVERAGE
+    node_name = naming_convention.compute_name(f'{core_name}_delta',
+                                               item_type=node_type,
+                                               extra_part=extra_part)
+    delta_pma = pm.createNode(node_type, n=node_name)
+    delta_pma.operation.set(2)
+
+    # subtract world space position a vector, from ws position b
+    pm.connectAttr(ws_pos_b_attr, delta_pma.input3D[0])
+    pm.connectAttr(ws_pos_a_attr, delta_pma.input3D[1])
+    return delta_pma.output3D
+
+
+def blend_vector(delta_vector, core_name,
+                 scalar_factor=0.5, vector_blend_attr=None,
+                 naming_convention=DEFAULT_NAMING_CONVENTION):
+    """
+    Blend a delta vector with a given core vector using a Multiply/Divide node.
+
+    Args:
+        delta_vector (str): The input vector to be blended.
+        core_name (str): The core vector's name used for naming conventions.
+        scalar_factor (float, optional): The scalar factor for blending.
+        Defaults to 0.5.
+        vector_blend_attr (str, optional): The vector attribute for blending.
+        Defaults to None.
+        naming_convention (NamingConvention, optional): The naming convention
+        for creating node names. Defaults to DEFAULT_NAMING_CONVENTION.
+
+    Returns:
+        str: The name of the output vector attribute from the Multiply/Divide
+        node.
+    """
+    node_type = MayaDgType.MULTIPLY_DIVIDE
+    node_name = naming_convention.compute_name(f'{core_name}_blend_vector',
+                                               item_type=node_type)
+    blend_md = pm.createNode(node_type, n=node_name)
+    pm.connectAttr(delta_vector, blend_md.input1)
+    if vector_blend_attr:
+        pm.connectAttr(vector_blend_attr, blend_md.input2X)
+        pm.connectAttr(vector_blend_attr, blend_md.input2Y)
+        pm.connectAttr(vector_blend_attr, blend_md.input2Z)
+    else:
+        blend_md.input2.set(*(scalar_factor, ) * 3)
+
+    return blend_md.output
+
+
+def constraint_snap(item_to_snap, target_item, delete_const=True):
+    p_const = pm.parentConstraint(target_item, item_to_snap)
+    if delete_const:
+        pm.delete(p_const)
+
+
+def get_offset_vector(vector_a, vector_b, core_name,
+                      naming_convention = DEFAULT_NAMING_CONVENTION):
+    """
+    Calculate the offset vector between two input vectors.
+
+    This function creates a PlusMinusAverage (PMA) node to calculate the offset
+    vector between two input vectors (`vector_a` and `vector_b`). The result
+    represents the difference between the world space positions of the vectors.
+
+    Args:
+        vector_a (str): The first input vector attribute.
+        vector_b (str): The second input vector attribute.
+        core_name (str): The core name used for naming conventions.
+        naming_convention (NamingConvention, optional): The naming convention
+            for creating node names. Defaults to DEFAULT_NAMING_CONVENTION.
+
+    Returns:
+        str: The name of the output 3D vector attribute representing the offset
+            vector.
+
+    Example:
+        get_offset_vector('transformA.worldPosition',
+                          'transformB.worldPosition', 'offsetAB')
+        # Returns the name of the output 3D vector attribute representing the
+            offset
+        # between the world positions of transformA and transformB.
+    """
+
+    node_type = MayaDgType.PLUS_MINUS_AVERAGE
+    node_name = naming_convention.compute_name(f'{core_name}_origin_offset',
+                                               item_type = node_type)
+    sum_pma = pm.createNode(node_type, n=node_name)
+    sum_pma.operation.set(1)  # set to sum
+
+    # subtract world space position a vector, from ws position b
+    pm.connectAttr(vector_a, sum_pma.input3D[0])
+    pm.connectAttr(vector_b, sum_pma.input3D[1])
+
+    return sum_pma.output3D

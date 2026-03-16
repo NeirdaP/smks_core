@@ -5,6 +5,8 @@ from pymel.core import MeshVertex, MeshEdge, MeshFace
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.linguistics.naming_utils import (
+    get_matching_target_item, get_matching_item_to_snap)
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes import XFORM_ATTRIBUTES
@@ -14,9 +16,9 @@ from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 
 from smks_core.src.maya.rigging.smart_create import Mode, DEFAULT_MATRICES
-from smks_core.src.maya.rigging.xforms import (get_matching_item_to_snap,
-                                               get_matching_target_item,
-                                               constraint_snap)
+
+# Pymel
+from smks_core.src.pymel.core.nodes.utils import constraint_snap
 
 # Local Relative Imports
 from .constants import MODE_TO_MATRICES_FUNCTION

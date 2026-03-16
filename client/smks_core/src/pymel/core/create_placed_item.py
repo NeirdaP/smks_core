@@ -23,7 +23,7 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_SHAPE_TYPE,
                                                   DEFAULT_SHAPE_PRESET)
-from smks_core.src.maya.rigging.xforms import get_lookat_matrix
+from smks_core.src.maya.core.nodes.dag.utils import get_lookat_matrix
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node
@@ -166,7 +166,7 @@ def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
     if transform_type == 'joint':
         # Set radius joint's from given item's bouding box
         # str_atomic_components = [str(_) for _ in atomic_components]
-        # bbox = mc.xform(
+        # bbox = cmds.xform(
         #     str_atomic_components, q=True, ws=True, boundingBox=True)
         bbox = pm.exactWorldBoundingBox(atomic_components)
         size = []

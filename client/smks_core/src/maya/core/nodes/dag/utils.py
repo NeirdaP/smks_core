@@ -1,8 +1,13 @@
 # Maya
+import pprint
+
 from maya import cmds, mel
+from maya.api import OpenMaya as om
 
 # Core - Exception
 from smks_core.src.exceptions import TransformError
+from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
+                                                  DEFAULT_UP_AXIS)
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
@@ -13,6 +18,7 @@ from smks_core.src.smks_utils.python import check_type
 from smks_core.src.maya.core.nodes.exceptions import MayaNodeTypeError
 from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.core.nodes.type_utils import get_node_type
+from .shapes.enums import MayaShapeType
 
 # Local
 from .transforms.enums import MayaXform
@@ -20,6 +26,7 @@ from .shapes.constants import (SHAPE_TYPES,
                                DEFORMABLE_TYPES, COMPONENT_NAMES)
 from .shapes.nurbs_curves.presets.constants import (AXIS_TO_ROTATION_DICT,
                                                     DEFAULT_ORIENTATION)
+from smks_core.src.maya.core.nodes.xforms.utils import get_local_matrix
 
 
 def get_anims_controllers() -> list[str]:
@@ -192,3 +199,99 @@ def set_inverse_scale(transform: str, parent: str, inverse_scale: bool):
 def get_selected_joints() -> list[str]:
     """Return selected items of type joint."""
     return cmds.ls(sl=True, type=MayaXform.JOINT.value)
+
+
+def get_lookat_matrix(center, aim_target_position, up_target_position,
+                      aim_axis=DEFAULT_AIM_AXIS, up_axis=DEFAULT_UP_AXIS):
+    """
+    Return a matrix from given center with a look at orientation
+    :param center:
+    :type center:
+    :param aim_target_position: aim targets's world position
+    :type aim_target_position: tuple, list
+    :param up_target_position: up target's world position
+    :type up_target_position: tuple, list
+    :param aim_axis: default_aim_axis
+    :type aim_axis: tuple
+    :param up_axis: default_up_axis
+    :type up_axis: tuple
+    """
+
+    # matrix = list(IDENTITY)
+    nodes = []
+    if not aim_target_position:
+        aim_target_position = [c + aim_axis[i] for i, c in enumerate(center)]
+
+    if not up_target_position:
+        up_target_position = [c + up_axis[i] for i, c in enumerate(center)]
+
+    settings = (('center', center),
+                ('aim', aim_target_position),
+                ('up', up_target_position))
+    for name, position in settings:
+        node = cmds.createNode(MayaXform.TRANSFORM.value,
+                             name=f'lookat_{name}_tmp')
+        shape = cmds.createNode(MayaShapeType.LOCATOR.value, parent=node,
+                              name=f'lookat_{name}_tmpShape')
+        cmds.xform(node, ws=True, t=position)
+        nodes.append(node)
+    center_object, aim_object, up_object = nodes
+
+    cmds.aimConstraint(aim_object,
+                     center_object,
+                     aimVector=aim_axis,
+                     upVector=up_axis,
+                     worldUpType='object',
+                     worldUpObject=up_object)
+    matrix = cmds.xform(center_object, q=True, ws=True, matrix=True)
+
+    cmds.delete(nodes)
+
+    return matrix
+
+
+def transform_point(obj_name: str, point, axis, translation_amount):
+    """
+    Function to transform a point along given axis.
+    Args:
+        obj_name:
+        point:
+        axis:
+        translation_amount:
+
+    Returns:
+
+    """
+    # Get the local transformation matrix of the object
+    matrix = get_local_matrix(obj_name)
+
+    # Convert the matrix to an MMatrix
+    matrix_obj = om.MMatrix(matrix)
+    axis = om.MVector(axis)
+
+    # Create a translation matrix along the axis
+    translation_matrix = om.MMatrix()
+    translation_matrix.setElement(3, 0, translation_amount * axis.x)
+    translation_matrix.setElement(3, 1, translation_amount * axis.y)
+    translation_matrix.setElement(3, 2, translation_amount * axis.z)
+
+    # Multiply the matrices
+    result_matrix = matrix_obj * translation_matrix
+    print('matrix_obj: ')
+    pprint.pprint(matrix_obj)
+
+    print('translation_matrix: ')
+    pprint.pprint(translation_matrix)
+
+    print('result_matrix: ')
+    pprint.pprint(result_matrix)
+
+    # Extract the result as a list
+    result_matrix_list = list(result_matrix)
+    print('result_matrix_list: ')
+    pprint.pprint(result_matrix_list)
+
+    # Apply the transformation to the point
+    transformed_point = cmds.pointPosition(point, world=False)
+    cmds.xform(point, translation=transformed_point, matrix=result_matrix_list,
+               worldSpace=False)
