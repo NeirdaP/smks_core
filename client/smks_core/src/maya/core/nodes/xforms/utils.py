@@ -277,6 +277,10 @@ def get_world_matrix(transform: str) -> list[float]:
     return cmds.xform(transform, q=True, ws=True, matrix=True)
 
 
+def get_local_matrix(transform: str) -> list[float]:
+    return cmds.xform(transform, q=True, ws=False, matrix=True)
+
+
 def get_mirror_position(item: str, parent: str,
                         mirror_vector: Vector3=MIRROR_VECTOR) -> Vector3:
     """
