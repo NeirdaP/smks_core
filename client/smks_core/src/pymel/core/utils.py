@@ -43,14 +43,14 @@ from smks_core.src.pipe import (get_best_item_file_path, CLEAN_BACKUP_GRP,
 from smks_core.src.maya.core.constants import DEFAULT_SIZE
 from smks_core.src.maya.core.file_utils import (get_maya_path)
 from smks_core.src.maya.decorators import undoable
-from ...maya.core.utils import set_items_display_type
+from smks_core.src.maya.core.utils import set_items_display_type
 
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
-from smks_core.src.maya.core.nodes.dag.transforms.enums import (MayaXform,
-                                                                JointDisplayModes)
+from smks_core.src.maya.core.nodes.dag.transforms.enums import (
+    MayaXform, JointDisplayModes)
 from smks_core.src.maya.core.nodes.dag.constants import (
     MAYA_IDENTITY, DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
@@ -102,11 +102,11 @@ from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
 
 from smks_core.src.maya.core.nodes.blendshape_utils import get_scene_bs_nodes
-from smks_core.src.maya.core.nodes.dag.bounding_boxes import (get_shape_world_bounding_box,
-                                                              get_dimensions_from_b_box,
-                                                              get_bounding_box_center,
-                                                              get_max_bounding_size)
-from smks_core.src.maya.core.nodes.dag.create_items import (create_snapped_locators)
+from smks_core.src.maya.core.nodes.dag.bounding_boxes import (
+    get_shape_world_bounding_box, get_dimensions_from_b_box,
+    get_bounding_box_center, get_max_bounding_size)
+from smks_core.src.maya.core.nodes.dag.create_items import (
+    create_snapped_locators)
 
 from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
                                                             RotateOrder)
@@ -124,7 +124,7 @@ from smks_core.src.maya.core.nodes.dag.shapes.uvs import (
 from smks_core.src.maya.rigging.constraint_switches import (
     get_nice_names, get_control_attr_name, _check_leader_items,
     _get_valid_leader_items, _check_constrained_items_scales)
-from smks_core.src.maya.rigging.enums import RigModeName
+from smks_core.src.maya.core.enums import RigModeName
 from smks_core.src.maya.rigging.script_curve import get_curve_script_from_items
 from smks_core.src.maya.rigging.utils import (
     get_item_scale_vector_from_scalar, joints_from_cvs)
@@ -1967,7 +1967,7 @@ def transfer_shape_uvs(
         set_intermediate_state(shape, state)
 
     # transfer uvs
-    # mc.select(source_item, dest_item, replace=True)
+    # cmds.select(source_item, dest_item, replace=True)
 
 
 def transfer_uv(

@@ -1,7 +1,8 @@
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, Constraint
 
-from smks_core.src.maya.core.nodes.constraints.constants import CONSTRAINT_TYPES
+from smks_core.src.maya.core.nodes.constraints.constants import (
+    CONSTRAINT_TYPES)
 from smks_core.src.maya.core.nodes.constraints.enums import ConstraintType
 
 
@@ -26,9 +27,9 @@ def get_maya_constraint(constraint_type):
     """
     For any given type, returns the maya function.
 
-        - 'point': mc.pointConstraint
-        - 'orient': mc.orientConstraint
-        - 'parent': mc.parentConstraint
+        - 'point': cmds.pointConstraint
+        - 'orient': cmds.orientConstraint
+        - 'parent': cmds.parentConstraint
     """
     return pm.__dict__.get(constraint_type, None)
 
