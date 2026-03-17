@@ -3,11 +3,11 @@ import math
 from dataclasses import dataclass
 import colorsys
 
-try:
-    from typing import Self  # Requires Python 3.11
-except ImportError as e:
-    print(str(e))
-    Self = "Color"
+# try:
+#     from typing import Self  # Requires Python 3.11
+# except ImportError as e:
+#     print(str(e))
+#     Self = "Color"
 
 # Core - Colors - constants
 from .constants import (LUMA_R, LUMA_G, LUMA_B, SRGB_THRESHOLD, SRGB_LOW_SCALE,
@@ -153,7 +153,7 @@ class Color:
     # endregion
 
     # region Public Methods
-    def lighter(self, factor: int) -> Self:
+    def lighter(self, factor: int) -> "Color":
         """
         Simulates QColor.lighter(factor) behavior using HLS lightness.
 
@@ -171,7 +171,7 @@ class Color:
         r, g, b = colorsys.hls_to_rgb(h, new_l, s)
         return Color(r, g, b, self.a)
 
-    def darker(self, factor: int) -> Self:
+    def darker(self, factor: int) -> "Color":
         """
         Simulates QColor.darker(factor) behavior using HLS lightness.
 
@@ -191,7 +191,7 @@ class Color:
     # endregion
 
     # region Private Methods
-    def _lighten_or_darken(self, amount: float) -> Self:
+    def _lighten_or_darken(self, amount: float) -> "Color":
         l = self.l
         new_l = max(0, min(1, l + amount))
         r, g, b = colorsys.hls_to_rgb(self.h, new_l, self.s)
