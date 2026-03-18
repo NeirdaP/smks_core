@@ -1,17 +1,17 @@
 from typing import Callable
 
 # Qtpy
-from qtpy.QtCore import Signal
+from qtpy.QtCore import SignalInstance
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QPushButton, QWidget
 
 # Core - Utils
 from smks_core.src.smks_utils.colors import PrefColor, Color
-from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Qt
-from smks_core.src.qt.styles import CssColorStyle, StyleMixin, get_italic_rich_text
+from smks_core.src.qt.styles import (CssColorStyle, StyleMixin,
+                                     get_italic_rich_text)
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
@@ -22,7 +22,7 @@ class SmartButton(StyleMixin, QPushButton):
                  icon: QIcon | str=None,
                  icon_color: str | Color=None,
                  text: str=None,
-                 signal: Signal=None,
+                 signal: SignalInstance=None,
                  callback: Callable=None,
                  tooltip: str=None,
                  parent: QWidget=None):
@@ -43,8 +43,7 @@ class SmartButton(StyleMixin, QPushButton):
             self.setIcon(icon)
 
         if signal:
-            LOGGER.info(f'Connecting {self.clicked} with signal.emit: '
-                        f'{signal}')
+            assert isinstance(signal, SignalInstance)
             self.clicked.connect(signal.emit)
 
         if callback:
