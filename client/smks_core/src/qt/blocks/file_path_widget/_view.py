@@ -74,3 +74,6 @@ class _PathWidget(QWidget):
 
     def get_file_path(self):
         return self._view.text()
+
+    def __repr__(self):
+        return f'{self.__class__.__name__}'
