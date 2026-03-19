@@ -66,7 +66,7 @@ def connect_attributes(source_attribute: str,
     """
     dest_lock_state = ensure_attribute_is_unlocked(destination_attribute)
 
-    LOGGER.info(f'Connecting {source_attribute} -> {destination_attribute} ('
+    LOGGER.debug(f'Connecting {source_attribute} -> {destination_attribute} ('
                 f'force={force}, lock={lock})')
 
     source_split_attr = split_attr(source_attribute)
