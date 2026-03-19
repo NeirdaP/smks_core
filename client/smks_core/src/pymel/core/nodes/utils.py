@@ -99,10 +99,12 @@ def matrix_switch(leaders, follower, controller=None, default_leader_index=0,
 
 
 def get_connected_nodes_of_type(node: str, node_type: MayaDgType):
-    check_type(node_type, MayaDgType, 'node_type')
+    if not isinstance(node_type, MayaDgType):
+        raise TypeError(f"Expected {node_type} to be of type: {MayaDgType}, "
+                        f"got: {node} of type: {type(node).__name__}")
     str_node_type = node_type.value
-    LOGGER.info(f'Getting connected nodes of type: {str_node_type} from node: '
-                f'{node}...')
+    LOGGER.debug(f"Getting connected nodes of type: {str_node_type} from "
+                 f"node: {node}...")
     # return list(set(node.listConnections(node, type=str_node_type)))
     return list(set(cmds.listConnections(node, type=str_node_type) or []))
 
