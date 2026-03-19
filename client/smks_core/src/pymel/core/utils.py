@@ -1729,7 +1729,7 @@ def create_guide(
 
     # Connect new leader radius attribute in the shapes size attributes
     for _shape in shapes:
-        LOGGER.info(f'_shape: {_shape}')
+        LOGGER.debug(f'_shape: {_shape}')
 
         mns = get_connected_make_nurb_sphere_nodes(_shape)
         if mns:
