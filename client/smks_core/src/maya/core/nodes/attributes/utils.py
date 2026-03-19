@@ -164,7 +164,7 @@ def get_node_notes(node: str, attr: str="notes") -> str:
     try:
         return cmds.getAttr(f"{node}.{attr}")
     except ValueError as e:
-        LOGGER.warning(f"{e}")
+        LOGGER.debug(f"{e}")
     return ""
 
 
