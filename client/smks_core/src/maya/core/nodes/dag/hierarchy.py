@@ -28,9 +28,9 @@ from .transforms.enums import MayaXform
 from .exceptions import MoreThanOneParentError
 
 
-def get_parent(item: str):
+def get_parent(dag_node: str) -> str | None:
     """Return given item's parent in maya hierarchy."""
-    relatives = cmds.listRelatives(item, parent=True)
+    relatives = cmds.listRelatives(dag_node, parent=True)
     if relatives:
         if len(relatives) == 1:
             return relatives[0]
@@ -219,7 +219,7 @@ def get_transforms_recursive(items, maya_type='transform'):
     return items_recursive
 
 
-def parent(child, parent):
+def parent_maya_nodes(child: str, parent: str):
     """parent given child to given parent en return new child name."""
     return cmds.parent(child, parent)[0]
 
@@ -237,3 +237,11 @@ def check_root_joint(joint):
             "Givent joint has a joint parent ('{}') and is probably not a root"
             ".".format(parents[0]))
     return message
+
+
+def ensure_node_is_parented(dag_node: str, expected_parent_transform: str):
+    current_parent = get_parent(dag_node)
+    if current_parent != expected_parent_transform:
+        LOGGER.warning(f"{expected_parent_transform=}, got: {current_parent=}")
+        LOGGER.warning(f"Parenting {dag_node} to {expected_parent_transform}")
+        parent_maya_nodes(dag_node, expected_parent_transform)
