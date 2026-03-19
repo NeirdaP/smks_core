@@ -196,8 +196,8 @@ def add_attr(maya_node: str,
                                              attr_type, resolved_attr_length)
 
     for resolved_dv in resolved_dvs:
-        LOGGER.info(f"Checking {resolved_dv=} for: {ln=} of type: "
-                    f"{attr_type=}")
+        LOGGER.debug(f"Checking {resolved_dv=} for: {ln=} of type: "
+                     f"{attr_type=}")
         if resolved_dv is not None:
             if min_value:
                 assert min_value <= resolved_dv
