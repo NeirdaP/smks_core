@@ -6,6 +6,7 @@ from .lists import (extract_digits, check_list_items_order, get_list_as_string,
                     ensure_lists_cardinality)
 from .object_types import check_type, check_types, force_type
 from .serialization import serialize_dict, deserialize_dict
+from .strings import remove_suffix
 from .time import measure_elapsed_time, get_timestamp
 
 __all__ = [
@@ -26,5 +27,7 @@ __all__ = [
     "as_list",
     "is_empty_list_of_lists",
     "get_filtered_dict",
-    "list_to_tuples", "ensure_lists_cardinality", ]
-
+    "list_to_tuples",
+    "ensure_lists_cardinality",
+    "remove_suffix"
+]
