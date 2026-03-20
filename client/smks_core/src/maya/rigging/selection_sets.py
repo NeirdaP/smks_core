@@ -1,14 +1,14 @@
 from maya import cmds
 
+from smks_core.src.maya.naming_conventions.supamonks import (
+    ANIMATION_CONTROLLERS_SET)
 from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER, get_
 from smks_core.src.smks_utils.linguistics import plural
 
 from smks_core.src.maya.get_type_objects import get_items_of_type
 from smks_core.src.maya.core.nodes.naming.utils import (
     get_items_from_name_pattern)
-
-GLOBAL_ANIM_SELECTION_SET = 'all_anim_set'
 
 
 def create_set(
@@ -66,18 +66,16 @@ def create_pattern_set(
 
     items_from_pattern = get_items_from_name_pattern(name_pattern)
 
-    LOGGER.debug('{}{} limbs found from name_pattern'.format(
-        SPACE * (indent + 1), len(items_from_pattern)))
+    LOGGER.debug(f'{get_(indent + 1)}{len(items_from_pattern)} limbs found '
+                 f'from name_pattern')
     set_limbs = list(items_from_pattern)
     if remove_name_pattern:
         unwanted_items = get_items_from_name_pattern(remove_name_pattern)
         if unwanted_items:
-            LOGGER.debug(
-                '{}{} unwanted_items found from remove_name_pattern.'.format(
-                    SPACE * (indent + 2), len(unwanted_items)))
+            LOGGER.debug(f'{get_(indent+2)}{len(unwanted_items)} '
+                         f'unwanted_items found from remove_name_pattern.')
             for unwanted_item in unwanted_items:
-                LOGGER.debug(
-                    '{}- {}'.format(SPACE * (indent + 3), unwanted_item))
+                LOGGER.debug(f'{get_(indent + 3)}- {unwanted_item}')
 
             set_limbs = [
                 item for item in items_from_pattern
@@ -92,11 +90,11 @@ def create_pattern_set(
     new_set = create_set(
         set_limbs, set_name=set_name, fill_existing=fill_existing,
         delete_old=delete_old)
-    LOGGER.debug('{}new_set: {}'.format(SPACE * indent, new_set))
+    LOGGER.debug(f'{get_(indent)}{new_set=}')
     return new_set
 
 
-def create_suffix_sets(suffixes=[], global_set=False, indent=0):
+def create_suffix_sets(suffixes: list, global_set: bool=False, indent: int=0):
     """
     for each given input suffix in suffixes list, creates a selection set based
     on name pattern and groups all created sets into a global 'all_anim_set'.
@@ -109,13 +107,13 @@ def create_suffix_sets(suffixes=[], global_set=False, indent=0):
             'fill_existing': True,
             'delete_old': False
         }
-        new_set = create_pattern_set(
-            '*_{}'.format(suffix), set_name=set_name, **kwargs)
+        new_set = create_pattern_set(f'*_{suffix}', set_name=set_name,
+                                     **kwargs)
         if cmds.sets(new_set, q=True):
             suffix_sets[suffix] = new_set
         else:
             LOGGER.debug(
-                "{}Newly created set '{}' is empty and will be aotumatically "
+                "{}Newly created set '{}' is empty and will be automatically "
                 "deleted.".format(SPACE * indent, new_set))
             cmds.delete(new_set)
     LOGGER.debug('{}Created {} new set{}'.format(
@@ -215,8 +213,8 @@ class SelectionSetsBuilder(object):
         return members
 
     def create_all_anim_set(self):
-        self.all_anim_set = cmds.sets(
-            self.created_sets, name=GLOBAL_ANIM_SELECTION_SET)
+        self.all_anim_set = cmds.sets(self.created_sets,
+                                      name=ANIMATION_CONTROLLERS_SET)
 
     def create_suffix_sets(self):
         self.suffix_sets = create_suffix_sets(self.suffixes)

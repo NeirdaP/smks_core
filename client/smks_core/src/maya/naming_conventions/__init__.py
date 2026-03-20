@@ -5,8 +5,8 @@ from .supamonks import Supamonks
 from .utils import get_convention_name_dict, get_core_name_for_i_in_list
 
 __all__ = [
-    "DEFAULT_NAMING_CONVENTION",
     "Supamonks",
+    "DEFAULT_NAMING_CONVENTION",
     "get_convention_name_dict",
     "DefaultNames",
     "MayaNamingConvention",

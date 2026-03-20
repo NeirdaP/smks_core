@@ -1,18 +1,24 @@
+# Standard Libraries
 import os
 import sys
 import traceback
 
+# Maya
 from maya import cmds
 
-# Core
+# Core - Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
+# Core - Pipe
+from smks_core.src.pipe.constants import MSH_GRP
+from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
+
+# Core - Maya
 from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 from smks_core.src.maya.core.nodes.cameras import (get_scene_image_planes,
                                                    get_scene_cameras)
-from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 
 file_path = os.path.join(
@@ -53,7 +59,7 @@ try:
     # -------------------------------------------------------------------------
 
     # Create BKSN -------------------------------------------------------------
-    mesh_groups = cmds.ls('msh_grp', 'Geometry', sn=True)
+    mesh_groups = cmds.ls(MSH_GRP, 'Geometry', sn=True)
     bksn_content = []
     if mesh_groups:
         bksn_content = mesh_groups

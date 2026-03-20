@@ -3,6 +3,8 @@ import maya.mel
 import traceback
 import re
 
+from smks_core.src.pipe.constants import MSH_GRP
+
 
 # ============================================
 #
@@ -66,7 +68,7 @@ def create_transfer_ctrl(transfer_ctrl_name):
         set_name = '{}_BKSN'.format(asset_name)
         maya.cmds.sets(transfer_ctrl, addElement=set_name)
     else:
-        maya.cmds.parent(transfer_ctrl, 'msh_grp')
+        maya.cmds.parent(transfer_ctrl, MSH_GRP)
     return transfer_ctrl
 
 

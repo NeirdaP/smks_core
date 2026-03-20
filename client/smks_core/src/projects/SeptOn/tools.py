@@ -1,5 +1,6 @@
 from maya import cmds
 
+from smks_core.src.pipe.constants import MSH_GRP
 from smks_core.src.smks_utils.logging import LOGGER
 
 
@@ -22,7 +23,7 @@ def patch_ours():
 
     # msh_grp
     try:
-        cmds.parent('mod:ours_grp', 'msh_grp')
+        cmds.parent('mod:ours_grp', MSH_GRP)
     except Exception as e:
         print(e)
 

@@ -1,16 +1,26 @@
+# Standard Libraries
 import os
 
-from maya import mel
-from maya import cmds
+# Maya
+from maya import cmds, mel
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.pymel.core.nodes.attributes.utils import (add_attr,
-                                                             connect_attributes,
-                                                             set_default_value)
+
+# Core - Pipe
+from smks_core.src.pipe.constants import MSH_GRP
+from smks_core.src.pipe.kabaret.common import get_scene_info
+
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.attributes.utils import (
+    add_attr, connect_attributes, set_default_value)
 from smks_core.src.pymel.core.deformer_utils import add_wave_deformer
 from smks_core.src.pymel.core.rivet_utils import create_rivet
 from smks_core.src.pymel.core.squash_rig_builder import create_squash
+
+# Core - Projects
 from smks_core.src.projects.veggi import veggiHairControl
+
 
 SIDES = ('l', 'r')
 
@@ -105,25 +115,21 @@ def patch_set_character(character):
 
     print("Setting character '{}'...".format(character))
 
-    # Patch msh_grp
-    msh_grp = 'msh_grp'
-
     # Update
-    cmds.setAttr(
-        '{}.vrayUserAttributes'.format(msh_grp), '{}=sel'.format(character),
-        type='string')
+    cmds.setAttr(f'{MSH_GRP}.vrayUserAttributes', f'{character}=sel',
+                 type='string')
 
     # Patch BKSN
     base_bksn = 'Veggi_BKSN'
     if cmds.objExists(base_bksn):
-        cmds.rename(base_bksn, '{}_BKSN'.format(character))
+        cmds.rename(base_bksn, f'{character}_BKSN')
 
 
 def patch_color(character):
-    '''
+    """
     "eyebrows_lambert.color"  0.55555 0.0793622 0.114321
     "eyebrows_lambert.ambientColor"  0.316243 0.00807202 0.0214389
-    '''
+    """
     if 'Frutti' in character:
         character = 'Frutti'
     character_low = character.lower()
@@ -135,16 +141,13 @@ def patch_color(character):
             print("source_shader: {}".format(source_shader))
             color = cmds.getAttr('{}.color'.format(source_shader))[0]
             print('color: {}'.format(color))
-            ambient_color = cmds.getAttr(
-                '{}.ambientColor'.format(source_shader))[0]
-            print('ambient_color: {}'.format(ambient_color))
+            ambient_color = cmds.getAttr(f'{source_shader}.ambientColor')[0]
+            print(f'{ambient_color=}')
             # Apply character part Color
             destination_shader = '_'.join((part, 'lambert'))
-            cmds.setAttr(
-                '{}.color'.format(destination_shader),
-                color[0], color[1], color[2])
-            cmds.setAttr(
-                '{}.ambientColor'.format(destination_shader),
+            cmds.setAttr(f'{destination_shader}.color',
+                         color[0], color[1], color[2])
+            cmds.setAttr(f'{destination_shader}.ambientColor',
                 ambient_color[0], ambient_color[1], ambient_color[2])
 
     cmds.setAttr('eyeball_lambert.ambientColor', 0.4, 0.4, 0.4)
@@ -552,12 +555,10 @@ def patch_clean_display():
     for item_to_hide in items_to_hide:
         cmds.setAttr('{}.v'.format(item_to_hide), 0)
 
-    msh_grp = 'msh_grp'
-
     # Delete empty msh_grp (not necessary if objects were imported
     # from the mod reference before generating rig)
-    if not cmds.listRelatives(msh_grp):
-        cmds.delete(msh_grp)
+    if not cmds.listRelatives(MSH_GRP):
+        cmds.delete(MSH_GRP)
 
     # Delete useless mod groups
     useless_groups = (

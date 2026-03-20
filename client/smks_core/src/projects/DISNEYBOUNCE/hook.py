@@ -28,18 +28,23 @@ for path in sys.path:
 try:
     # START ###################################################################
     LOGGER.info('Start...')
+
+    # Core - Pipe
+    from smks_core.src.pipe.kabaret.common import get_scene_info
+
+    # Core - Maya
     from smks_core.src.maya.animation.utils import remove_anim_curves
     from smks_core.src.maya.core.references_utils import import_references
+
+    # Core - Pymel
     from smks_core.src.pymel.core.nodes.utils import lock_rig
     from smks_core.src.pymel.core.squash_rig_builder import patch_squash
 
-    from smks_core.src.projects.DISNEYBOUNCE import lib
+    # Core - Projects
     from smks_core.src.projects.DISNEYBOUNCE import sticker_switch
-    from smks_core.src.pipe.kabaret.common import get_scene_info
 
     # Set Env Variables from Project.Lib --------------------------------------
     # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
-    ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
     # MSH_GRP = str(lib.MSH_GRP)
 
     # Import from Ref ---------------------------------------------------------

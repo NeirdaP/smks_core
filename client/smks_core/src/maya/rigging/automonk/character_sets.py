@@ -9,11 +9,13 @@ from smks_core.src.smks_utils.logging.indent import Indent
 # Core - Maya
 from smks_core.src.maya.core.nodes.naming.utils import (
     get_items_from_name_pattern)
+from smks_core.src.maya.naming_conventions.supamonks import (
+    ANIMATION_CONTROLLERS_SET)
+from smks_core.src.maya.naming_conventions.supamonks.constants import (
+    ADDITIONAL_SET_NAME)
 
 # Core - Automonk
-from smks_core.src.maya.rigging.automonk.lib import (EXCEPTIONS,
-                                                     ADDITIONNAL_SET_NAME,
-                                                     ALL_ANIM_SET_NAME)
+from smks_core.src.maya.rigging.automonk.lib import (EXCEPTIONS)
 from smks_core.src.maya.rigging.automonk.tools import rename_exception
 
 # Core - Selection
@@ -129,9 +131,9 @@ def create_character_sets(type_suffix, indent=0):
     return full_body_set
 
 
-def additionnal_set(pattern='*_anim', parent_set='all_anim_set'):
+def additional_set(pattern='*_anim', parent_set=ANIMATION_CONTROLLERS_SET):
     """
-    Create additionnal_anim_set
+    Create additional_anim_set
     Args:
         pattern:
         parent_set:
@@ -156,18 +158,18 @@ def additionnal_set(pattern='*_anim', parent_set='all_anim_set'):
     pm.select(items)
     pm.select(parent_set, d=True)
 
-    additionnals = []
+    additional_controllers = []
     for item in pm.ls(sl=True):
         if item.nodeName() in EXCEPTIONS:
             rename_exception(item)
         else:
-            additionnals.append(item)
-    if additionnals:
-        pm.sets(additionnals, n=ADDITIONNAL_SET_NAME)
-        pm.sets(ALL_ANIM_SET_NAME, addElement=ADDITIONNAL_SET_NAME)
+            additional_controllers.append(item)
+    if additional_controllers:
+        pm.sets(additional_controllers, n=ADDITIONAL_SET_NAME)
+        pm.sets(ANIMATION_CONTROLLERS_SET, addElement=ADDITIONAL_SET_NAME)
 
 
-def facial_additionnal_set(
+def facial_additional_set(
         pattern='facial:*_anim', parent_set='facial:facial_all_anim_set'):
     """
     Create facial:additionnal_anim_set
@@ -178,4 +180,4 @@ def facial_additionnal_set(
     Returns:
 
     """
-    additionnal_set(pattern=pattern, parent_set=parent_set)
+    additional_set(pattern=pattern, parent_set=parent_set)

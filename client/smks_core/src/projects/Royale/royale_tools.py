@@ -8,36 +8,37 @@ from maya import cmds, mel
 # Pymel
 import pymel.core as pm
 
-# Core
-import smks_core
+# Core - Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
+# Core - Pipe
+from smks_core.src.pipe.constants import MSH_GRP
 from smks_core.src.exceptions import GlobalScaleError
-from smks_core.src.maya.core.nodes.exceptions import NoSkinClusterError
 
 # Core - Maya
-from smks_core.src.maya.naming_conventions.constants import GLM_SUFFIX
-
-from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
-from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
-
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.core.nodes.dag import get_all_ancestors
-from smks_core.src.pymel.core.nodes import (get_skin_influences)
-from smks_core.src.pymel.core.nodes import (get_skin_cluster,
-                                            create_skin_cluster)
-from smks_core.src.pymel.core.nodes.dg.skin_clusters import normalize_weights
-from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import (
-    remove_unused_influences)
-from smks_core.src.api import transfer_skin
-
+from smks_core.src.maya.core.nodes.dag.hierarchy import get_all_ancestors
+from smks_core.src.maya.core.nodes.exceptions import NoSkinClusterError
+from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 from smks_core.src.maya.core.nodes.dag.transforms.enums import (
     JointDisplayModes)
+from smks_core.src.maya.naming_conventions.constants import GLM_SUFFIX
+
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.skin_cluster_utils import get_skin_cluster
+from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
+from smks_core.src.pymel.core.nodes.dg.skin_clusters import (
+    normalize_weights, get_skin_influences)
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import (
+    remove_unused_influences)
+from smks_core.src.utils import transfer_skin
+
+
 
 from smks_core.src.pymel.core.nodes.dag.xforms.joints import set_draw_style
 
-from smks_core.src.pymel.core.utils import is_mesh
+from smks_core.src.pymel.core.utils import is_mesh, create_skin_cluster
 
 from smks_core.src.maya.rigging.attributes.vray import (
     get_item_vray_user_attr_name)
@@ -51,7 +52,7 @@ COLOR_ATTR_NAME = 'color'
 ENUM_LIST = 'blue:red'
 SWITCH_ATTR = 'switchcolor.inputs[0].alpha'
 CONTROLLERS = ('placer_Ctrl', 'superROOT', 'c_position_anim')
-VRAY_HOLDERS = ('msh_grp', 'DEFORM')
+VRAY_HOLDERS = (MSH_GRP, 'DEFORM')
 source_path = os.path.join('P:', os.path.sep, 'KABARET_PROJECTS', 'Royale',
                            'TOOLS', 'MAYA', 'SCRIPTS', 'lib.mel')
 MAYA_SOURCE_PATH = source_path.replace('\\', '/')
@@ -236,7 +237,7 @@ def rig_color_switch(asset):
 
     # Update VrayUserAttribute
     # asset = kbt.get_asset()
-    # item = cmds.ls('msh_grp', 'DEFORM', type='transform')[0]
+    # item = cmds.ls(MSH_GRP, 'DEFORM', type='transform')[0]
     item = get_item_from_list(VRAY_HOLDERS)
     # kbt.update_vray_attr(item, asset)
 
@@ -360,8 +361,8 @@ def get_all_influences(skinned_geometry, remove_unused=True):
     all_influences = []
     # Get shapes
     # shapes = skin.get_shapes(geo)
-    if get_skin_cluster(skinned_geometry):
-        skin_cluster = get_skin_cluster(skinned_geometry)
+    skin_cluster = get_skin_cluster(skinned_geometry)
+    if skin_cluster:
         remove_unused_influences(skin_cluster)
         all_influences = get_skin_influences(skinned_geometry)
     else:
@@ -481,8 +482,7 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
 
             skin_influences = list(glm_influences.values())
 
-            skin_cluster = create_skin_cluster(
-                glm_geo, skin_influences)
+            skin_cluster = create_skin_cluster(glm_geo, skin_influences)
 
             transfer_skin(geo, glm_geo)
             # raise RuntimeError('transferred skin')
@@ -496,6 +496,6 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
 
         except (GmlGeoError, NoSkinClusterError) as e:
             LOGGER.warning(f'geometry: {geo} has been ignored because: '
-                           f'{smks_core.src.maya.ui.messages.display_hud_message}.')
+                           f'{e}.')
 
     pm.select(skinned_geometries, replace=True)

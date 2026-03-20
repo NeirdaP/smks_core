@@ -1,10 +1,10 @@
 from qtpy.QtWidgets import QVBoxLayout, QCheckBox
 
 from smks_core.src.maya.rigging.automonk.character_sets import (
-    create_character_sets, additionnal_set, facial_additionnal_set)
+    create_character_sets, additional_set, facial_additional_set)
 from smks_core.src.maya.sets import get_non_set_members_by_pattern
-from smks_core.src.qt.widgets.maya_widget import MayaWidget
 
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -45,7 +45,7 @@ class ObjectSetsWidget(MayaWidget):
 
     @property
     def patterns(self):
-        return ('*anim', 'facial:*anim')
+        return '*anim', 'facial:*anim'
 
     @staticmethod
     def _create_skin_character_sets():
@@ -66,7 +66,7 @@ class ObjectSetsWidget(MayaWidget):
         self._controller = controller
         for i, callback in enumerate([self._create_skin_character_sets,
                                       self._create_anim_character_sets,
-                                      additionnal_set,
-                                      facial_additionnal_set,
+                                      additional_set,
+                                      facial_additional_set,
                                       self._get_non_set_members_by_pattern]):
             self.button[i].subscribe(callback)

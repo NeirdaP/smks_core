@@ -13,8 +13,8 @@ from .enums import SkinAction, TaskType, FilExtension, DataTypesExtension
 RESULT_PART = 'RESULT'
 CLEAN_SUFFIX = 'clean_backup'
 CLEAN_BACKUP_GRP = '_'.join([CLEAN_SUFFIX, 'grp'])
-RIG_ROOT_GRP = 'rig_root_grp'
-MSH_GRP = 'msh_grp'
+RIG_ROOT_GRP = "rig_root_grp"
+MSH_GRP = "msh_grp"
 VRAY_ATTR = 'vrayUserAttributes'  # OBSOLETE
 
 

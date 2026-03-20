@@ -13,6 +13,8 @@ from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.rigging.selection_sets import create_pattern_set
 
 # Local Relative Imports
+from .constants import MSH_GRP
+from .kabaret.common import get_scene_info
 from .kabaret.organ.bksn import add_to_BKSN
 
 
@@ -30,7 +32,7 @@ try:
 
     if auto_bksn:
         # Create BKSN
-        mesh_groups = maya.cmds.ls('msh_grp', sn=True)
+        mesh_groups = maya.cmds.ls(MSH_GRP, sn=True)
         if mesh_groups:
             amount = len(mesh_groups)
             if amount == 1:

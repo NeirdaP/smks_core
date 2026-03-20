@@ -9,7 +9,12 @@ from maya import cmds
 import pymel.core as pm
 
 # Core - Pipe
+from smks_core.src.pipe.constants import MSH_GRP
 from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
+
+# Core - Maya
+from smks_core.src.maya.naming_conventions.supamonks import (
+    ANIMATION_CONTROLLERS_SET)
 
 
 # GLOBAL VARIABLES ############################################################
@@ -51,7 +56,7 @@ SCALE_TABLE = {'CarrotsBale': 0.594,
                'BowlRadishChilliPepperOnion': 1.45,
                'ChilliPepper': 1.25}
 POSITION_ANIM = 'c_position_anim'
-MSH_GRP = 'msh_grp'
+
 
 print(BALISE)
 
@@ -118,7 +123,7 @@ try:
     # Selection sets ----------------------------------------------------------
     full_body_anim_set_name = 'full_body_anim_set'
     anim_set_name = 'anim_set'
-    all_anim_set_name = 'all_anim_set'
+    all_anim_set_name = ANIMATION_CONTROLLERS_SET
 
     if cmds.objExists(full_body_anim_set_name):
         cmds.rename(full_body_anim_set_name, all_anim_set_name)

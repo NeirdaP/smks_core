@@ -5,10 +5,12 @@ import sys
 # Maya
 from maya import cmds
 
-# Core
+# Core - Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
+# Core - Pipe
+from smks_core.src.pipe.constants import MSH_GRP
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -63,7 +65,7 @@ try:
             # Create BKSN if missing
             LOGGER.info(
                 'No BKSN ({}) could be found in the scene. Creating one')
-            bksns.append(add_to_BKSN('msh_grp'))
+            bksns.append(add_to_BKSN(MSH_GRP))
         elif len(bksns) > 1:
             raise RuntimeError(
                 'More than one BKSN ({}) were found in the scene'.format(

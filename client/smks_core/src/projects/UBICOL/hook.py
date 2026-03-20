@@ -4,12 +4,17 @@ import traceback
 
 import maya.cmds
 
+# Core - Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
+from smks_core.src.maya.naming_conventions.supamonks import (
+    ANIMATION_CONTROLLERS_SET)
 from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.core.references_utils import import_references
-
 from smks_core.src.maya.rigging.selection_sets import create_pattern_set
+
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -33,14 +38,12 @@ for path in sys.path:
 try:
     # START ###################################################################
     logger.info('Start...')
-    from smks_core.src.projects.CPNEF import lib
+    from smks_core.src.projects.CPNEF import constants
     from smks_core.src.maya.rigging.utils import clean_rig
     from smks_core.src.pymel.core.nodes.utils import lock_rig
 
     # Set Env Variables from Project.Lib --------------------------------------
-    ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
-    ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
-    MSH_GRP = str(MSH_GRP)
+    ANIM_SET_NAME = "anim_set"
 
     # Update Vray User Attribute ----------------------------------------------
     # if 'prime' not in path_tools.get_scene_info('asset'):  # Done by Organ
@@ -58,7 +61,7 @@ try:
     logger.info('Created anim_set: {}'.format(anim_set))
 
     all_anim_set = create_pattern_set(
-        anim_set, set_name=ALL_ANIM_SET_NAME,
+        anim_set, set_name=ANIMATION_CONTROLLERS_SET,
         remove_name_pattern=None, fill_existing=True, delete_old=False)
     logger.info('Created all_anim_set: {}'.format(all_anim_set))
 

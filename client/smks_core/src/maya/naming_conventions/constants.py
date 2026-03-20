@@ -5,7 +5,6 @@ from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from .maya_naming_convention import MayaNamingConvention
 from .enums import NamingConventionInstance, NamingConventionName
 
-
 GLM_SUFFIX = 'glm'
 LENGTH_PUPPET_NAMESPACE = 'length_puppet'
 LENGTH_PUPPET_REF_NODE = f'{LENGTH_PUPPET_NAMESPACE}RN'

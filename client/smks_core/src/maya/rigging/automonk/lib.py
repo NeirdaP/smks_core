@@ -1,8 +1,11 @@
+# Core - Utils
 from smks_core.src.smks_utils.linguistics import SideName
+
+# Core - Maya
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
+
 
 # Attributes
 # String Attribute that hold snap target used during Switch Kinematics process
@@ -22,7 +25,3 @@ PROP_OFFSET_ANIM = DEFAULT_NAMING_CONVENTION.compute_name('propOffset',
 
 EXCEPTIONS = ('l_arm_3_fk_anim', 'r_arm_3_fk_anim',
               'l_leg_3_fk_anim', 'r_leg_3_fk_anim')
-ALL_ANIM_SET_NAME = DEFAULT_NAMING_CONVENTION.compute_name('all_anim',
-                                                           MayaDgType.OBJECT_SET)
-ADDITIONNAL_SET_NAME = DEFAULT_NAMING_CONVENTION.compute_name('additional_anim',
-                                                              MayaDgType.OBJECT_SET)

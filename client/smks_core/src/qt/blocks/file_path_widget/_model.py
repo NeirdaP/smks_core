@@ -17,7 +17,7 @@ from smks_core.src.pipe import (
     get_asset_task_skinning_data_directory_from_pipe)
 
 # Core - Files
-from smks_core.src.api import get_latest_data_file_path
+from smks_core.src.utils import get_latest_data_file_path
 from smks_core.src.smks_utils.files import (
     get_latest_file_path_from_directory)
 

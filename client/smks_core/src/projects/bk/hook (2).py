@@ -1,13 +1,21 @@
 import sys
-
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
 import traceback
+
+# Maya
 import maya.cmds
 
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+
+# Core - Maya
+from smks_core.src.maya.naming_conventions.supamonks import ANIMATION_CONTROLLERS_SET
 from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.core.references_utils import import_references
-from smks_core.src.pipe.constants import MSH_GRP
+
+# Core - Pipe
+from smks_core.src.pipe.kabaret.common import update_vray_attr_from_asset
+
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -35,28 +43,26 @@ try:
 
     from smks_core.src.pymel.core.nodes.utils import lock_rig
 
-    from smks_core.src.projects.CPNEF import lib
+    from smks_core.src.projects.CPNEF import constants
 
     # Set Env Variables from Project.Lib --------------------------------------
-    ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
-    ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
 
     # Update Vray User Attribute ----------------------------------------------
-    update_vray_attr_from_asset(msh_grp=MSH_GRP)
+    update_vray_attr_from_asset()
     # -------------------------------------------------------------------------
 
     anim_set = ''
-    if not maya.cmds.objExists(ANIM_SET_NAME):
+    if not maya.cmds.objExists(ANIMATION_CONTROLLERS_SET):
         # Update anim_set with facial controllers
         anim_set = create_pattern_set(
-            '*_anim', set_name=ANIM_SET_NAME,
+            '*_anim', set_name=ANIMATION_CONTROLLERS_SET,
             remove_name_pattern=None, fill_existing=True, delete_old=False)
     else:
-        anim_set = str(ANIM_SET_NAME)
+        anim_set = ANIMATION_CONTROLLERS_SET
     LOGGER.info('Created anim_set: {}'.format(anim_set))
 
     all_anim_set = create_pattern_set(
-        anim_set, set_name=ALL_ANIM_SET_NAME,
+        anim_set, set_name=ANIMATION_CONTROLLERS_SET,
         remove_name_pattern=None, fill_existing=True, delete_old=False)
     LOGGER.info('Created all_anim_set: {}'.format(all_anim_set))
 
@@ -69,7 +75,7 @@ try:
     # -------------------------------------------------------------------------
 
     # Animation Curves
-    remove_anim_curves(anim_set_name=ALL_ANIM_SET_NAME)
+    remove_anim_curves(anim_set_name=ANIMATION_CONTROLLERS_SET)
     # -------------------------------------------------------------------------
 
     # Import from Ref ---------------------------------------------------------

@@ -1,12 +1,25 @@
+# Standard Libraries
 import os
 import sys
-from smks_core.src.smks_utils.logging import LOGGER
 import traceback
+
+# Maya
 import maya.cmds
 
-from smks_core.src.maya.animation.utils import remove_anim_curves
-from smks_core.src.maya.core.references_utils import import_references
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Pipe
+from smks_core.src.pipe.constants import MSH_GRP
+from smks_core.src.pipe.kabaret.common import update_vray_attr_from_asset
 from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
+
+
+# Core - Maya
+from smks_core.src.maya.core.references_utils import import_references
+from smks_core.src.maya.naming_conventions.supamonks import (
+    ANIMATION_CONTROLLERS_SET)
+from smks_core.src.maya.animation.utils import remove_anim_curves
 
 
 file_path = os.path.join(
@@ -32,7 +45,7 @@ try:
     # Update Vray User Attribute
     update_vray_attr_from_asset()
 
-    anim_set_name = 'all_anim_set'
+    anim_set_name = ANIMATION_CONTROLLERS_SET
     anim_set = create_pattern_set('*_anim', set_name=anim_set_name,
                                   remove_name_pattern=None, fill_existing=True,
                                   delete_old=False)
@@ -45,7 +58,7 @@ try:
     import_references()
 
     # Create BKSN -------------------------------------------------------------
-    mesh_groups = maya.cmds.ls('msh_grp', sn=True)
+    mesh_groups = maya.cmds.ls(MSH_GRP, sn=True)
     bksn_content = []
     if mesh_groups:
         bksn_content = mesh_groups

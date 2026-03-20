@@ -5,7 +5,8 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.indent import Indent
 
 # Core - Maya
-from smks_core.src.maya.rigging.automonk.lib import (ALL_ANIM_SET_NAME)
+from smks_core.src.maya.naming_conventions.supamonks import (
+    ANIMATION_CONTROLLERS_SET)
 from smks_core.src.maya.rigging.automonk.mel_tools import (build_rig,
                                                            delete_built_rig)
 from smks_core.src.maya.sets import get_set_members
@@ -78,7 +79,7 @@ def rename_exception(item):
 
 
 def store_items_reset_attr_data():
-    all_controllers = get_set_members(ALL_ANIM_SET_NAME)
+    all_controllers = get_set_members(ANIMATION_CONTROLLERS_SET)
     LOGGER.info(f'Storing {len(all_controllers)} controllers reset attribute '
                 f'values...')
     store_items_reset_attr_data(all_controllers)
