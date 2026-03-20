@@ -21,13 +21,11 @@ from .maya.core.file_utils import get_scene_full_path
 
 # Core - Pymel - Core
 from .pymel.core.utils import (import_skin_weights_from_file,
-                                            export_skin_weights_to_file)
+                               export_skin_weights_to_file)
 
 # Core - Maya - Ui
 from .maya.ui.dialogs import file_dialog
 from .maya.ui.enums import FileMode
-
-
 
 
 def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
@@ -99,7 +97,7 @@ def get_root_data_directory_from_user() -> Path:
 
 def compute_export_basename():
     import os
-    import maya.cmds as cmds
+    from maya import cmds
 
     file_path = cmds.file(q=True, sn=True)
     if not file_path:
@@ -107,5 +105,3 @@ def compute_export_basename():
     else:
         asset_name = os.path.basename(file_path).split('.')[0]
     return asset_name
-
-
