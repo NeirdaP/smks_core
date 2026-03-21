@@ -9,10 +9,8 @@ from smks_core.src.smks_utils.logging.indent import Indent
 # Core - Maya
 from smks_core.src.maya.core.nodes.naming.utils import (
     get_items_from_name_pattern)
-from smks_core.src.maya.naming_conventions.supamonks import (
-    ANIMATION_CONTROLLERS_SET)
-from smks_core.src.maya.naming_conventions.supamonks.constants import (
-    ADDITIONAL_SET_NAME)
+from smks_core.src.maya.naming_conventions.constants import (
+    ANIMATION_CONTROLLERS_SET, ADDITIONAL_SET_NAME)
 
 # Core - Automonk
 from smks_core.src.maya.rigging.automonk.lib import (EXCEPTIONS)

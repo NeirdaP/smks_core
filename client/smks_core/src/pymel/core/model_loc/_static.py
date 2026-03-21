@@ -12,10 +12,8 @@ from smks_core.src.smks_utils.logging import LOGGER, Indent
 from smks_core.src.smks_utils.python import serialize_dict, deserialize_dict
 
 # Core - Naming
-from smks_core.src.maya.naming_conventions import (Supamonks,
-                                                   get_convention_name_dict)
-
-
+from smks_core.src.maya.naming_conventions import (get_convention_name_dict,
+                                                   Supamonks)
 
 BALISE = '=' * 80
 

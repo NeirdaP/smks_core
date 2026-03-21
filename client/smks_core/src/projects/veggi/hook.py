@@ -13,9 +13,8 @@ from smks_core.src.pipe.constants import MSH_GRP
 from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 # Core - Maya
-from smks_core.src.maya.naming_conventions.supamonks import (
+from smks_core.src.maya.naming_conventions.constants import (
     ANIMATION_CONTROLLERS_SET)
-
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES

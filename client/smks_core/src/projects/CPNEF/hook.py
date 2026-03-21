@@ -13,7 +13,7 @@ from smks_core.src.pipe.kabaret.common import (get_scene_info,
                                                update_vray_attr_from_asset)
 
 # Core - Maya
-from smks_core.src.maya.naming_conventions.supamonks import (
+from smks_core.src.maya.naming_conventions.constants import (
     ANIMATION_CONTROLLERS_SET)
 from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.core.display_layers import delete_empty_layers

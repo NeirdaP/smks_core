@@ -4,6 +4,7 @@ from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 # Local Relative Imports
 from .maya_naming_convention import MayaNamingConvention
 from .enums import NamingConventionInstance, NamingConventionName
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 
 GLM_SUFFIX = 'glm'
 LENGTH_PUPPET_NAMESPACE = 'length_puppet'
@@ -23,3 +24,7 @@ CONVENTION_NAME_TO_INSTANCE = {
     name.lower(): member.value
     for name, member in NamingConventionInstance.__members__.items()
 }
+ANIMATION_CONTROLLERS_SET = DEFAULT_NAMING_CONVENTION.compute_name(
+        'all_anim', MayaDgType.OBJECT_SET)
+ADDITIONAL_SET_NAME = DEFAULT_NAMING_CONVENTION.compute_name(
+        'additional_anim', MayaDgType.OBJECT_SET)

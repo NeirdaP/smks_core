@@ -142,7 +142,6 @@ from smks_core.src.maya.selection.cmds import (
     get_controllers_from_namespaces_seq)
 from smks_core.src.maya.shaders import (get_shader_connections,
                                         get_shading_group, assign_shader)
-from smks_core.src.maya.naming_conventions.supamonks import SIDES
 from smks_core.src.maya.core.nodes.type_utils import get_transform_type
 from smks_core.src.maya.core.nodes.dag.transforms.joint_utils import (
     set_joint_draw_style)
@@ -152,6 +151,8 @@ from smks_core.src.maya.core.nodes.constraints.get.pymel import (
     get_weight_alias_list)
 from smks_core.src.maya.core.nodes.constraints.tools.pymel import (
     check_constraint_types)
+from smks_core.src.maya.naming_conventions.supamonks import SIDES
+from smks_core.src.maya.ui.messages import display_hud_message
 
 # Local Relative Imports
 from .attributes_utils import is_connectable_attribute
@@ -199,7 +200,6 @@ from .nodes.utils import (get_connected_make_nurb_sphere_nodes,
                           get_multiple_shaped_items)
 
 from .virtual_instances.utils import get_pymel_item
-from ...maya.ui.messages import display_hud_message
 
 
 def select_cvs():

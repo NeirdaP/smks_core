@@ -9,7 +9,8 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.constants import SPACE
 
 # Core - Maya
-from smks_core.src.maya.naming_conventions.supamonks import ANIMATION_CONTROLLERS_SET
+from smks_core.src.maya.naming_conventions.constants import (
+    ANIMATION_CONTROLLERS_SET)
 from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.core.references_utils import import_references
 

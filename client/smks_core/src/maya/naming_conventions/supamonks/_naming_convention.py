@@ -1,4 +1,5 @@
-from smks_core.src.maya.naming_conventions import MayaNamingConvention
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 
 # Local Imports
 from ._constants import SIDES, TYPES, ATTRIBUTES, SPECIAL_CORE_NAMES, SETS

@@ -17,7 +17,7 @@ from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 # Core - Maya
 from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.core.references_utils import import_references
-from smks_core.src.maya.naming_conventions.supamonks import (
+from smks_core.src.maya.naming_conventions.constants import (
     ANIMATION_CONTROLLERS_SET)
 from smks_core.src.maya.rigging.selection_sets import create_pattern_set
 

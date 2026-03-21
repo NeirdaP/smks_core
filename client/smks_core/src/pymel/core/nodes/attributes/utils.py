@@ -43,7 +43,8 @@ from smks_core.src.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
 from smks_core.src.maya.core.nodes.attributes import CustomMayaAttributeType
 
 from smks_core.src.maya.core.nodes.attributes.utils import (
-    add_model_attribute as add_model_attribute_cmds, set_attribute)
+    add_model_attribute as add_model_attribute_cmds, set_attribute,
+    normalize_attribute)
 
 from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.core.nodes.attributes.new_attribute_settings import (
@@ -284,7 +285,8 @@ def add_scale_attributes(item, use_existing_attributes=False,
     lineup_size_attr.set(lock=True)
 
 
-def get_pymel_attribute_instance(node, attribute_name: str) -> pm.Attribute:
+def get_pymel_attribute_instance(
+        node, attribute_name: str | NewAttributeSettings) -> Attribute:
     """
 
     Args:
@@ -295,7 +297,8 @@ def get_pymel_attribute_instance(node, attribute_name: str) -> pm.Attribute:
         Attribute instance.
 
     """
-    return pm.PyNode(f'{node}.{attribute_name}')
+    attribute_name = normalize_attribute(attribute_name)
+    return Attribute(f'{node}.{attribute_name}')
 
 
 AXES = ('X', 'Y', 'Z')

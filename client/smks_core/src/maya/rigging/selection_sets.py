@@ -1,6 +1,6 @@
 from maya import cmds
 
-from smks_core.src.maya.naming_conventions.supamonks import (
+from smks_core.src.maya.naming_conventions.constants import (
     ANIMATION_CONTROLLERS_SET)
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER, get_
