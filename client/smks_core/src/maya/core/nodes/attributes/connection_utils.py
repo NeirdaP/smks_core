@@ -246,9 +246,8 @@ def get_element_name(attribute: Any) -> str | None:
     if amount == 1:
         return connected_elements[0]
 
-    raise ConnectionError(f'Expected a single connection in '
-                                       f'attribute named \'{attribute}\', got '
-                                       f'{amount}.')
+    raise ConnectionError(f'Expected a single connection in attribute named '
+                          f'\'{attribute}\', got {amount}.')
 
 
 def get_output_connections_from_attribute(attribute: str) -> list[str]:
