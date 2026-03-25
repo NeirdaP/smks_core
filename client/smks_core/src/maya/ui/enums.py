@@ -33,7 +33,7 @@ class SelectType(Enum):
     SURFACE = "Surface"
     NURBS_SURFACES = "nurbsSurface"
     POLY_SURFACES = "polymesh"
-    PLANES = "plane"
+    # PLANES = "plane"
 
     DEFORMERS = 5
     DYNAMIC = 6

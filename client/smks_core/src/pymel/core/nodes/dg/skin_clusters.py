@@ -22,7 +22,8 @@ from smks_core.src.smks_utils.python import (measure_elapsed_time, check_type,
 # Core - Maya
 from smks_core.src.maya.core.enums import MayaArgs
 from smks_core.src.maya.maya_exceptions import InfluenceOrderError
-from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.config import MirrorTuple
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.config import (
+    MirrorTuple)
 from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.create import (
     get_names_set, Influences)
 from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.enums import (

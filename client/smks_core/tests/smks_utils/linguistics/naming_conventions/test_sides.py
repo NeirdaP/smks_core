@@ -10,7 +10,7 @@ from smks_core.src.smks_utils.linguistics.naming_conventions import (
 
 # ─────────────────────────────────────────────────────────────
 # Test fixtures
-from smks_core.tests.maya.conftest import maya_scene
+from smks_core.tests.conftest import maya_scene
 
 
 @pytest.mark.parametrize("side_io", [(SideName.LEFT, SideName.RIGHT),

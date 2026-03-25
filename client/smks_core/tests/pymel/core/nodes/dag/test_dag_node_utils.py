@@ -14,7 +14,7 @@ from smks_core.src.pymel.core.nodes.dag import dag_node
 
 # ─────────────────────────────────────────────────────────────
 # Test fixtures
-from smks_core.tests.maya.conftest import maya_scene
+from smks_core.tests.conftest import maya_scene
 
 
 

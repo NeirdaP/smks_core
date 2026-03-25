@@ -23,7 +23,7 @@ from smks_core.src.pymel.core.nodes.attributes import (add_attr,
 
 # ─────────────────────────────────────────────────────────────
 # Test fixtures
-from smks_core.tests.maya.conftest import maya_scene
+from smks_core.tests.conftest import maya_scene
 
 
 @pytest.mark.parametrize("attribute_type", list(MayaAttributeType))

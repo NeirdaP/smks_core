@@ -42,29 +42,31 @@ def activate_selection_order_tracking_and_display_message(
     display_hud_message(message)
 
 
+ENUM_TO_MAYA_SELECT_TYPE = {
+    SelectType.ALL: "allObjects",
+    SelectType.NONE: "allObjects",
+    SelectType.HANDLE: "handle",
+    SelectType.JOINT: "joint",
+    SelectType.CURVE: "curve",
+    SelectType.SURFACE: "surface",
+    SelectType.NURBS_SURFACES: "nurbsSurface",
+    SelectType.POLY_SURFACES: "polymesh",
+    SelectType.DEFORMERS: "deformer",
+    SelectType.DYNAMIC: "dynamic",
+    SelectType.RENDERING: "rendering",
+    SelectType.MISCELLANEOUS: "miscellaneous",
+}
+
+
 def set_select_type(select_type: SelectType):
     kwargs = {}
     if select_type is SelectType.ALL:
         kwargs["allObjects"] = True
     elif select_type is SelectType.NONE:
         kwargs["allObjects"] = False
-    elif select_type is SelectType.HANDLE:
-        kwargs["handle"] = True
-    elif select_type is SelectType.JOINT:
-        kwargs["joint"] = True
-    elif select_type is SelectType.CURVE:
-        kwargs["curve"] = True
-    elif select_type is SelectType.SURFACE:
-        kwargs["surface"] = True
-    elif select_type is SelectType.DEFORMERS:
-        kwargs["deformer"] = True
-    elif select_type is SelectType.DYNAMIC:
-        kwargs["dynamic"] = True
-    elif select_type is SelectType.RENDERING:
-        kwargs["rendering"] = True
-    elif select_type is SelectType.MISCELLANEOUS:
-        kwargs["miscellaneous"] = True
-
+    else:
+        key = ENUM_TO_MAYA_SELECT_TYPE[select_type]
+        kwargs[key] = True
     print(f"{kwargs=}")
     cmds.selectType(**kwargs)
 

@@ -1,5 +1,21 @@
 import pytest
+
+import maya.standalone
 from maya import cmds
+
+maya.standalone.initialize()
+
+
+@pytest.fixture(scope='function')
+def maya_scene():
+    import maya.cmds as cmds
+    # Create a new Maya scene
+    cmds.file(new=True, force=True)
+
+    yield
+
+    # Clean up the scene after the tests
+    cmds.file(new=True, force=True)
 
 
 @pytest.fixture(scope='function')

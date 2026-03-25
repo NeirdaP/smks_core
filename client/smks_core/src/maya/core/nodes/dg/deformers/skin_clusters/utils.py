@@ -7,15 +7,19 @@ from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, SkinCluster, Mesh, Shape, Joint
 
 # Core
-from smks_core.src.exceptions import (MissingInfluencesError)
-from smks_core.src.maya.core.nodes.dg.deformers.get import get_single_influenced_items
+from smks_core.src.exceptions import MissingInfluencesError
+from smks_core.src.maya.core.nodes.dg.deformers.get import (
+    get_single_influenced_items)
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.set.api import \
+    set_skin_cluster_weights
 
 # Core - Utils
 from smks_core.src.smks_utils.files import FileExtensionError
 from smks_core.src.smks_utils.logging import LOGGER, print_list, get_, SPACE
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.config import MirrorTuple
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.config import (
+    MirrorTuple)
 
 from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.data.get import (
     get_skin_influences_from_xml)
@@ -25,13 +29,109 @@ from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.enums import (
 from smks_core.src.maya.core.nodes.dg.deformers.weights_data import (
     get_deformers_weights_data_from_json_file)
 
-# Core - Pipe
-
 # Core - Python
 from smks_core.src.smks_utils.files import (get_extension_from_file_path)
 
 
 # region Public Function
+def get_skin_clusters(geometry_transform) -> list[str]:
+    """
+    Return the skinCluster deforming given item's shape in build order:
+    - item at index 0 in the list is the first skinCluster in the
+    deformation pile and the lowest in the shape's history.
+    - item at last index in the list is the last skinCluster in the
+    deformation pile and the highest in the shape's history.
+
+    Args:
+        geometry_transform (str): Transform or shape node to get skinCluster from.
+
+    Returns:
+        list[str]: List of skinCluster names deforming given item.
+    """
+    node_name = str(geometry_transform)
+    LOGGER.debug(f'geometry_transform: {node_name}')
+
+    if not cmds.objExists(node_name):
+        LOGGER.debug(f'Node does not exist: {node_name}')
+        return []
+
+    # 1. Determine the shape(s) and the parent transform
+    shapes = []
+    long_node_name = cmds.ls(node_name, long=True)[0]
+
+    # Check if the passed node is already a shape
+    if cmds.objectType(long_node_name, isAType='shape'):
+        shapes = [long_node_name]
+        parent_transforms = cmds.listRelatives(long_node_name, parent=True,
+                                               fullPath=True) or []
+        transform_name = parent_transforms[
+            0] if parent_transforms else long_node_name
+    else:
+        # Get all non-intermediate shapes under the transform
+        shapes = cmds.listRelatives(long_node_name, children=True, shapes=True,
+                                    noIntermediate=True, fullPath=True) or []
+        transform_name = long_node_name
+
+    LOGGER.debug(f'shapes: {shapes}')
+
+    if not shapes:
+        return []
+
+    skin_clusters = []
+    seen_clusters = set()  # O(1) lookups for deduplication
+
+    # 2. Extract skin clusters from history
+    for shape in shapes:
+        LOGGER.debug(f'Processing shape: {shape}')
+
+        # listHistory goes upstream. The result is ordered from latest/highest
+        # in history down to earliest/lowest in history.
+        history = cmds.listHistory(shape, pruneDagObjects=True) or []
+
+        # Manually filter to preserve the exact build order (cmds.ls would sort and ruin it)
+        shape_skins = [n for n in history if cmds.nodeType(n) == 'skinCluster']
+
+        # Fallback check for direct connections just in case history is broken
+        connections = cmds.listConnections(shape, source=True,
+                                           destination=False,
+                                           type='skinCluster') or []
+
+        # Combine maintaining order, prioritizing history
+        all_shape_skins = shape_skins + [n for n in connections if
+                                         n not in shape_skins]
+
+        for sc in all_shape_skins:
+            if sc in seen_clusters:
+                continue
+
+            # 3. Validate that the skinCluster actually deforms THIS geometry
+            # geometry=True usually returns the transform(s) driven by the skinCluster
+            deformed_geos = cmds.skinCluster(sc, query=True,
+                                             geometry=True) or []
+            deformed_geos_long = cmds.ls(deformed_geos, long=True) or []
+
+            # Check if our transform (or the shape itself) is in the deformed list
+            if transform_name in deformed_geos_long or shape in deformed_geos_long:
+                LOGGER.debug(f'Appending {sc} to skin_clusters...')
+                skin_clusters.append(sc)
+                seen_clusters.add(sc)
+
+    LOGGER.debug(f'skin_clusters (highest to lowest): {skin_clusters}')
+
+    # 4. Reverse to get build order (lowest in history = index 0)
+    skin_clusters_build_order = list(reversed(skin_clusters))
+    LOGGER.debug(f'skin_clusters_build_order: {skin_clusters_build_order}')
+
+    return skin_clusters_build_order
+
+
+def get_skin_cluster(geometry_transform: str) -> str:
+    skin_clusters = get_skin_clusters(geometry_transform)
+    assert len(skin_clusters) == 1, ("Expected exactly 1 skinCluster, "
+                                     f"got: {skin_clusters=}.")
+    return skin_clusters[0]
+
+
 def check_influences(source_skin_cluster: str, dest_skin_cluster: str):
     """
     TODO - Remove later
@@ -377,6 +477,19 @@ def get_single_influence_items(items):
 
 
 def set_skin_weights(geometry, skin_cluster, settings):
+    """Not optimized."""
     for index, transform_value in settings:
         vertex = f'{geometry}.vtx[{index}]'
         cmds.skinPercent(skin_cluster, vertex, transformValue=transform_value)
+
+
+def set_curve_skin_weights_by_index(nurbs_curve: str, joints: list[str]):
+    """Optimized."""
+    skin_clusters = get_skin_clusters(nurbs_curve)
+    assert len(skin_clusters) == 1, ("More than one skinCluster is not yet "
+                                     "supported.")
+    skin_cluster = skin_clusters[0]
+
+    weights_dict = {joint: 1.0 for joint in joints}
+
+    set_skin_cluster_weights(nurbs_curve, skin_cluster, joints, weights_dict)

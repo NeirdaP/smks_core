@@ -5,7 +5,7 @@ from pymel import core as pm
 
 # ─────────────────────────────────────────────────────────────
 # Test fixtures
-from smks_core.tests.maya.conftest import maya_scene
+from smks_core.tests.conftest import maya_scene
 
 
 def test_get_selected_components(maya_scene):
