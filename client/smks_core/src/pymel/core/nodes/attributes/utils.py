@@ -286,7 +286,8 @@ def add_scale_attributes(item, use_existing_attributes=False,
 
 
 def get_pymel_attribute_instance(
-        node, attribute_name: str | NewAttributeSettings) -> Attribute:
+        node: str | PyNode,
+        attribute_name: str | NewAttributeSettings) -> Attribute:
     """
 
     Args:
