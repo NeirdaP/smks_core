@@ -781,7 +781,8 @@ def copy_skin(
         mirror: MirrorTuple=None,
         surface_association: SurfaceAssociation=SurfaceAssociation.CLOSEST_POINT,
         influence_association: tuple=(InfluenceAssociation.LABEL,
-                                      InfluenceAssociation.ONE_TO_ONE)):
+                                      InfluenceAssociation.ONE_TO_ONE)
+) -> SkinCluster:
     """
     Copy Skin from source geometry to destination geometry.
     Args:
@@ -848,6 +849,8 @@ def copy_skin(
     if stored_selection:
         LOGGER.debug(f'{get_(2)}Re-selecting stored selection...')
         cmds.select(stored_selection, replace=True)
+
+    return destination_skin_cluster
 
 
 def import_skin(item: object, file_path: str, ext: str=SKIN_DATA_EXT,
