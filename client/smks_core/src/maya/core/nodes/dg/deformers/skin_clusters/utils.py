@@ -489,7 +489,8 @@ def set_curve_skin_weights_by_index(nurbs_curve: str, joints: list[str]):
     assert len(skin_clusters) == 1, ("More than one skinCluster is not yet "
                                      "supported.")
     skin_cluster = skin_clusters[0]
-
-    weights_dict = {joint: 1.0 for joint in joints}
+    weights_dict = {}
+    for i, joint in enumerate(joints):
+        weights_dict[i] = {i: 1.0}
 
     set_skin_cluster_weights(nurbs_curve, skin_cluster, joints, weights_dict)
