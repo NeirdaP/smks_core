@@ -269,6 +269,7 @@ def get_world_position(transform: str) -> Vector3:
 def get_local_position(transform: str) -> Vector3:
     return Vector3(*cmds.xform(transform, q=True, os=True, t=True))
 
+
 def get_local_orientation(transform: str) -> Vector3:
     return Vector3(*cmds.xform(transform, q=True, ws=False, ro=True))
 
