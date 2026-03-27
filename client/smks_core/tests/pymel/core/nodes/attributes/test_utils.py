@@ -1,7 +1,6 @@
 # ─────────────────────────────────────────────────────────────
 # Standard library
 from typing import Type
-
 import pytest
 
 # ─────────────────────────────────────────────────────────────
@@ -9,13 +8,15 @@ import pytest
 from maya import cmds
 import pymel.core as pm
 
+# Core - Maya
 from smks_core.src.maya.core.nodes.attributes import (NewAttributeSettings,
-                                                      EnumAttr,
-                                                      SeparatorAttr)
-
+                                                      EnumAttr, SeparatorAttr,
+                                                      BoolAttr, Double3Attr,
+                                                      StringAttr, CompoundAttr)
 from smks_core.src.maya.core.nodes.attributes.constants import (
     NEW_ATTRIBUTE_SETTING_TYPES)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
+
 # ─────────────────────────────────────────────────────────────
 # Project (Core)
 from smks_core.src.pymel.core.nodes.attributes import (add_attr,
@@ -33,16 +34,15 @@ def test_add_attr(maya_scene, attribute_type: MayaAttributeType):
     test_transform = cmds.createNode("transform", n=transform_name)
 
     expected_type = attribute_type.value
-
-    # if attribute_type.multi:  # Deprecated since MULTI has been removed.
-    #     expected_type = "TdataCompound"
-
+    if attribute_type is MayaAttributeType.COMPOUND:
+        expected_type = "TdataCompound"
 
     if attribute_type is MayaAttributeType.ENUM:
         kwargs = {"en": "one:two:three:four"}
     elif attribute_type is MayaAttributeType.COMPOUND:
-        kwargs = {"children": ["first", "second", "third"]}
-
+        kwargs = {"children": [BoolAttr("first"),
+                               Double3Attr("second"),
+                               StringAttr("third")]}
     else:
         kwargs = {}
 
@@ -51,6 +51,8 @@ def test_add_attr(maya_scene, attribute_type: MayaAttributeType):
           f" **{kwargs})")
     new_attr = add_attr(test_transform, attribute_type, attribute_name,
                         **kwargs)
+    print(f"{new_attr=}")
+
     assert pm.objExists(new_attr)
     assert new_attr.name() == f"{transform_name}.{attribute_name}"
     assert new_attr.type() == expected_type
@@ -66,15 +68,21 @@ def test_add_model_attribute(
 
     kwargs = {}
     if new_attribute_settings_type is EnumAttr:
-        kwargs = {"en": "one:two:three:four"}
-    new_attribute_settings = new_attribute_settings_type(ln=attribute,
-                                                         **kwargs)
+        new_attribute_settings = EnumAttr(ln=attribute,
+                                          en="one:two:three:four")
+    elif new_attribute_settings_type is CompoundAttr:
+        new_attribute_settings = CompoundAttr(
+                ln=attribute, children=[BoolAttr(ln="first"),
+                                        Double3Attr(ln="second"),
+                                        StringAttr(ln="third")])
+    else:
+        new_attribute_settings = new_attribute_settings_type(ln=attribute)
 
     expected_type = new_attribute_settings.attribute_type.value
     if new_attribute_settings_type is SeparatorAttr:
         expected_type = MayaAttributeType.ENUM.value
-    # elif new_attribute_settings_type is MultiAttr:
-    #     expected_type = "TdataCompound"
+    elif new_attribute_settings_type is CompoundAttr:
+        expected_type = "TdataCompound"
 
     new_attribute = add_model_attribute(maya_node, new_attribute_settings)
     assert pm.objExists(new_attribute)

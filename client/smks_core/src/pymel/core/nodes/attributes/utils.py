@@ -43,8 +43,9 @@ from smks_core.src.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
 from smks_core.src.maya.core.nodes.attributes import CustomMayaAttributeType
 
 from smks_core.src.maya.core.nodes.attributes.utils import (
-    add_model_attribute as add_model_attribute_cmds, set_attribute,
-    normalize_attribute)
+    add_model_attribute as add_model_attribute_cmds, set_attribute)
+from smks_core.src.maya.core.nodes.attributes.new_attribute_settings_utils import \
+    normalize_attribute
 
 from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.core.nodes.attributes.new_attribute_settings import (
@@ -83,6 +84,7 @@ def add_attr(maya_node: [str, Transform],
              children: list=None,
              channel_box: bool=True,
              keyable: bool=True,
+             multi: bool=False,
              lock: bool=False) -> Attribute:
     """
     Add a new Maya custom attr to given item.
@@ -99,6 +101,7 @@ def add_attr(maya_node: [str, Transform],
         children: list of children attributes
         channel_box:
         keyable: make attribute keyable
+        multi:
         lock:
 
     Returns:
@@ -119,6 +122,7 @@ def add_attr(maya_node: [str, Transform],
                               children=children,
                               channel_box=channel_box,
                               keyable=keyable,
+                              multi=multi,
                               lock=lock)
     return pm.Attribute(main_attr)  # return Pymel Attribute instances
 

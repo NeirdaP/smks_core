@@ -33,7 +33,8 @@ MULTI_ATTRIBUTE_TYPES = (MayaAttributeType.SHORT2,
                          MayaAttributeType.LONG3,
                          MayaAttributeType.FLOAT3,
                          MayaAttributeType.DOUBLE3,
-                         MayaAttributeType.COMPOUND)
+                         # MayaAttributeType.COMPOUND  # Different from multi
+                         )
 
 ATTR_TYPES = (MayaAttributeType.DOUBLE, MayaAttributeType.FLOAT,
               MayaAttributeType.FLOAT3)

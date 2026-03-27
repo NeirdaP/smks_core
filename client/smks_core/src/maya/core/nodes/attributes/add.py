@@ -1,20 +1,25 @@
+# Standard Libraries
+from typing import TypedDict, Any
+
 # Maya
 from maya import cmds
 
 # Core - Utils
-from smks_core.src.smks_utils.logging import LOGGER, get_
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import AXES
 from smks_core.src.smks_utils.maths.scalars.utils import clamp
 from smks_core.src.smks_utils.python.strings import get_attr_nice_name
 
 # Core - Exceptions
 from smks_core.src.exceptions import AttributeNameError
+from . import NewAttributeSettings
 
 # Local Relative Imports
 from .constants import (MAYA_ATTRIBUTE_TO_PYTHON_TYPE, MULTI_ATTRIBUTE_TYPES,
                         MULTI_TO_SIMPLE_TYPES,
                         NUMERIC_ATTRIBUTE_TYPES)
 from .enums import MayaAttributeType, CustomMayaAttributeType, AttributeType
+from .new_attribute_settings_utils import normalize_attribute
 
 
 # region Public Function
@@ -30,6 +35,10 @@ def add_attributes(maya_node: str, kwargs_list: list[dict]) -> list[str]:
 
     """
     attr_names = []
+
+    for kwargs in kwargs_list:
+        LOGGER.info(f"cmds.addAttr({maya_node}, **{kwargs})")
+
     for kwargs in kwargs_list:
         full_attribute_name = f'{maya_node}.{kwargs["ln"]}'
         if 'keyable' in kwargs:
@@ -42,7 +51,8 @@ def add_attributes(maya_node: str, kwargs_list: list[dict]) -> list[str]:
 
 
 def _resolve_names(name: str | None, attr_length: int,
-                   children: list[str] | None=None) -> list[str]:
+                   children: list[str] | list[NewAttributeSettings] | None=None
+                   ) -> list[str]:
     """
 
     Args:
@@ -60,46 +70,66 @@ def _resolve_names(name: str | None, attr_length: int,
     if attr_length == 1:
         return resolved_lns
 
+    # if children:
+    #     for child in children:
+    #         resolved_lns.append(normalize_attribute(child))
+    #     return resolved_lns
     if children:
-        return resolved_lns + children
+        for child in children:
+            child_name = normalize_attribute(child)
+            resolved_lns.append(child_name)
+            if isinstance(child, NewAttributeSettings):
+                child_length = _resolve_attr_length(child.attribute_type,
+                                                    children=None)
+                # Recurse to get axis-suffixed sub-names (e.g. "secondX", "secondY", "secondZ")
+                child_names = _resolve_names(child_name, child_length,
+                                             children=None)
+                resolved_lns.extend(child_names[1:])  # [1:] to skip the parent already appended
+        return resolved_lns
+
     else:
         return resolved_lns + [f'{name}{axis}'
                                for i, axis in zip(range(attr_length), AXES)]
 
 
-def _resolve_types(attr_type: MayaAttributeType,
-                   resolved_attr_length: int,
-                   children: list[str] | None) -> list[MayaAttributeType]:
+def _resolve_types(
+        attr_type: MayaAttributeType,
+        resolved_attr_length: int,
+        children: list[str] | list[NewAttributeSettings] |None
+) -> list[MayaAttributeType]:
     resolved_types = [attr_type]
 
-    attr_type_name = attr_type.value
-    simple_type = MULTI_TO_SIMPLE_TYPES.get(attr_type)
-    if simple_type is None:
-        return [attr_type]
-
-    simple_type_name = simple_type.value
-
-    if simple_type_name in attr_type_name:
-        for i in range(resolved_attr_length):
-            resolved_types.append(simple_type)
-    elif attr_type is MayaAttributeType.COMPOUND:
-        resolved_types.append(simple_type)
-    else:
-        default_type = MayaAttributeType.BOOL
+    if attr_type is MayaAttributeType.COMPOUND:
         if not children:
             raise ValueError(f"Expected children, got: {children}")
         for child in children:
-            resolved_types.append(default_type)
-    return resolved_types
+            assert isinstance(child, NewAttributeSettings)
+            child_length = _resolve_attr_length(child.attribute_type,
+                                                children=None)
+            resolved_types.extend(_resolve_types(child.attribute_type,
+                                                 child_length,
+                                                 children=None))
+        return resolved_types
+
+    simple_type = MULTI_TO_SIMPLE_TYPES.get(attr_type)
+    if simple_type is None:
+        return resolved_types
+
+    if simple_type.value in attr_type.value:
+        for i in range(resolved_attr_length):
+            resolved_types.append(simple_type)
+        return resolved_types
+    raise RuntimeError(f"Failed to resolve type for: {attr_type=}, "
+                       f"{resolved_attr_length=}, {children=}")
 
 
 def _resolve_attr_length(attr_type: MayaAttributeType, children):
 
-    if not attr_type in MULTI_ATTRIBUTE_TYPES:
-        return 1
-
     if attr_type is MayaAttributeType.COMPOUND:
         return len(children)
+
+    if not attr_type in MULTI_ATTRIBUTE_TYPES:
+        return 1
 
     last_character = attr_type.value[-1]
     if last_character.isdigit():
@@ -109,35 +139,41 @@ def _resolve_attr_length(attr_type: MayaAttributeType, children):
 
 def _resolve_parents(resolved_types, resolved_lns, root_parent) -> list[str]:
     parents = []
+    parent_stack = [[root_parent, len(resolved_types)]]
 
-    current_parent = root_parent
     for resolved_type, resolved_ln in zip(resolved_types, resolved_lns):
-        parents.append(current_parent)
+        while parent_stack[-1][1] == 0:
+            parent_stack.pop()
 
-        if all([resolved_type in NUMERIC_ATTRIBUTE_TYPES,
-                resolved_type in MULTI_ATTRIBUTE_TYPES]):
-            current_parent = resolved_ln
+        parents.append(parent_stack[-1][0])
+        parent_stack[-1][1] -= 1
 
+        if resolved_type is MayaAttributeType.COMPOUND:
+            # Count how many entries this compound owns = everything remaining
+            # that was decremented from the parent above
+            remaining = len(resolved_types) - len(parents)
+            parent_stack.append([resolved_ln, remaining])
+        elif resolved_type in MULTI_ATTRIBUTE_TYPES:
+            child_count = int(resolved_type.value[-1])
+            parent_stack.append([resolved_ln, child_count])
     return parents
 
-
-from typing import TypedDict, Optional, Any, Union
 
 class AttrDefinition(TypedDict, total=False):
     # Standard Maya args
     ln: str
-    nn: Optional[str]
+    nn: str | None
     at: str
-    dt: Optional[str]
-    en: Optional[str]
+    dt: str | None
+    en: str | None
     dv: Any
-    min: Optional[float]
-    max: Optional[float]
-    p: Optional[str]
+    min: float | None
+    max: float | None
+    p: str | None
     multi: bool
     keyable: bool
     channelBox: bool
-    numberOfChildren: Optional[int]
+    numberOfChildren: int | None
     # Control flags
     lock: bool
 
@@ -151,7 +187,7 @@ def add_attr(maya_node: str,
              max_value: float=None,
              dv: float=None,
              parent: str=None,
-             children: list=None,
+             children: list[str] | list[NewAttributeSettings]=None,
              channel_box: bool=True,
              keyable: bool=True,
              multi: bool=False,
@@ -189,9 +225,10 @@ def add_attr(maya_node: str,
 
     resolved_attr_length = _resolve_attr_length(attr_type, children)
     resolved_lns = _resolve_names(ln, resolved_attr_length, children)
+    LOGGER.info(f"{resolved_lns=}")
     resolved_nns = _resolve_names(nn, resolved_attr_length, children)
     resolved_types = _resolve_types(attr_type, resolved_attr_length, children)
-    _ensure_smart_args_cardinality(resolved_lns, resolved_types)
+    LOGGER.info(f"{resolved_types=}")
     resolved_dvs = _normalize_default_values(dv, min_value, max_value,
                                              attr_type, resolved_attr_length)
 
@@ -205,26 +242,17 @@ def add_attr(maya_node: str,
                 assert resolved_dv <= max_value
 
     resolved_parents = _resolve_parents(resolved_types, resolved_lns, parent)
+    LOGGER.info(f"{resolved_parents=}")
 
     attrs_kwargs = []
-    for index, (resolved_type, resolved_ln, resolved_parent) in enumerate(
-            zip(resolved_types, resolved_lns, resolved_parents)):
+    for index, resolved_type in enumerate(resolved_types):
+        resolved_ln = resolved_lns[index]
+        resolved_parent = resolved_parents[index]
 
-        # attrs_kwargs.append({"ln": resolved_ln, "keyable": keyable,
-        #                      **_resolve_nn(resolved_nns, index),
-        #                      **_resolve_parent(resolved_parent),
-        #                      **_resolve_type(resolved_type),
-        #                      **_resolve_multi(resolved_type, multi),
-        #                      **_resolve_number_of_children(resolved_type,
-        #                                                    children),
-        #                      **_resolve_numeric_args(resolved_type, min_value,
-        #                                              max_value, dv,
-        #                                              resolved_dvs, index),
-        #                      **_resolve_enum_args(resolved_type, en),
-        #                      **_resolve_separator_args(resolved_type, ln)})
         spec: AttrDefinition = {"ln": resolved_ln,
                                 "keyable": keyable,
                                 "multi": multi}
+
         spec.update(_resolve_nn(resolved_nns, index))
         spec.update(_resolve_parent(resolved_parent))
         spec.update(_resolve_type(resolved_type))
@@ -236,6 +264,11 @@ def add_attr(maya_node: str,
         attrs_kwargs.append(spec)
 
     attr_names = add_attributes(maya_node, attrs_kwargs)
+
+    LOGGER.info(f"attr_names:")
+    for attr in attr_names:
+        LOGGER.info(f"\t{attr=}")
+
     main_attr = attr_names[0]
 
     _apply_default_values(main_attr, resolved_dvs)
@@ -278,19 +311,6 @@ def _ensure_attribute_does_not_already_exist(full_attribute_name: str):
         raise AttributeNameError(f'An attribute named {full_attribute_name} '
                                  f'already exists.')
 
-
-def _ensure_smart_args_cardinality(resolved_lns: list[str],
-                                   resolved_types: list):
-    if len(resolved_lns) != len(resolved_types):
-        LOGGER.warning('resolved_lns:')
-        for smart_ln in resolved_lns:
-            LOGGER.warning(f'{get_(1)}- {smart_ln}')
-        LOGGER.warning('resolved_types:')
-        for smart_type in resolved_types:
-            LOGGER.warning(f'{get_(1)}- {smart_type}')
-        raise ValueError(f'Amounts of longs names ({len(resolved_lns)}) and '
-                         f'attribute_types ({len(resolved_types)}) do not '
-                         f'match!')
 
 def _normalize_default_values(dv: int | float | list | tuple,
                               min_value: int | float,

@@ -168,22 +168,6 @@ def get_node_notes(node: str, attr: str="notes") -> str:
     return ""
 
 
-def normalize_attribute(attribute: str | NewAttributeSettings) -> str:
-    """
-    Helper function that always outputs a Maya-compatible attribute name
-    string, extracting the long name (.ln) if a NewAttributeSettings object is
-    passed.
-    """
-    if isinstance(attribute, NewAttributeSettings):
-        return attribute.ln
-
-    if isinstance(attribute, str):
-        return attribute
-
-    raise TypeError(f"Expected either str or NewAttributeSettings, got: "
-                    f"{attribute} of type: {type(attribute).__name__}.")
-
-
 def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
     """
     Get Att Variations.

@@ -71,6 +71,7 @@ class Double3Attr(NewAttributeSettings):
 @dataclass(frozen=True, repr=False)
 class CompoundAttr(NewAttributeSettings):
     attribute_type: AttributeType = MayaAttributeType.COMPOUND
+    children: list[NewAttributeSettings] = None
 
 
 @dataclass(frozen=True, repr=False)
