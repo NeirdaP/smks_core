@@ -10,7 +10,7 @@ from .transforms.enums import MayaXform
 IDENTITY = list(MMatrix())
 
 # MAYA IDENTITY MATRIX
-MAYA_IDENTITY = copy.copy(IDENTITY)
+MAYA_IDENTITY: list[float] = copy.copy(IDENTITY)
 
 LEFT_HANDED_TRANSFORMATION_MATRIX = [-1.0, 0.0, 0.0, 0.0,
                                      0.0, 1.0, 0.0, 0.0,
