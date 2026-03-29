@@ -1709,7 +1709,6 @@ def create_guide(
     locator_shapes = create_axes_locator_shape(guide, dry=dry)
     if dry:
         dry_names.extend(locator_shapes)  # store shape names in dry mode.
-        LOGGER.info(f'{dry_names=}')
         guide_nodes = cmds.ls(dry_names)
         assert not guide_nodes, (f'Expected no created nodes, got: '
                                  f'{guide_nodes}')
