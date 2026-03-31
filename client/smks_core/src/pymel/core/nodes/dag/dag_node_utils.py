@@ -47,6 +47,7 @@ from smks_core.src.pymel.core.xform_utils import add_cancel_null
 from .xforms import PM_TRANSFORM_TYPES
 from .shapes import create_curve_shape
 from .xforms.joints import nodes_are_joints, set_joint_side
+from smks_core.src.pymel.core.build_pymel_dag_node import BuiltPymelDagNode
 
 
 def dag_node(name: str = 'new_item#',
@@ -54,7 +55,7 @@ def dag_node(name: str = 'new_item#',
              transform_type: MayaXform = None,
              shape_type: MayaShapeType = None,
              parent: Transform | str = None,
-             matrix: list[float] = MAYA_IDENTITY,
+             matrix: list[float] = tuple(MAYA_IDENTITY),
              scale: Vector3 = DEFAULT_SCALE,
              shape_preset: ShapePreset = DEFAULT_CONTROLLER,
              shape_direction: Vector3 = DEFAULT_AIM_AXIS,
@@ -62,7 +63,7 @@ def dag_node(name: str = 'new_item#',
              line_width: float = -1,
              rotate_order: RotateOrder = RotateOrder.XYZ,
              inverse_scale: bool = True,
-             dry: bool = False) -> DagNode | list[str]:
+             dry: bool = False) -> BuiltPymelDagNode:
     # Check inputs ############################################################
     validate_inputs(rig_dag_type, transform_type, parent)
     transform_type = get_valid_transform_type(transform_type, rig_dag_type)
@@ -98,9 +99,10 @@ def dag_node(name: str = 'new_item#',
 
     # Create Shapes #######################################################
     shapes = []
+    make_nurbs_nodes = []
     if shape_type and transform:
         ensure_name_is_dry(f'{name}Shape', dry)
-        shapes.extend(create_shape(shape_type,
+        built_shape_node = create_shape(shape_type,
                                    transform=transform,
                                    shape_preset=shape_preset,
                                    shape_direction=shape_direction,
@@ -108,12 +110,12 @@ def dag_node(name: str = 'new_item#',
                                    name=transform,
                                    always_on_top=always_on_top,
                                    line_width=line_width,
-                                   dry=dry))
-    if dry:
-        transform_and_shapes = [transform, ] + shapes
-        return transform_and_shapes
-    else:
-        return transform
+                                   dry=dry)
+        shapes.extend(built_shape_node.shapes)
+        make_nurbs_nodes.extend(built_shape_node.make_nurbs_nodes)
+
+    return BuiltPymelDagNode(transform=transform, shapes=shapes,
+                             make_nurbs_nodes=make_nurbs_nodes)
 
 
 def set_inverse_scale(transform: Joint, parent: Joint, inverse_scale: bool):
@@ -157,11 +159,9 @@ def create_shape(shape_type: MayaShapeType,
                  name='new_shape#',
                  always_on_top: bool = DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
                  line_width: float = DEFAULT_LINE_WIDTH,
-                 dry: bool = False) -> list[Shape] | list[str]:
+                 dry: bool = False) -> BuiltPymelDagNode:
 
-    if dry:
-        ensure_name_is_dry(f'{name}Shape', dry)
-    else:
+    if not dry:
         check_type(transform, Transform, 'transform')
         check_type(shape_type, MayaShapeType, 'shape_type')
 
@@ -177,13 +177,14 @@ def create_shape(shape_type: MayaShapeType,
             raise NameError(f'No shape_dict were found from shape_preset name:'
                             f' {shape_preset}')
         for i, shape_dict in enumerate(shape_dicts):
+            shape_name = f'{name}_{i + 1}'
             shapes = create_curve_shape(shape_dict=shape_dict,
                                         transform=f'{transform}',
                                         shape_direction=shape_direction,
                                         scale=scale,
                                         always_on_top=always_on_top,
                                         line_width=line_width,
-                                        name=f'{name}_{i + 1}',
+                                        name=shape_name,
                                         dry=dry)
             if dry:
                 new_shapes.append(shapes)
@@ -200,21 +201,22 @@ def create_shape(shape_type: MayaShapeType,
         shape_name = f'{name}Shape'
         if dry:
             ensure_name_is_dry(shape_name, dry)
-            new_shapes.append(shape_name)
+            new_shape = shape_name
         else:
             new_shape = pm.createNode(shape_type.value, p=transform,
                                       name=shape_name)
-            new_shapes.append(new_shape)
+        new_shapes.append(new_shape)
 
+    make_nurbs_nodes = []
     if new_shape and shape_type is MayaShapeType.NURBS_SURFACE:
         make_nurbs_sphere_node = create_surface_shape(
                 shape=new_shape, shape_preset=shape_preset, scale=scale,
                 dry=dry)
-        new_shapes.append(make_nurbs_sphere_node)
+        make_nurbs_nodes.extend(make_nurbs_sphere_node.make_nurbs_nodes)
 
     ensure_names_are_dry(new_shapes, dry)
-
-    return new_shapes
+    return BuiltPymelDagNode(transform=transform, shapes=new_shapes,
+                             make_nurbs_nodes=make_nurbs_nodes)
 
 
 def create_joint(name: str = None,
@@ -227,7 +229,7 @@ def create_joint(name: str = None,
                  scale = None,
                  shape_direction: Vector3 = None,
                  shape_preset: ShapePreset = None,
-                 inverse_scale: bool = True) -> Joint | str:
+                 inverse_scale: bool = True) -> BuiltPymelDagNode:
     """
     Return a new joint item with a suffix _skin
     Args:
@@ -255,7 +257,7 @@ def create_joint(name: str = None,
         if side is None:
             side = SideName.CENTER
 
-    new_joint = dag_node(name=name,
+    result = dag_node(name=name,
                          rig_dag_type=RigDagType.JOINT,
                          parent=parent,
                          shape_type=shape_type,
@@ -266,33 +268,45 @@ def create_joint(name: str = None,
                          rotate_order=rotate_order,
                          inverse_scale=inverse_scale)
 
-    joint_name = f'{new_joint}'
+    joint_name = result.transform_name
     reset_xform(joint_name, t=False, r=True, s=False)
 
     check_joint_rotations_are_null(joint_name)
-    set_joint_radius(f'{new_joint}', radius)
-    set_joint_side(new_joint, side)
-    return new_joint
+    set_joint_radius(joint_name, radius)
+    set_joint_side(result.transform, side)
+    return result
 
 
 def create_surface_shape(shape,
                          shape_preset: ShapePreset,
                          scale=DEFAULT_SCALE,
-                         dry: bool = False) -> MakeNurbSphere | str:
+                         dry: bool = False) -> BuiltPymelDagNode:
     nodes_dict = {ShapePreset.SPHERE: MayaDgType.MAKE_NURB_SPHERE, }
     if shape_preset not in nodes_dict.keys():
         raise NotImplementedError(f"Cannot create_surface_shape for "
                                   f"{shape_preset=}")
-    node_type = nodes_dict[shape_preset].value
-    name = f'{shape.nodeName()}_{node_type}'
-    if dry:
-        return name
 
-    make_node = pm.createNode(node_type, name=name)
-    if hasattr(make_node, 'radius'):
-        make_node.radius = max(scale)
-    pm.connectAttr(make_node.outputSurface, shape.create)
-    return make_node
+    # Naming
+    node_type = nodes_dict[shape_preset].value
+
+    if dry:
+        shape_name = shape
+    else:
+        shape_name = shape.nodeName()
+    name = f'{shape_name}_{node_type}'
+
+    make_nurbs_nodes = []
+    if dry:  # Dry Handling
+        make_nurbs_nodes.append(name)
+    else:  # Maya Building
+        make_node = pm.createNode(node_type, name=name)
+        if hasattr(make_node, 'radius'):
+            make_node.radius = max(scale)
+        pm.connectAttr(make_node.outputSurface, shape.create)
+        make_nurbs_nodes.append(make_node)
+
+    return BuiltPymelDagNode(transform=None, shapes=[shape],
+                             make_nurbs_nodes=make_nurbs_nodes)
 
 
 @undoable

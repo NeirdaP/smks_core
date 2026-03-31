@@ -46,7 +46,7 @@ class MayaNamingConvention(NamingConvention):
         controllers = OrderedDict()
         for key, value in list(self.special_core_names.items()):
             controllers[key] = self.compute_name(core_name=value,
-                                                 item_type=RigDagType.CONTROLLER,
+                                                 item_type=RigDagType.ANIM_CONTROLLER,
                                                  side=SideName.CENTER,
                                                  extra_part=None)
         return controllers

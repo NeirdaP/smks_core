@@ -2,7 +2,6 @@ from enum import Enum
 
 from .dag.shapes.enums import MayaShapeType
 from .dag.transforms.enums import MayaXform
-from .dg import MayaDgType
 
 
 class RigDagType(Enum):
@@ -17,8 +16,8 @@ class RigDagType(Enum):
     # endregion
     # region Nurbs Curves
     NURBS_CURVE = MayaShapeType.NURBS_CURVE.value
-    CONTROLLER = MayaDgType.CONTROLLER.value
-    SYS_CONTROLLER = 'sys_controller'
+    ANIM_CONTROLLER = "anim_controller"
+    SYS_CONTROLLER = "sys_controller"
     GUIDE_LOCK = 'guide_lock'
     PRESET_CURVE = 'preset_curve'
     FRAME = 'frame'

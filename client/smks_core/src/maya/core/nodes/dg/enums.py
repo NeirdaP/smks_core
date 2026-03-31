@@ -10,7 +10,7 @@ class MayaDgType(MayaNode):
     Enum for all Maya Dependency Graph Node Types available
     """
     # Tags
-    CONTROLLER = 'controller'
+    CONTROLLER_TAG = 'controller'
     # Graph Nodes
     SET_RANGE = 'setRange'
     MULTIPLY_DIVIDE = 'multiplyDivide'

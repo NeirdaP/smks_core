@@ -160,20 +160,20 @@ def get_distance_between_locators_attribute(locator_shape_a: str,
 
 
 def create_controller(core_name=DefaultNames.CONTROLLER,
-        rig_dag_type: RigDagType=RigDagType.CONTROLLER,
-        matrix=MAYA_IDENTITY,
-        naming_convention=DEFAULT_NAMING_CONVENTION,
-        parent=None,
-        side=None,
-        extra_part: str=None,
-        scale: Vector3=DEFAULT_SCALE,
-        shape_direction=DEFAULT_AIM_AXIS,
-        shape_preset=DEFAULT_CONTROLLER,
-        line_width: float=-1,
-        rotate_order: RotateOrder=RotateOrder.XYZ,
-        transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
-        always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-        dry: bool=False) -> str | list[str]:
+                      rig_dag_type: RigDagType=RigDagType.ANIM_CONTROLLER,
+                      matrix=MAYA_IDENTITY,
+                      naming_convention=DEFAULT_NAMING_CONVENTION,
+                      parent=None,
+                      side=None,
+                      extra_part: str=None,
+                      scale: Vector3=DEFAULT_SCALE,
+                      shape_direction=DEFAULT_AIM_AXIS,
+                      shape_preset=DEFAULT_CONTROLLER,
+                      line_width: float=-1,
+                      rotate_order: RotateOrder=RotateOrder.XYZ,
+                      transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
+                      always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
+                      dry: bool=False) -> str | list[str]:
     """
     Return a new controller item
     """

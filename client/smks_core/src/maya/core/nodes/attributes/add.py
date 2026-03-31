@@ -35,10 +35,6 @@ def add_attributes(maya_node: str, kwargs_list: list[dict]) -> list[str]:
 
     """
     attr_names = []
-
-    for kwargs in kwargs_list:
-        LOGGER.info(f"cmds.addAttr({maya_node}, **{kwargs})")
-
     for kwargs in kwargs_list:
         full_attribute_name = f'{maya_node}.{kwargs["ln"]}'
         if 'keyable' in kwargs:
@@ -225,10 +221,8 @@ def add_attr(maya_node: str,
 
     resolved_attr_length = _resolve_attr_length(attr_type, children)
     resolved_lns = _resolve_names(ln, resolved_attr_length, children)
-    LOGGER.info(f"{resolved_lns=}")
     resolved_nns = _resolve_names(nn, resolved_attr_length, children)
     resolved_types = _resolve_types(attr_type, resolved_attr_length, children)
-    LOGGER.info(f"{resolved_types=}")
     resolved_dvs = _normalize_default_values(dv, min_value, max_value,
                                              attr_type, resolved_attr_length)
 
@@ -242,7 +236,6 @@ def add_attr(maya_node: str,
                 assert resolved_dv <= max_value
 
     resolved_parents = _resolve_parents(resolved_types, resolved_lns, parent)
-    LOGGER.info(f"{resolved_parents=}")
 
     attrs_kwargs = []
     for index, resolved_type in enumerate(resolved_types):
@@ -264,10 +257,6 @@ def add_attr(maya_node: str,
         attrs_kwargs.append(spec)
 
     attr_names = add_attributes(maya_node, attrs_kwargs)
-
-    LOGGER.info(f"attr_names:")
-    for attr in attr_names:
-        LOGGER.info(f"\t{attr=}")
 
     main_attr = attr_names[0]
 

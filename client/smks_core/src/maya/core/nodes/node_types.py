@@ -29,7 +29,6 @@ def get_maya_type(maya_node: str) -> MayaXform | MayaShapeType | MayaDgType:
     raise TypeError(f'Unable to identify type from node: {maya_node}.')
 
 
-
 def check_maya_type(node: str,
                     expected_node_types: list[MayaNode]=None):
     """

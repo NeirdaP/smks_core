@@ -156,6 +156,7 @@ from smks_core.src.maya.ui.messages import display_hud_message
 
 # Local Relative Imports
 from .attributes_utils import is_connectable_attribute
+from .build_pymel_dag_node import BuiltPymelDagNode
 from .export_utils import export_item
 from .nodes.blendshape_utils import (get_static_blendshapes,
                                      delete_static_blendshapes)
@@ -200,6 +201,7 @@ from .nodes.utils import (get_connected_make_nurb_sphere_nodes,
                           get_multiple_shaped_items)
 
 from .virtual_instances.utils import get_pymel_item
+from ...maya.core.nodes.attributes.utils import set_joint_radius
 
 
 def select_cvs():
@@ -988,8 +990,8 @@ def set_skin_cluster_weights_pymel(item: object, influences: list,
 def create_controller(
         core_name=DefaultNames.CONTROLLER,
         name: str=None,
-        rig_dag_type: RigDagType=RigDagType.CONTROLLER,
-        matrix=MAYA_IDENTITY,
+        rig_dag_type: RigDagType=RigDagType.ANIM_CONTROLLER,
+        matrix=tuple(MAYA_IDENTITY),
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
         side=None,
@@ -1022,14 +1024,8 @@ def create_controller(
                                rotate_order=rotate_order,
                                always_on_top=always_on_top,
                                dry=dry)
-    if dry:
-        assert isinstance(dag_node_result, list)
-        for node in dag_node_result:
-            assert isinstance(node, str)
-        return dag_node_result
-    else:
-        assert  isinstance(dag_node_result, DagNode)
-        return dag_node_result
+
+    return dag_node_result
 
 
 def create_destination_skin_cluster_from_source(source: SkinCluster,
@@ -1060,7 +1056,7 @@ def create_destination_skin_cluster_from_source(source: SkinCluster,
 def create_preset_curve(core_name='new_preset_curve#',
                         name: str=None,
                         rig_dag_type: RigDagType=RigDagType.NURBS_CURVE,
-                        matrix=MAYA_IDENTITY,
+                        matrix=tuple(MAYA_IDENTITY),
                         naming_convention=DEFAULT_NAMING_CONVENTION,
                         parent=None, side=None, extra_part='',
                         scale=DEFAULT_SCALE,
@@ -1676,80 +1672,76 @@ def get_selected_components_of_shape_type(typ: str,
 def create_guide(
         name: str,
         rig_dag_type: RigDagType=RigDagType.GUIDE,
-        matrix: list[float]=MAYA_IDENTITY,
+        matrix: list[float]=tuple(MAYA_IDENTITY),
         parent: Transform | str | None=None,
         side: SideName=None,
         scale: Vector3=DEFAULT_SCALE,
         radius: float=DEFAULT_GUIDE_RADIUS,
         shape_preset=ShapePreset.SPHERE,
         shape_direction: Vector3=DEFAULT_AIM_AXIS,
-        dry: bool=False) -> Transform | list[str]:
-    dry_names = []
-
-    # name = naming_convention.compute_name(core_name=core_name,
-    #                                       item_type=RigDagType.GUIDE, side=side,
-    #                                       extra_part=extra_part)
+        dry: bool=False) -> BuiltPymelDagNode:
 
     ensure_name_is_dry(name, dry)
     dag_node_result = dag_node(name=name, rig_dag_type=rig_dag_type,
                                parent=parent, matrix=matrix, scale=scale,
                                shape_preset=shape_preset,
                                shape_direction=shape_direction, dry=dry)
-    shapes = []
-    if dry:
-        assert isinstance(dag_node_result, list)
-        guide = dag_node_result[0]
-        dry_names.append(guide)
-    else:
-        assert isinstance(dag_node_result, (Transform, Joint))
-        guide = dag_node_result
-        assert isinstance(guide, Transform)
-        shapes = cmds.listRelatives(str(guide), c=True, s=True)
 
-    locator_shapes = create_axes_locator_shape(guide, dry=dry)
-    if dry:
-        dry_names.extend(locator_shapes)  # store shape names in dry mode.
-        guide_nodes = cmds.ls(dry_names)
+    guide = dag_node_result.transform
+    if not dry:
+        assert isinstance(guide, (Transform, Joint))
+    # shapes = cmds.listRelatives(str(guide), c=True, s=True)
+
+    locator_shapes_result = create_axes_locator_shape(guide, dry=dry)
+    locator_shapes = locator_shapes_result.shapes
+    dag_node_result.shapes.extend(locator_shapes)
+
+    if dry:  # Dry Mode Handling -------------------------------------------
+        guide_nodes = cmds.ls(dag_node_result.all_names)
         assert not guide_nodes, (f'Expected no created nodes, got: '
                                  f'{guide_nodes}')
-        return dry_names
-    else:
-        shapes.extend([str(_) for _ in locator_shapes])
+    else:  # Maya Mode Settings ---------------------------------------------
+        transform_type = get_transform_type(rig_dag_type)
+        if transform_type is MayaXform.TRANSFORM:
+            # Create leader radius attribute
+            add_attr(guide, MayaAttributeType.DOUBLE, 'radius',
+                     min_value=MIN_RADIUS, dv=DEFAULT_GUIDE_RADIUS)
+        else:  # Assume guide is a joint
+            set_joint_side(guide, side)
+            set_joint_draw_style(guide, JointDisplayModes.NONE)
+            set_joint_radius(guide, radius)
 
-    transform_type = get_transform_type(rig_dag_type)
-    if transform_type is MayaXform.TRANSFORM:
-        # Create leader radius attribute
-        radius_attr = add_attr(guide, MayaAttributeType.DOUBLE, 'radius',
-                               min_value=MIN_RADIUS, dv=DEFAULT_GUIDE_RADIUS)
-        radius_attr_str = str(radius_attr)
-    else:  # Assume guide is a joint
-        radius_attr_str = f"{guide}.radius"
-        assert cmds.objExists(radius_attr_str)
-        set_joint_side(guide, side)
-        set_joint_draw_style(guide, JointDisplayModes.NONE)
-    cmds.setAttr(radius_attr_str, radius)
+    radius_attr_str = f"{guide}.radius"
 
     # Connect new leader radius attribute in the shapes size attributes
-    for _shape in shapes:
-        LOGGER.debug(f'_shape: {_shape}')
+    if not dry:
+        expected = dag_node_result.make_nurbs_nodes_names
+        for _shape in dag_node_result.shape_names:
 
-        mns = get_connected_make_nurb_sphere_nodes(_shape)
-        if mns:
-            for make_nurbs_sphere_node in mns:
-                cmds.connectAttr(radius_attr_str,
-                                 f'{make_nurbs_sphere_node}.radius')
-        else:
-            for axis in AXES:
-                scale_attribute = f'{_shape}.localScale{axis.upper()}'
-                if cmds.objExists(scale_attribute):
-                    if cmds.getAttr(scale_attribute) > 0:
-                        cmds.connectAttr(radius_attr_str, scale_attribute)
-    return guide
+            mns = get_connected_make_nurb_sphere_nodes(_shape)
+
+            if mns:
+
+                for make_nurbs_sphere_node in mns:
+
+                    # TODO - Remove check <-------------------------------------
+                    assert make_nurbs_sphere_node in expected, (
+                        f"Expected {make_nurbs_sphere_node=} in {expected}.")
+
+                    cmds.connectAttr(radius_attr_str,
+                                     f'{make_nurbs_sphere_node}.radius')
+            else:
+                for axis in AXES:
+                    scale_attribute = f'{_shape}.localScale{axis.upper()}'
+                    if cmds.objExists(scale_attribute):
+                        if cmds.getAttr(scale_attribute) > 0:
+                            cmds.connectAttr(radius_attr_str, scale_attribute)
+    return dag_node_result
 
 
 def create_pole_vector(core_name='new_pole_vector#',
                        name: str=None,
-                       matrix=MAYA_IDENTITY,
+                       matrix=tuple(MAYA_IDENTITY),
                        naming_convention=DEFAULT_NAMING_CONVENTION,
                        parent=None,
                        extra_part=None,
@@ -2104,9 +2096,9 @@ def clean_item(item, obj_export=True, backup_grp_name=CLEAN_BACKUP_GRP):
 
     items = pm.ls(item.name(), long=False)
     if not items:
-        raise RuntimeError(f'No item nammed "{item}" exists in the scene.')
+        raise RuntimeError(f'No item named "{item}" exists in the scene.')
     if len(items) > 1:
-        raise RuntimeError(f'More than 1 item is nammed "{item}" in the scene.')
+        raise RuntimeError(f'More than 1 item is named "{item}" in the scene.')
 
     # get shader
     assigned_shaders = []
@@ -2147,13 +2139,13 @@ def clean_items(items):
 
 def create_locator(core_name='new_locator#',
                    rig_dag_type: RigDagType=RigDagType.LOCATOR,
-                   matrix=MAYA_IDENTITY,
+                   matrix=tuple(MAYA_IDENTITY),
                    naming_convention=DEFAULT_NAMING_CONVENTION,
                    parent=None,
                    extra_part: str=None,
                    scale=DEFAULT_SCALE,
                    side=None,
-                   transform_type=DEFAULT_TRANSFORM_TYPE) -> Transform:
+                   transform_type=DEFAULT_TRANSFORM_TYPE) -> BuiltPymelDagNode:
     """
     Return a new locator item
     """
@@ -2162,15 +2154,22 @@ def create_locator(core_name='new_locator#',
     LOGGER.info(f'matrix: {matrix}')
     LOGGER.info(f'extra_part: {extra_part}')
 
+    # Naming
     name = naming_convention.compute_name(core_name=core_name,
                                           item_type=rig_dag_type, side=side,
                                           extra_part=extra_part)
     LOGGER.info(f'name: {name}')
-    transform = dag_node(name=name, rig_dag_type=rig_dag_type, parent=parent,
-                         matrix=matrix, scale=scale,
-                         transform_type=transform_type)
-    assert isinstance(transform, Transform)
-    return transform
+
+    # Building
+    locator_elements = dag_node(name=name, rig_dag_type=rig_dag_type, parent=parent,
+                      matrix=matrix, scale=scale,
+                      transform_type=transform_type)
+
+    # Checking
+    locator_transform = locator_elements.transform
+    assert isinstance(locator_transform, Transform)
+
+    return locator_elements
 
 
 def create_frame(

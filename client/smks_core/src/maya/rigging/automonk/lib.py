@@ -17,10 +17,10 @@ PROP_CORE_NAME = 'prop'
 PROP_OFFSET_CORE_NAME = f'{PROP_CORE_NAME}Offset'
 
 PROP_ANIM = DEFAULT_NAMING_CONVENTION.compute_name(PROP_CORE_NAME,
-                                                   RigDagType.CONTROLLER,
+                                                   RigDagType.ANIM_CONTROLLER,
                                                    side=SideName.CENTER)
 PROP_OFFSET_ANIM = DEFAULT_NAMING_CONVENTION.compute_name('propOffset',
-                                                          RigDagType.CONTROLLER,
+                                                          RigDagType.ANIM_CONTROLLER,
                                                           side=SideName.CENTER)
 
 EXCEPTIONS = ('l_arm_3_fk_anim', 'r_arm_3_fk_anim',

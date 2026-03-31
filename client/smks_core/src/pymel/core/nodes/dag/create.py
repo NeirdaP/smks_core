@@ -1,7 +1,7 @@
 from maya import cmds
 
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, Shape
+from pymel.core.nodetypes import Transform
 
 # Core - Utils
 from smks_core.src.smks_utils.colors import AxisColor
@@ -14,19 +14,21 @@ from smks_core.src.maya.core.nodes.dag.shapes.color_utils import (
 from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 
-from smks_core.src.maya.core.nodes.dag.constants import (
-    DEFAULT_SCALE)
+from smks_core.src.maya.core.nodes.dag.constants import DEFAULT_SCALE
+
+
+# Core - Pymel
+from smks_core.src.pymel.core.build_pymel_dag_node import BuiltPymelDagNode
+
 
 # Local Relative Imports
 from .dag_node_utils import create_shape
 
 
 # region Public Functions
-
-
 def create_axes_locator_shape(transform: Transform | str,
                               scale: Vector3=DEFAULT_SCALE,
-                              dry: bool=False) -> list[Shape] | list[str]:
+                              dry: bool=False) -> BuiltPymelDagNode:
     """
     Create and parent a triple coloured locator shape to given transform
     Args:
@@ -50,32 +52,30 @@ def create_axes_locator_shape(transform: Transform | str,
             transform_name = transform.shortName()
         name = f'{transform_name}_{axis}'
 
-        if dry:
-            new_shapes.append(name)
-            continue
-
-        new_axis_shapes = create_shape(shape_type=MayaShapeType.LOCATOR,
-                                       transform=transform, scale=scale,
-                                       name=name, dry=dry)
-
+        result = create_shape(shape_type=MayaShapeType.LOCATOR,
+                              transform=transform, scale=scale,
+                              name=name, dry=dry)
+        new_axis_shapes = result.shapes
         if len(new_axis_shapes) > 1:
             raise IndexError(f'Expected only one new_axis_shape, got '
                              f'{len(new_axis_shapes)}.')
         new_shape = new_axis_shapes[0]
-        new_shape.localScale.set(0, 0, 0)
-        cmds.setAttr(f'{new_shape}.localScale{axis.upper()}',
-                     1)
-        name_shape_name = f'{new_shape}'
-        # color = color_dict.get(axis)
-        color = AxisColor[axis.upper()].value
-        set_color(name_shape_name, color)
+
+        if not dry:
+            cmds.setAttr(f'{new_shape}.localScale', 0, 0, 0)
+            cmds.setAttr(f'{new_shape}.localScale{axis.upper()}', 1)
+            name_shape_name = f'{new_shape}'
+            # color = color_dict.get(axis)
+            color = AxisColor[axis.upper()].value
+            set_color(name_shape_name, color)
         new_shapes.append(new_shape)
-    return new_shapes
+
+    result = BuiltPymelDagNode(transform=transform, shapes=new_shapes)
+    return result
 # endregion
 
 
 # region Private Functions
-
 def set_shape_name(shape, name):
     pm.rename(shape, name)
 

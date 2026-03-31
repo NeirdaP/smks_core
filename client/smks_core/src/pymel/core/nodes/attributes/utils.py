@@ -9,7 +9,7 @@ from maya import cmds
 # Pymel
 from pymel import core as pm
 from pymel.core import Attribute, PyNode
-from pymel.core.nodetypes import Transform, NurbsCurve, Shape
+from pymel.core.nodetypes import Transform, NurbsCurve, Shape, MultiplyDivide
 
 # Core
 from smks_core.src.exceptions import (AttributeNameError,
@@ -230,7 +230,8 @@ def add_shape_scale_factor_attribute(shape: NurbsCurve) -> Attribute:
     for i, point in enumerate(shape.controlPoints):
         point_coordinates = all_points[i]
         all_points.append(point_coordinates)
-        md = dg_node(MayaDgType.MULTIPLY_DIVIDE,f'{shape}_pt{i}_scale_md')
+        name = f'{shape}_pt{i}_scale_md'
+        md = dg_node(MayaDgType.MULTIPLY_DIVIDE,name)
         md.input1.set(point_coordinates)
         pm.connectAttr(scale_factor_attr, md.input2)
         pm.connectAttr(md.output, point)

@@ -1,5 +1,4 @@
 """Shaders Module."""
-
 # Standard Libraries
 import os
 from enum import Enum
@@ -15,11 +14,18 @@ from smks_core.src.exceptions import ReferencedShadingError, SupaException
 
 # Core - Logging
 from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_
-from smks_core.src.smks_utils.python import check_type, extract_digits
+from smks_core.src.smks_utils.python import (check_type, extract_digits,
+                                             check_types)
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.attributes.connection_utils import get_connections
+from smks_core.src.maya.core.nodes.attributes.connection_utils import (
+    get_connections)
 from smks_core.src.maya.core.nodes.dg import MayaDgType
+
+# Core - Pymel
+from smks_core.src.pymel.core.built_shader import BuiltShader
+
+# Core - Ui
 from smks_core.src.maya.ui.messages import mPrint
 
 
@@ -127,48 +133,42 @@ def assign_shader_to_items(shapes: list[str], shader: str):
         cmds.sets(shapes, edit=True, forceElement=shading_group)
 
 
-def create_shader(
-        shader_type: ShaderType=ShaderType.LAMBERT,
-        shader_name: str=None,
-        use_existing=False) \
-        -> tuple[pm.nt.ShadingDependNode, pm.nt.ShadingEngine]:
+def create_shader(shader_type: ShaderType=ShaderType.LAMBERT,
+                  shading_node: str=None, use_existing=False,
+                  dry: bool=False) -> BuiltShader:
     """
     Create a new shader and return a list containing:
         [shader's name, shading engine's name]
     """
     check_type(shader_type, ShaderType, 'shader_type')
-    check_type(shader_name, str, 'shader_name')
+    check_type(shading_node, str, 'shading_node')
     check_type(use_existing, bool, 'use_existing')
 
-    if not shader_name:
-        shader_name = shader_type.value
-    shading_engine_name = f'{shader_name}SG'
+    if not shading_node:
+        shading_node = shader_type.value
 
-    if not use_existing:
-        for item_type, name in {
-                'shader': shader_name,
-                'shading_engine': shading_engine_name}.items():
-            if pm.objExists(name):
-                raise NameError(f"An object named '{name}' already exists. "
-                                f"Aborting {item_type} Creation.")
-    if pm.objExists(shader_name):
-        shading_node = pm.PyNode(shader_name)
-        shading_engine = get_shading_group(shader_name)
-    else:
-        shader_name = shader_name
-        shading_engine = f'{shader_name}SG'
-        shading_node = pm.shadingNode(shader_type.value, asShader=True,
-                                      name=shader_name)
-        shading_engine = pm.sets(renderable=True, noSurfaceShader=True,
-                                 empty=True, name=shading_engine)
+    shading_engine = f'{shading_node}SG'
 
-        # Apply connections
-        # pm.connectAttr(
-        #     '.'.join([shading_node, 'outColor']),
-        #     '.'.join([shading_engine, 'surfaceShader']),
-        #     f=True)
-        pm.connectAttr(shading_node.outColor, shading_engine.surfaceShader)
-    return shading_node, shading_engine
+    if not dry:
+        if not use_existing:
+            for item_type, name in {
+                    'shader': shading_node,
+                    'shading_engine': shading_engine}.items():
+                if pm.objExists(name):
+                    raise NameError(f"An object named '{name}' already exists."
+                                    f" Aborting {item_type} Creation.")
+        if pm.objExists(shading_node):
+            shading_node = pm.PyNode(shading_node)
+            shading_engine = get_shading_group(str(shading_node))
+        else:
+            shading_node = pm.shadingNode(shader_type.value, asShader=True,
+                                          name=shading_node)
+            shading_engine = pm.sets(renderable=True, noSurfaceShader=True,
+                                     empty=True, name=shading_engine)
+            pm.connectAttr(shading_node.outColor, shading_engine.surfaceShader)
+
+    return BuiltShader(shading_node=shading_node,
+                       shading_engine=shading_engine)
 
 
 def set_color(shader, color):
@@ -181,23 +181,27 @@ def set_incandescence(shader, color):
     cmds.setAttr('.'.join([shader, 'incandescence']), *color)
 
 
-def create_new_lambert(base_name):
+def create_new_lambert(base_name, dry: bool=False):
     """Create a new lambert shader."""
     return create_shader(shader_type=ShaderType.LAMBERT,
-                         shader_name=base_name,
-                         use_existing=False)
+                         shading_node=base_name,
+                         use_existing=False,
+                         dry=dry)
 
 
 def assign_shader(meshes: list[str],
                   shader_type: ShaderType,
                   shader_name: str,
-                  use_existing: bool=False):
+                  use_existing: bool=False,
+                  dry: bool=False) -> BuiltShader:
     """
     Assign a lambert shader to given meshes.
     """
-    shading_node, shading_engine = create_shader(shader_type,
-                                                 shader_name=shader_name,
-                                                 use_existing=use_existing)
+    result = create_shader(shader_type, shading_node=shader_name,
+                           use_existing=use_existing, dry=dry)
+    shading_node = result.shading_node
+    shading_engine = result.shading_engine
+
     if not shading_node:
         raise RuntimeError(f'Expected shading_node, got : {shading_node}.')
 
@@ -206,17 +210,21 @@ def assign_shader(meshes: list[str],
 
     if type(meshes) not in (tuple, list):
         meshes = [meshes]
-    assign_shader_to_items(meshes, f'{shading_node}')
-    pm.sets(shading_engine, forceElement=meshes)
 
-    return shading_node
+    if not dry:
+        assign_shader_to_items(meshes, f'{shading_node}')
+        pm.sets(shading_engine, forceElement=meshes)
+
+    return BuiltShader(shading_node=shading_node,
+                       shading_engine=shading_engine)
 
 
-def assign_lambert(meshes: list[str], shader_name: str, use_existing=False):
+def assign_lambert(meshes: list[str], shader_name: str, use_existing=False,
+                   dry: bool=False) -> BuiltShader:
     """Assign a lambert shader to given meshes."""
-    [check_type(_, str) for _ in meshes]
+    check_types(meshes, str, "meshes")
     return assign_shader(meshes, ShaderType.LAMBERT, shader_name,
-                         use_existing=use_existing)
+                         use_existing=use_existing, dry=dry)
 
 
 def connect_file_to_shader(asset_name: str, shader: str,

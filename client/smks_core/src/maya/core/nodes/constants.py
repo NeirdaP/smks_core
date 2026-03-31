@@ -40,23 +40,23 @@ _CURVE_GUIDE = RigElementStructure(MayaXform.JOINT, MayaShapeType.NURBS_CURVE)
 
 # Define Rigging concepts and their associated default structure (xform, shape)
 RIG_DAG_TYPE_TO_STRUCTURE = {
-    RigDagType.TRANSFORM: _TRANSFORM,
-    RigDagType.GROUP: _TRANSFORM,
-    RigDagType.NULL: _TRANSFORM,
+    RigDagType.TRANSFORM      : _TRANSFORM,
+    RigDagType.GROUP          : _TRANSFORM,
+    RigDagType.NULL           : _TRANSFORM,
     # endregion
     # region Nurbs Curves
-    RigDagType.NURBS_CURVE: _NURBS_CURVE,
-    RigDagType.CONTROLLER: _NURBS_CURVE,
-    RigDagType.SYS_CONTROLLER: _NURBS_CURVE,
-    RigDagType.GUIDE_LOCK: _NURBS_CURVE,
-    RigDagType.PRESET_CURVE: _NURBS_CURVE,
-    RigDagType.FRAME: _NURBS_CURVE,
+    RigDagType.NURBS_CURVE    : _NURBS_CURVE,
+    RigDagType.ANIM_CONTROLLER: _NURBS_CURVE,
+    RigDagType.SYS_CONTROLLER : _NURBS_CURVE,
+    RigDagType.GUIDE_LOCK     : _NURBS_CURVE,
+    RigDagType.PRESET_CURVE   : _NURBS_CURVE,
+    RigDagType.FRAME          : _NURBS_CURVE,
     # endregion
     # region Joints
-    RigDagType.JOINT: _JOINT,
-    RigDagType.BASE_JOINT: _JOINT,
-    RigDagType.FK_JOINT: _JOINT,
-    RigDagType.IK_JOINT: _JOINT,
+    RigDagType.JOINT          : _JOINT,
+    RigDagType.BASE_JOINT     : _JOINT,
+    RigDagType.FK_JOINT       : _JOINT,
+    RigDagType.IK_JOINT       : _JOINT,
     RigDagType.SKIN_JOINT: _JOINT,
     # endregion
     # region Locators

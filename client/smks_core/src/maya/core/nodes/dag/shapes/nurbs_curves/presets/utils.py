@@ -1,6 +1,6 @@
 # Standard Libraries
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import Any
 
 # Core - Logging
 from smks_core.src.smks_utils.logging import LOGGER
@@ -13,11 +13,13 @@ from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.python.strings import snake_to_upper_name
 
 # Core - Maya - Nodes
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.constants import(
-    SHAPE_PRESETS_DIRECTORY, ENUM_OUTPUT)
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.constants\
+    import SHAPE_PRESETS_DIRECTORY, ENUM_OUTPUT
+
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.exceptions import NoShapeDefinitionError, ShapeNameAlreadyExistsError
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.exceptions\
+    import NoShapeDefinitionError, ShapeNameAlreadyExistsError
 
 
 # region Public Functions
@@ -26,7 +28,7 @@ def get_shape_names():
     return [_.stem for _ in _get_shape_files()]
 
 
-def get_shape_dicts(shape_preset: ShapePreset) -> list:
+def get_shape_dicts(shape_preset: ShapePreset) -> list[dict[str, Any]]:
     check_type(shape_preset, ShapePreset, 'shape_preset')
     # return _get_shape_definitions()[shape_preset.value]  # deprecated
     for file in _get_shape_files():
@@ -37,7 +39,7 @@ def get_shape_dicts(shape_preset: ShapePreset) -> list:
 
 
 def store_curve_script(name: str,
-                       curve_scripts: List[Dict[str, Any]],
+                       curve_scripts: list[dict[str, Any]],
                        override=False):
     if override or _is_available_shape_name(name):
         _add_shape_definition(name, curve_scripts, override=override)
@@ -46,7 +48,7 @@ def store_curve_script(name: str,
                 f'Shape Presets data.')
 
 
-def get_ordered_shapes_list(default) -> List:
+def get_ordered_shapes_list(default) -> list:
     ordered_shapes_list = []
     for item in sorted(get_shape_names()):
         if item not in ordered_shapes_list:
@@ -95,7 +97,7 @@ def _get_shape_definitions() -> dict:
 
 
 def _add_shape_definition(shape_name: str,
-                          curve_script: List[Dict[str, Any]],
+                          curve_script: list[dict[str, Any]],
                           override=False):
     shape_file = Path(SHAPE_PRESETS_DIRECTORY, f'{shape_name.lower()}.json')
     write_json_file(curve_script, shape_file)
