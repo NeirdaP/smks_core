@@ -28,24 +28,24 @@ from smks_core.tests.conftest import maya_scene
 
 def test_create_guide(maya_scene):
     expected_name = 'position_guide'
-    guide = create_guide(expected_name)
-    assert str(guide) == expected_name
+    dag_node = create_guide(expected_name)
+    assert str(dag_node.transform) == expected_name
 
 
 def test_create_guide_dry_creates_expected_names(maya_scene):
     name = DEFAULT_NAMING_CONVENTION.compute_name(
             "position", item_type=RigDagType.GUIDE)
-    guide_dry_names = create_guide(name, rig_dag_type=RigDagType.GUIDE,
+    built_guide_dag_node = create_guide(name, rig_dag_type=RigDagType.GUIDE,
                                    dry=True)
-    assert 'position_guide' in guide_dry_names
-    assert 'position_guide_x' in guide_dry_names
-    assert 'position_guide_y' in guide_dry_names
-    assert 'position_guide_z' in guide_dry_names
+    assert built_guide_dag_node.transform == "position_guide"
+    assert "position_guide_xShape" in built_guide_dag_node.shapes
+    assert "position_guide_yShape" in built_guide_dag_node.shapes
+    assert "position_guide_zShape" in built_guide_dag_node.shapes
 
 
 def test_create_guide_dry_does_not_create_guide(maya_scene):
     guide_dry_names = create_guide('position', dry=True)
-    assert not cmds.ls(guide_dry_names)
+    assert not cmds.ls(guide_dry_names.all_names)
 
 
 def test_export_import_skin_weights(maya_scene, test_cube, test_joints):
