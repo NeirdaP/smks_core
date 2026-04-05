@@ -15,13 +15,16 @@ from smks_core.src.maya.naming_conventions import (DefaultNames,
 # Maya - Rigging
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE)
-from ..defaults import (DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS,
-                        DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
+from smks_core.src.maya.core.defaults import (DEFAULT_CONTROLLER,
+                                              DEFAULT_AIM_AXIS,
+                                              DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
+from smks_core.src.maya.core.nodes.dag.constants import (DEFAULT_SCALE,
+                                                         MAYA_IDENTITY)
 from smks_core.src.maya.core.maths_utils import (check_matrix_is_valid,
                                                  filter_fake_list_value)
-from .attributes.connection_utils import connect_attributes
 
 # Local Relative Imports
+from .attributes.connection_utils import connect_attributes
 from .create import (get_shapes_from_transform, parent_shapes_to_transform,
                      delete_tmp_transform)
 from .dag.shapes.constants import DEFAULT_LINE_WIDTH
@@ -43,8 +46,6 @@ from .utils import set_color
 from .validator_utils import (get_valid_transform_type, get_valid_shape_type,
                               ensure_names_are_dry, ensure_name_is_dry)
 from .attributes.enums import RotateOrder
-from smks_core.src.maya.core.nodes.dag.constants import (
-    DEFAULT_SCALE, MAYA_IDENTITY)
 from .xforms.utils import set_world_matrix, get_world_matrix
 
 

@@ -1,17 +1,20 @@
 from pymel import core as pm
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, SPACE, Indent, get_
 
-from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+# Core - Maya
+from smks_core.src.maya.core.defaults import (DEFAULT_FFD_CONTROLLER,
+                                              DEFAULT_AIM_AXIS,
+                                              DEFAULT_FFD_RIG_MODE)
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     show_local_axes)
-from ...maya.core.defaults import (DEFAULT_FFD_CONTROLLER, DEFAULT_AIM_AXIS,
-                                   DEFAULT_FFD_RIG_MODE)
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 # Local Relative Imports
 from .create_placed_item import create_placed_item

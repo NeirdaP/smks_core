@@ -138,10 +138,12 @@ from smks_core.src.maya.rigging.utils import (
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_COLOR,
                                                   COLORS, COLOR_SPECIALS)
-from ...maya.core.defaults import (DEFAULT_CONTROLLER, DEFAULT_FRAME,
-                                   DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS,
-                                   DEFAULT_GUIDE_RADIUS,
-                                   DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
+from smks_core.src.maya.core.defaults import (DEFAULT_CONTROLLER,
+                                              DEFAULT_FRAME,
+                                              DEFAULT_AIM_AXIS,
+                                              DEFAULT_UP_AXIS,
+                                              DEFAULT_GUIDE_RADIUS,
+                                              DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 
 from smks_core.src.maya.selection.cmds import (
     get_controllers_from_namespaces_seq, get_selected_joints)

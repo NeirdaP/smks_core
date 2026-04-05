@@ -16,18 +16,17 @@ from smks_core.src.maya.core.nodes.dag.transforms.enums import (
     JointDisplayModes)
 from smks_core.src.maya.decorators import undoable_break
 from smks_core.src.maya.core.nodes.xforms.utils import get_closest_axis
-from ...pymel.core.nodes.utils import get_suffix_items, lock_items
 
 # Core - Pymel
-from smks_core.src.pymel.core.nodes.dag.xforms.joints import set_draw_style
 from smks_core.src.pymel.core.autorig import AutoRig
+from smks_core.src.pymel.core.nodes.dag.xforms.joints import set_draw_style
+from smks_core.src.pymel.core.nodes.dag.xforms.utils import (
+    get_distance_between_items)
+from smks_core.src.pymel.core.nodes.utils import get_suffix_items, lock_items
 from smks_core.src.pymel.core.utils import (add_nurbs_shape_to_item,
                                             create_preset_curve,
                                             add_constraint_switch,
                                             create_controller)
-from smks_core.src.pymel.core.nodes.dag.xforms.utils import (
-    get_distance_between_items)
-
 
 # Local
 from .hps_display import set_auto_color, add_to_display_layer

@@ -14,14 +14,6 @@ from pymel.core.nodetypes import Transform, NurbsCurve, Shape
 # Core
 from smks_core.src.exceptions import (AttributeNameError,
                                       MissingResetAttributeError)
-from smks_core.src.maya.animation import ANIM_CURVE_TYPES
-from smks_core.src.maya.core.nodes.attributes.connection_utils import (
-    connect_attributes)
-from smks_core.src.maya.core.nodes.attributes.reset_utils import (
-    get_stored_reset_attr_data, get_reset_value_bis)
-from smks_core.src.maya.core.nodes.attributes.validator_utils import (
-    check_input_attrs, validate_attribute)
-from smks_core.src.maya.core.nodes.builder_utils import create_node
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_, slog
@@ -44,8 +36,8 @@ from smks_core.src.maya.core.nodes.attributes import CustomMayaAttributeType
 
 from smks_core.src.maya.core.nodes.attributes.utils import (
     add_model_attribute as add_model_attribute_cmds, set_attribute)
-from smks_core.src.maya.core.nodes.attributes.new_attribute_settings_utils import \
-    normalize_attribute
+from smks_core.src.maya.core.nodes.attributes.new_attribute_settings_utils\
+    import normalize_attribute
 
 from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.core.nodes.attributes.new_attribute_settings import (
@@ -53,8 +45,15 @@ from smks_core.src.maya.core.nodes.attributes.new_attribute_settings import (
 from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
                                                             MayaAttrArg,
                                                             AttributeType)
+from smks_core.src.maya.animation import ANIM_CURVE_TYPES
+from smks_core.src.maya.core.nodes.attributes.connection_utils import (
+    connect_attributes)
+from smks_core.src.maya.core.nodes.attributes.reset_utils import (
+    get_stored_reset_attr_data, get_reset_value_bis)
+from smks_core.src.maya.core.nodes.attributes.validator_utils import (
+    check_input_attrs, validate_attribute)
+from smks_core.src.maya.core.nodes.builder_utils import create_node
 
-from ..dg.utils import dg_node
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 
 from smks_core.src.maya.core.nodes.attributes.add import (add_attr as
@@ -63,9 +62,10 @@ from smks_core.src.maya.rigging.attributes.vray import (
     get_item_vray_user_attr, get_vray_attr_value)
 
 # Core - Pymel (safe to import from low_level package)
-from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
+from smks_core.src.pymel.core.nodes.dg.utils import dg_node
 from smks_core.src.smks_utils.python import ensure_lists_cardinality
 from smks_core.src.smks_utils.python.lists import compare_attribute_lists
+from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 
 # Local Relative Imports
 from .constants import (PM_NON_RESETABLE_ATTRIBUTE_TYPES,

@@ -1,11 +1,10 @@
 # Pymel
 import pymel.core as pm
-from maya import cmds
-from pymel.core.nodetypes import Transform
+
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.maths import Vector3, DEFAULT_MIRROR_PLANE, AXES
+from smks_core.src.smks_utils.maths import Vector3, DEFAULT_MIRROR_PLANE
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
@@ -13,30 +12,29 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
-from smks_core.src.maya.core.nodes.dag.constants import TYPED_TRANSFORMS_TYPES
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.core.nodes.dag.transforms.joint_utils import (
+    set_joint_orient_attribute_display_state)
 from smks_core.src.maya.rigging.smart_create import Mode
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE)
-from ...maya.core.defaults import (DEFAULT_SHAPE_TYPE, DEFAULT_SHAPE_PRESET,
-                                   DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS,
-                                   DEFAULT_UP_AXIS)
+from smks_core.src.maya.core.defaults import (DEFAULT_SHAPE_TYPE,
+                                              DEFAULT_SHAPE_PRESET,
+                                              DEFAULT_CONTROLLER,
+                                              DEFAULT_AIM_AXIS,
+                                              DEFAULT_UP_AXIS)
 from smks_core.src.maya.core.nodes.dag.utils import get_lookat_matrix
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node
-from .build_pymel_dag_node import BuiltPymelDagNode
 
 # Local Imports
+from .build_pymel_dag_node import BuiltPymelDagNode
 from .nodes.dag.shapes.utils import get_atomic_components
 from .nodes.dag.xforms.utils import (get_pivots_center, get_pivots_size,
                                      mirror_joint)
-
 from .nodes.dag.utils import get_matrices_and_ref_transforms
-from ...maya.core.nodes.dag.transforms.joint_utils import \
-    set_joint_orient_attribute_display_state
-from ...smks_utils.maths.enums import Axes3D
 
 
 @undoable
