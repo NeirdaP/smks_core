@@ -7,7 +7,8 @@ from smks_core.src.smks_utils.logging import LOGGER, Indent
 from smks_core.src.smks_utils.maths import compare_list_values
 
 # Core - Maya
-from smks_core.src.maya.exceptions import RotateOrderMismatchError
+from smks_core.src.maya.core.nodes.dag.exceptions import \
+    RotateOrderMismatchError
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (

@@ -1,8 +1,10 @@
 from maya import cmds
 
+from smks_core.src.maya.decorators import undoable
 # Core - Utils
 from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
+from smks_core.src.smks_utils.maths.enums import Axes3D
 
 # Local Imports
 from .enums import JointDisplayModes, LimbType
@@ -31,6 +33,23 @@ def get_joint_type_index(type_name: str) -> int:
 
 def set_joint_draw_style(joint: str, draw_style: JointDisplayModes):
     cmds.setAttr(f"{joint}.drawStyle", draw_style.value)
+
+
+def set_joint_orient_attribute_display_state(transform: str,
+                                             keyable:bool=True):
+    """Show item joint orient."""
+    for axis in Axes3D:
+        attribute = f"{transform}.jo{axis.name.lower()}"
+        LOGGER.info(f"{attribute=}")
+        cmds.setAttr(attribute, k=keyable)
+
+
+@undoable
+def set_joints_orient_attribute_display_state(joints: list[str],
+                                              keyable:bool=True):
+    """Show items joint orient."""
+    for joint in joints:
+        set_joint_orient_attribute_display_state(joint, keyable=keyable)
 
 
 def mimic_skeleton(old, new):

@@ -1,5 +1,5 @@
 # Core - Maya
-from smks_core.src.maya.rigging.constants import DEFAULT_CONTROLLER
+from smks_core.src.maya.core.defaults import DEFAULT_CONTROLLER
 
 # Core - Qt
 from smks_core.src.qt.widgets.combo_boxes.type_combo_box import TypeComboBox

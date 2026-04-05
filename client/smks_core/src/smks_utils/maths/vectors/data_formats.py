@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from math import hypot
 from typing import Union, NamedTuple
 
@@ -263,3 +264,26 @@ class BoundingBox3(NamedTuple):
     max_x: float  # Maximum x-coordinate (right)
     max_y: float  # Maximum y-coordinate (top)
     max_z: float
+
+    @property
+    def width(self) -> float:
+        return self.max_x - self.min_x
+
+    @property
+    def height(self) -> float:
+        return self.max_y - self.min_y
+
+    @property
+    def depth(self) -> float:
+        return self.max_z - self.min_z
+
+    @property
+    def volume(self) -> float:
+        return self.width * self.height * self.depth
+
+    @property
+    def is_non_null(self) -> bool:
+        dimensions = []
+        for dimension in [self.width, self.height, self.depth]:
+            dimensions.append(not math.isclose(dimension, 0))
+        return any(dimensions)

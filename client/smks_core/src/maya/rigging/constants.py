@@ -1,22 +1,22 @@
 # Core - Maths
 from collections import OrderedDict
 
-from smks_core.src.maya.core.enums import (MayaColor, RigMode, RigModeName,
-                                           AnimTypes)
+# Core - utils
 from smks_core.src.smks_utils.colors import PrefColor
 from smks_core.src.smks_utils.maths import ALL_AXES_VEC
+from smks_core.src.smks_utils.linguistics.english.enums import SideName
+
 
 # Core - Maya
+from smks_core.src.maya.core.defaults import (DEFAULT_AIM_AXIS,
+                                              DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
+from smks_core.src.maya.core.enums import MayaColor, RigModeName, AnimTypes
 from smks_core.src.maya.core.nodes.attributes.constants import (
     MULTI_ATTRIBUTE_TYPES)
-from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
-from smks_core.src.smks_utils.linguistics.english.enums import SideName
 
-RIG_MODES = [RigMode.DEFAULT, RigMode.PARENT_CONSTRAINT, RigMode.CONNECTION,
-             RigMode.HIERARCHY]
 RIG_MODE_NAMES = list(RigModeName)
 RIG_MODE_INDEX = {mode: i for i, mode in enumerate(RigModeName)}
 
@@ -24,20 +24,11 @@ RIG_MODE_INDEX = {mode: i for i, mode in enumerate(RigModeName)}
 #  __   ___  ___                ___                         ___  __
 # |  \ |__  |__   /\  |  | |     |     \  /  /\  |    |  | |__  /__`
 # |__/ |___ |    /~~\ \__/ |___  |      \/  /~~\ |___ \__/ |___ .__/
-DEFAULT_GUIDE_RADIUS = 1.0
-DEFAULT_RIG_MODE = str(RIG_MODES[0])
-DEFAULT_FFD_RIG_MODE = str(RIG_MODES[1])
-DEFAULT_MAIN_AXIS_INDEX = 1
-DEFAULT_UP_AXIS_INDEX = 2
-DEFAULT_WORLD_UP_AXIS_INDEX = 1
 
 
 #  __   __     ___      ___      ___    __
 # /  \ |__) | |__  |\ |  |   /\   |  | /  \ |\ |
 # \__/ |  \ | |___ | \|  |  /~~\  |  | \__/ | \|
-DEFAULT_WORLD_UP_AXIS = ALL_AXES_VEC[DEFAULT_WORLD_UP_AXIS_INDEX]
-DEFAULT_AIM_AXIS = ALL_AXES_VEC[DEFAULT_MAIN_AXIS_INDEX]
-DEFAULT_UP_AXIS = ALL_AXES_VEC[DEFAULT_UP_AXIS_INDEX]
 ACTOR_DIRECTION = DEFAULT_AIM_AXIS
 UP_DICT = {ALL_AXES_VEC[0]: ALL_AXES_VEC[1],
            ALL_AXES_VEC[1]: ALL_AXES_VEC[2],
@@ -54,19 +45,9 @@ DEFAULT_TRANSFORM_TYPE = MayaXform.TRANSFORM
 
 NON_RESETABLE_ATTRIBUTE_TYPES = list(MULTI_ATTRIBUTE_TYPES) + ['string']
 
-DEFAULT_SHAPE_TYPE_INDEX = 0
-
 #  __     __   __
 # |  \ | /__` |__) |     /\  \ /
 # |__/ | .__/ |    |___ /~~\  |
-DEFAULT_SHAPE_TYPE = MayaShapeType.LOCATOR
-DEFAULT_SHAPE_PRESET = 'Circle'
-DEFAULT_CONTROLLER = ShapePreset.CIRCLE
-DEFAULT_FK_CONTROLLER = ShapePreset.CIRCLE
-DEFAULT_IK_CONTROLLER = ShapePreset.SQUARE
-DEFAULT_FRAME = ShapePreset.SHIFTED_SQUARE
-DEFAULT_FFD_CONTROLLER = ShapePreset.SPHERE
-DEFAULT_AUTO_COLOR_STATE = True
 
 ANIM_TYPES = (AnimTypes.FK, AnimTypes.IK, AnimTypes.BLEND, AnimTypes.MICRO,
               AnimTypes.SWITCH, AnimTypes.SPECIAL)
@@ -118,3 +99,9 @@ COLORS = {'l': MayaColor.BLUE.value,
           SideName.EXPLICIT_CENTER: DEFAULT_COLOR,
           SideName.SPECIAL_CENTER: MayaColor.GREEN.value}
 COLOR_SPECIALS = ('_root_', '_head_', '_prop_')
+DEFAULT_FK_SHAPE_PRESET = ShapePreset.CIRCLE
+ALWAYS_DRAW_ON_TOP = DEFAULT_ALWAYS_DRAW_ON_TOP_STATE
+FOLLOWER_CONTROLLER_WIDTH = 1.0
+LEADER_CONTROLLER_WIDTH = 1.5
+CONTROLLER_WIDTH = 2.5
+CONTROLLER_SCALE_RATIO = 1.2

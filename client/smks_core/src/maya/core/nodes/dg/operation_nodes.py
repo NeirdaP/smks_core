@@ -11,7 +11,7 @@ from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 
 # Local Imports
-from .dg_create import dg_node
+from smks_core.src.pymel.core.nodes.dg.utils import dg_node
 from .enums import MayaDgType
 
 

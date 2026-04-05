@@ -3,7 +3,7 @@ from pymel import core as pm
 from smks_core.src.smks_utils.python import as_list
 
 from smks_core.src.maya.core.nodes.constraints.constants import CONSTRAINT_TYPES
-from smks_core.src.maya.core.nodes.dg.dg_create import create_matrix_nodes
+from smks_core.src.pymel.core.nodes.dg.utils import create_matrix_nodes
 
 
 def check_constraint_types(constraint_types):

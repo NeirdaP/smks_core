@@ -1,9 +1,6 @@
 # Maya
 from maya import cmds
 
-# Pymel
-from pymel import core as pm
-
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, print_list
 
@@ -42,23 +39,25 @@ def display_shapes(items, state=False):
     return True
 
 
-def delete_items_shapes(items):
+def delete_shapes_from_transforms(items):
     for item in items:
-        delete_item_shapes(item)
+        delete_shapes_from_transform(item)
 
 
-def delete_item_shapes(item):
-    if isinstance(item, (list, tuple)):
-        raise TypeError(f'Expected a single item, got {type(item)}')
-    shapes = item.getShapes()
+def delete_shapes_from_transform(transform: str):
+    if isinstance(transform, (list, tuple)):
+        raise TypeError(f'Expected a single item, got {type(transform)}')
+    shapes = get_transform_shapes(transform)
+
     LOGGER.info(f'Deleting {len(shapes)} shapes...')
-    pm.delete(shapes)
+    cmds.delete(shapes)
 
 
 def get_shape_scale(size, ref_size, scale):
     ratio = float(size) / float(ref_size)
     scale = [s * ratio for s in scale]
     return scale
+
 
 def get_deformable_items() -> list[str]:
     """Get a list of transforms that have a deformable shape."""
@@ -207,12 +206,25 @@ def get_shape_from_transform(node: str, no_intermediate: bool=True) -> str:
         return node
 
 
-def get_line_width(item):
-    output_value: float | list[float] = cmds.getAttr(f'{item}.lineWidth')
-    if isinstance(output_value, (tuple, list)):
-        if len(set(output_value)) > 1:
-            raise ValueError('Different line_width values have been found '
-                             'from: {item}')
-        return output_value[0]
-    else:
-        return output_value
+def get_line_width(node: str) -> float:
+    """
+    Args:
+        node: transform or shape
+
+    Returns:
+
+    Raises:
+        ValueError: if more than 1 value is returned.
+    """
+    try:
+        output_value: float | list[float] = cmds.getAttr(f'{node}.lineWidth')
+        if isinstance(output_value, (tuple, list)):
+            if len(set(output_value)) > 1:
+                raise ValueError('Different line_width values have been found '
+                                 'from: {item}')
+            return output_value[0]
+        else:
+            return output_value
+    except ValueError as e:
+        LOGGER.warning(f'Unable to get lineWidth from {node=}: {e}')
+        return -1

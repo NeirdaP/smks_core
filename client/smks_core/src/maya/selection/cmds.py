@@ -1,14 +1,18 @@
 # Maya
 from maya import cmds
 
+
 # Core - Utils
 from smks_core.src.smks_utils.python import check_types
 
 
 # Core - Maya
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.enums import MayaNode
+from smks_core.src.maya.core.nodes.type_utils import validate_maya_node_type
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.naming.utils import (get_replaced_items,
-                                                        get_pattern_from_name_parts)
+from smks_core.src.maya.core.nodes.naming.utils import (
+    get_replaced_items, get_pattern_from_name_parts)
 
 
 def get_node_types_list(
@@ -87,3 +91,19 @@ def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):
 def get_selection(long_name=True):
     selected_items = cmds.ls(selection=True, int=long_name)
     return selected_items
+
+
+def get_selected_items_of_type(item_type: MayaNode,
+                               ordered_selection=False) -> list[str]:
+    """Return a list."""
+    item_type = validate_maya_node_type(item_type)
+    kwargs = {"selection": True}
+    if ordered_selection:
+        kwargs = {"orderedSelection": ordered_selection}
+    return cmds.ls(type=item_type, **kwargs)
+
+
+def get_selected_joints(ordered_selection=False) -> list[str]:
+    """Return selected items of type joint."""
+    return get_selected_items_of_type(MayaXform.JOINT,
+                                      ordered_selection=ordered_selection)

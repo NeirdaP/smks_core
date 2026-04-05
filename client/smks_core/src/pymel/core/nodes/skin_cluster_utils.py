@@ -3,7 +3,7 @@ from maya import cmds
 
 # Pymel
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, SkinCluster
+from pymel.core.nodetypes import Transform, SkinCluster, Joint
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, print_list, SPACE
@@ -161,3 +161,7 @@ def get_influence_dict(skinned_geo):
     # pprint.pprint(influence_dict)
 
     return influence_dict
+
+
+def skin_geometry(geometry: Transform, joints: list[Joint]):
+    return pm.skinCluster(geometry, joints, tsb=True)

@@ -11,43 +11,42 @@ import pymel.core as pm
 # Core - Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.linguistics.naming_conventions.constants import (
+    GRP_SUFFIX)
 
 # Core - Pipe
 from smks_core.src.pipe.constants import MSH_GRP
 from smks_core.src.exceptions import GlobalScaleError
 
+
+# Core - Utils
+from smks_core.src.utils import transfer_skin
+
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.core.nodes.dag.hierarchy import get_all_ancestors
-from smks_core.src.maya.core.nodes.exceptions import NoSkinClusterError
 from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
+from smks_core.src.maya.core.nodes.dag.hierarchy import get_all_ancestors
 from smks_core.src.maya.core.nodes.dag.transforms.enums import (
     JointDisplayModes)
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import (
+    remove_unused_influences)
+from smks_core.src.maya.core.nodes.exceptions import NoSkinClusterError
 from smks_core.src.maya.naming_conventions.constants import GLM_SUFFIX
+from smks_core.src.maya.rigging.naming import get_parent_name_from_digits
+from smks_core.src.maya.rigging.attributes.vray import (
+    get_item_vray_user_attr_name)
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.skin_cluster_utils import get_skin_cluster
 from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
 from smks_core.src.pymel.core.nodes.dg.skin_clusters import (
     normalize_weights, get_skin_influences)
-from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import (
-    remove_unused_influences)
-from smks_core.src.utils import transfer_skin
-
-
-
 from smks_core.src.pymel.core.nodes.dag.xforms.joints import set_draw_style
-
 from smks_core.src.pymel.core.utils import is_mesh, create_skin_cluster
-
-from smks_core.src.maya.rigging.attributes.vray import (
-    get_item_vray_user_attr_name)
 from smks_core.src.pymel.core.poly_mesh_utils import get_out_msh
-from smks_core.src.maya.rigging.naming import get_parent_name_from_digits
 from smks_core.src.pymel.core.nodes.safe_duplicate import safe_duplicate
 
 
-GRP_SUFFIX = 'grp'
 COLOR_ATTR_NAME = 'color'
 ENUM_LIST = 'blue:red'
 SWITCH_ATTR = 'switchcolor.inputs[0].alpha'

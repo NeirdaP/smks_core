@@ -1,4 +1,6 @@
 """Rivet Module."""
+from dataclasses import dataclass
+
 # Maya
 from maya import cmds
 
@@ -16,8 +18,8 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 
-from smks_core.src.maya.core.nodes.builder_utils import (create_node,
-                                                         get_geometry_nearest_uv)
+from smks_core.src.maya.core.nodes.builder_utils import (
+    create_node, get_geometry_nearest_uv)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.xforms.utils import get_world_matrix
@@ -131,9 +133,14 @@ def get_position_settings(input_geometry: str,
     return {'parameterU': u_value, 'parameterV': v_value,
             'turnOnPercentage': 1}
 
+@dataclass
+class OrientSettings:
+    attribute: str
+    tangent_vector: Vector3
+
 
 def get_orient_settings(point_on_surface_node: str,
-                        item_ref_position: str) -> tuple[str, Vector3]:
+                        item_ref_position: str) -> OrientSettings:
     """
     Adjust the rivet orient so that it fits the item_ref_position's orient.
     Returns:
@@ -157,8 +164,9 @@ def get_orient_settings(point_on_surface_node: str,
             LOGGER.info(f'\tdot product: {dot_product}')
             if dot_product > 0:  # vectors are aligned
                 LOGGER.info(f'perfect match between axis {axis} and {attr}')
-                return tan_attr, tangent_vector
+                return OrientSettings(tan_attr, tangent_vector)
             elif dot_product < 0:  # vector are opposite
                 LOGGER.info(f'opposite orientation between axis {axis} and'
                             f' {attr}')
-                return tan_attr, tangent_vector  # Maybe need to revert vector
+                return OrientSettings(tan_attr, tangent_vector)
+                # Maybe need to revert vector

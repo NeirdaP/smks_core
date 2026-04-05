@@ -17,8 +17,8 @@ from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
-from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
-                                                  DEFAULT_AIM_AXIS)
+from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE)
+from ...maya.core.defaults import DEFAULT_AIM_AXIS
 from smks_core.src.maya.core.enums import RigModeName
 from smks_core.src.maya.rigging.rivet import (create_loft,
                                               get_curve_from_mesh_edge,
@@ -100,11 +100,12 @@ def create_rivet(
     #     shape_direction=shape_direction,
     #     name=base_name)
 
-    rivet_xform = dag_node(transform_type=transform_type,
+    result = dag_node(transform_type=transform_type,
                            shape_type=shape_type,
                            shape_preset=shape_preset,
                            shape_direction=shape_direction,
                            name=base_name)
+    rivet_xform = result.transform
     rivet_xform = str(rivet_xform)
 
     # get settings
@@ -116,15 +117,16 @@ def create_rivet(
             raise ValueError('Expected an existing ref position item, got: '
                              f'{ref_position_item=}')
         settings_dict = get_position_settings(loft, ref_position_item)
-        tan_attr, up_vector = get_orient_settings(point_on_surface_info,
-                                                  ref_position_item)
+        result = get_orient_settings(point_on_surface_info, ref_position_item)
+        tan_attr: str = result.attribute
+        up_vector: Vector3 = result.tangent_vector
     else:
         default_value = .5
         settings_dict = {'parameterU': default_value,
                          'parameterV': default_value,
                          'turnOnPercentage': 1}
         tan_attr = f'{point_on_surface_info}.tangentV'  # default tangent
-        up_vector = (0, 0, 1)  # default up_vector
+        up_vector = Vector3(0, 0, 1)  # default up_vector
 
     aim_constraint = create_aim_constraint(rivet_xform, base_name,
                                            shape_direction, up_vector)

@@ -18,6 +18,7 @@ from smks_core.src.exceptions import NoShapeError
 # ─────────────────────────────────────────────────────────────
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.naming_conventions import compute_shape_name
 
 # ─────────────────────────────────────────────────────────────
 # Local Relative Imports
@@ -26,6 +27,7 @@ from .attributes import (XFORM_ATTRIBUTES, lock_attributes,
 from .attributes.lock_utils import (ensure_attrs_are_unlocked,
                                     restore_attrs_lock_state)
 from .attributes.validator_utils import is_connectable_attribute
+from .create import get_shapes_from_transform
 from .dag.transforms.enums import MayaXform
 from .dag.hierarchy import add_null
 from .dag.shapes.color_utils import (set_color_index, check_color_format)
@@ -387,3 +389,27 @@ def lock_object_from_pattern(name_pattern: str):
             maya.cmds.setAttr(null_attribute, lock=True)
     logger.info(f"Successfully locked every item from pattern "
                 f"'{name_pattern}' in the scene.")
+
+
+def conform_shape_names(transform: str, shapes: list[str]=None):
+    """
+    Ensure that a transform's shapes have consistent names and numbering.
+    Args:
+        transform:
+        shapes:
+
+    Returns:
+
+    """
+    if not shapes:
+        shapes = get_shapes_from_transform(transform)
+
+    if not shapes:
+        LOGGER.warning(f"{transform=} has no shapes.")
+        return
+
+    multiple_shapes = len(shapes) > 1
+    for i, shape in enumerate(shapes):
+        increment = f"{i + 1}" if multiple_shapes else ""
+        shape_name = compute_shape_name(f"{transform}{increment}")
+        cmds.rename(shape, shape_name)

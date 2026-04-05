@@ -328,7 +328,8 @@ def get_index_dict(list1: list, list2: list) -> dict[int, int]:
         index2 = short_list2.index(item1)
         reorder_dict[index1] = index2
     return reorder_dict
-# endregion
+
+
 def resolve_shape_name(name: str) -> str:
     """
     Args:
@@ -344,3 +345,4 @@ def resolve_shape_name(name: str) -> str:
                          f"contain 'Shape', got: {name}.")
     else:
         return f"{name}Shape"
+# endregion

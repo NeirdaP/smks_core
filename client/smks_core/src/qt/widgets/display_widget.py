@@ -1,7 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout
 
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
-    create_widget import DisplayWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.create_widget import DisplayWidget
 
 from smks_core.src.qt.blocks.resize_controller_layout import (
     ResizeControllerLayout)

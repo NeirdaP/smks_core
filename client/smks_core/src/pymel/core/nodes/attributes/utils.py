@@ -9,7 +9,7 @@ from maya import cmds
 # Pymel
 from pymel import core as pm
 from pymel.core import Attribute, PyNode
-from pymel.core.nodetypes import Transform, NurbsCurve, Shape, MultiplyDivide
+from pymel.core.nodetypes import Transform, NurbsCurve, Shape
 
 # Core
 from smks_core.src.exceptions import (AttributeNameError,
@@ -54,7 +54,7 @@ from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
                                                             MayaAttrArg,
                                                             AttributeType)
 
-from smks_core.src.maya.core.nodes.dg.dg_create import dg_node
+from ..dg.utils import dg_node
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 
 from smks_core.src.maya.core.nodes.attributes.add import (add_attr as
@@ -270,9 +270,9 @@ def add_scale_attributes(item, use_existing_attributes=False,
             else:
                 raise
 
-    name = naming_convention.compute_name(core_name='global_lineup',
-                                          item_type=MayaDgType.MULT_DOUBLE_LINEAR,
-                                          side=None)
+    name = naming_convention.compute_name(
+            core_name='global_lineup', item_type=MayaDgType.MULT_DOUBLE_LINEAR,
+            side=None)
     if dry:
         return name
 
@@ -1399,19 +1399,6 @@ def randomize_selection(tx=None, ty=None, tz=None, rx=None, ry=None, rz=None,
         pm.xform(item, ws=True, t=translates)
         pm.xform(item, ws=True, ro=rotates)
         pm.xform(item, ws=True, s=scales)
-
-
-def show_item_joint_orient(item, keyable=True):
-    """Show item joint orient."""
-    for axis in 'xyz':
-        pm.setAttr('{}.jo{}'.format(item, axis), k=keyable)
-
-
-@undoable
-def show_items_joint_orient(items, keyable=True):
-    """Show items joint orient."""
-    for item in items:
-        show_item_joint_orient(item, keyable=keyable)
 
 
 def set_items_rotate_order_for_anim(items):

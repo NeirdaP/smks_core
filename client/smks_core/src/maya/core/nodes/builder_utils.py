@@ -14,9 +14,9 @@ from smks_core.src.maya.naming_conventions import (DefaultNames,
 
 # Maya - Rigging
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
-                                                  DEFAULT_CONTROLLER,
-                                                  DEFAULT_TRANSFORM_TYPE)
+from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE)
+from ..defaults import (DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS,
+                        DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 from smks_core.src.maya.core.maths_utils import (check_matrix_is_valid,
                                                  filter_fake_list_value)
 from .attributes.connection_utils import connect_attributes
@@ -44,7 +44,7 @@ from .validator_utils import (get_valid_transform_type, get_valid_shape_type,
                               ensure_names_are_dry, ensure_name_is_dry)
 from .attributes.enums import RotateOrder
 from smks_core.src.maya.core.nodes.dag.constants import (
-    DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE, MAYA_IDENTITY)
+    DEFAULT_SCALE, MAYA_IDENTITY)
 from .xforms.utils import set_world_matrix, get_world_matrix
 
 
@@ -399,6 +399,11 @@ def set_draw_on_top(shape: str, state: bool):
 
 def set_line_width(shape: str, value: float):
     cmds.setAttr(f'{shape}.lineWidth', value)
+
+def set_shapes_line_width(transform: str, value: float):
+    shapes = get_shapes_from_transform(transform)
+    for shape in shapes:
+        set_line_width(shape, value)
 
 
 def create_shape(shape_type: MayaShapeType,

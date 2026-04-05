@@ -6,27 +6,41 @@ from maya.api import OpenMaya as om
 
 # Core - Exception
 from smks_core.src.exceptions import TransformError
-from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
-                                                  DEFAULT_UP_AXIS)
 
 # Core - Utils
+from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.smks_utils.python import check_type
+
+# Core - Maya - Defaults
+from smks_core.src.maya.core.defaults import (DEFAULT_AIM_AXIS,
+                                              DEFAULT_UP_AXIS,
+                                              DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
+
+# Core - Maya - Nodes
+from smks_core.src.maya.core.nodes.create import (get_shapes_from_transform,
+                                                  parent_shapes_to_transform,
+                                                  delete_tmp_transform)
+from smks_core.src.maya.core.nodes.naming.utils import resolve_shape_name
+from smks_core.src.maya.core.nodes.utils import set_color
+
 
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.exceptions import MayaNodeTypeError
 from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.core.nodes.type_utils import get_node_type
-from .shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.xforms.utils import get_local_matrix
 
-# Local
+
+# Local Imports
+from .constants import DEFAULT_SCALE
 from .transforms.enums import MayaXform
-from .shapes.constants import (SHAPE_TYPES,
-                               DEFORMABLE_TYPES, COMPONENT_NAMES)
+from .shapes.constants import (SHAPE_TYPES, DEFORMABLE_TYPES, COMPONENT_NAMES,
+                               DEFAULT_LINE_WIDTH)
+from .shapes.enums import MayaShapeType
 from .shapes.nurbs_curves.presets.constants import (AXIS_TO_ROTATION_DICT,
                                                     DEFAULT_ORIENTATION)
-from smks_core.src.maya.core.nodes.xforms.utils import get_local_matrix
 
 
 def get_anims_controllers() -> list[str]:
@@ -129,14 +143,16 @@ def get_atomic_components(items: list[str]) -> list[str]:
     return atomic_components
 
 
-def scale_shapes(transform: str, scale: Vector3=(1, 1, 1)):
+def scale_shapes(transform: str, scale: Vector3):
     """Scale Shapes."""
     if not cmds.objExists(transform):
         raise RuntimeError(f"Given item {transform} doesn't exist")
     components = get_atomic_components([transform])
     cmds.select(clear=True)
-    sx, sy, sz = scale
-    cmds.scale(components, scale)
+    LOGGER.info(f"cmds.scale({components}, *{scale})")
+    # cmds.scale(components, *scale)
+    cmds.xform(components, scale=scale)
+
 
 
 def rotate_shapes(item, rotation: Vector3=(0, 0, 0)):
@@ -295,3 +311,64 @@ def transform_point(obj_name: str, point, axis, translation_amount):
     transformed_point = cmds.pointPosition(point, world=False)
     cmds.xform(point, translation=transformed_point, matrix=result_matrix_list,
                worldSpace=False)
+
+
+def create_curve_shape(shape_dict: dict,
+                       transform: str,
+                       shape_direction=DEFAULT_AIM_AXIS,
+                       scale: Vector3=DEFAULT_SCALE,
+                       name: str='new_curve#',
+                       always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
+                       line_width: float=DEFAULT_LINE_WIDTH,
+                       dry: bool=False) -> str:
+    """
+    Create a curve shape
+    Args:
+        shape_dict:
+        transform:
+        shape_direction:
+        scale:
+        name:
+        always_on_top:
+        line_width:
+        dry:
+
+    Returns:
+    """
+    shape_name = resolve_shape_name(name)
+
+    if dry:
+        maya_shapes = cmds.ls(shape_name)
+        assert not maya_shapes, (f'Expected no shape in dry mode, '
+                                 f'found an existing shape: {shape_name=}.')
+        return shape_name
+
+    _line_width = shape_dict.pop('lineWidth', None)  # remove lindWidth data
+    override_color = shape_dict.pop('overrideColor', None)
+    override_color_rgb = shape_dict.pop('overrideColorRGB', None)
+    override_rgb_colors = shape_dict.pop('overrideRGBColors', None)
+    override_enabled = shape_dict.pop('overrideEnabled', None)
+
+    tmp_transform_name = cmds.curve(name=f'{name}_tmp', **shape_dict)
+    set_lib_curve_direction(tmp_transform_name, shape_direction)
+    scale_shapes(tmp_transform_name, scale)
+    tmp_shapes = get_shapes_from_transform(tmp_transform_name)
+
+    shapes = parent_shapes_to_transform(tmp_shapes, transform)
+
+    delete_tmp_transform(tmp_transform_name)
+
+    assert len(shapes) == 1
+    shape = shapes[0]
+
+    if override_color:
+        set_color(shape, override_color)
+    if override_color_rgb:
+        set_color(shape, Color(*override_color_rgb))
+    if always_on_top:
+        cmds.setAttr(f'{shape}.alwaysDrawOnTop', always_on_top)
+    if line_width is not None:
+        cmds.setAttr(f'{shape}.lineWidth', line_width)
+
+    LOGGER.debug(f'Renaming {shape=} into {shape_name=}...')
+    return cmds.rename(shape, shape_name)  # return renamed shape.

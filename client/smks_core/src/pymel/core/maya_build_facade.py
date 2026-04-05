@@ -7,17 +7,20 @@ from smks_core.src.smks_utils.python import check_type
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.dg.deformers.utils import MirrorFfd
+from smks_core.src.maya.core.nodes.builder_utils import set_shapes_line_width
+from smks_core.src.maya.rigging.smart_create import Mode
+
+# Core - Pymel
+from smks_core.src.pymel.core.rig_ik_chain import create_ik_chain_from_curve
+from smks_core.src.pymel.core.update_item_shape import update_items_shape
 from smks_core.src.pymel.core.create_placed_item import (create_placed_items,
                                                          smart_create_items)
-from .ffd_rig_builder import rig_ffd
-from smks_core.src.pymel.core.rig_ik_chain import create_ik_chain_from_curve
-from smks_core.src.maya.rigging.smart_create import Mode
-from smks_core.src.pymel.core.update_item_shape import update_items_shape
 
 # Core - Maya - Models
 from smks_core.src.maya.models.rigging_dialog_model import RiggingDialogModel
 
 # Local Relative Imports
+from .ffd_rig_builder import rig_ffd
 from .utils import (update_with_nurbs, rig_items, rig_curve, set_auto_color,
                     reorient_items)
 
@@ -380,6 +383,11 @@ class MayaBuildFacade:
                     LOGGER.debug('Applying auto_color ...')
                     set_auto_color(controllers)
                 return True
+
+    @staticmethod
+    def set_line_width(transforms: list[str], width: float):
+        for transform in transforms:
+            set_shapes_line_width(transform, width)
     # endregion
 
     # region Private Methods

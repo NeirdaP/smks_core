@@ -10,8 +10,8 @@ from smks_core.src.maya.core.nodes.dag.constants import (MAYA_IDENTITY,
                                                          TRANSFORM_TYPES)
 from smks_core.other_tests.abstract_test import AbstractTest
 from smks_core.src.exceptions import HierarchyError
-from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
-                                                  DEFAULT_CONTROLLER)
+from smks_core.src.maya.core.defaults import (DEFAULT_CONTROLLER,
+                                              DEFAULT_AIM_AXIS)
 
 
 class RiggingCreateTest(AbstractTest):

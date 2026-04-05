@@ -3,16 +3,22 @@ from maya import cmds
 
 # Pymel
 from pymel import core as pm
-from pymel.core import PyNode
+from pymel.core import PyNode, Attribute
+from pymel.core.datatypes import Vector
+from pymel.core.nodetypes import MultiplyDivide
 
 from smks_core.src.maya.core.nodes.attributes.connection_utils import (
     connect_multiple_attrs)
+from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
+from smks_core.src.maya.core.nodes.attributes.utils import set_attribute
 from smks_core.src.maya.core.nodes.attributes.validator_utils import (
     check_input_attrs)
 from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 
 from smks_core.src.maya.core.nodes.dag.transforms.enums import (
     JointDisplayModes)
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
@@ -22,7 +28,7 @@ from smks_core.src.maya.rigging.attributes import (
 # Core - Utils
 from smks_core.src.smks_utils.linguistics import plural
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
-from smks_core.src.smks_utils.python import check_type
+from smks_core.src.smks_utils.maths import Vector3
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable_break, undoable
@@ -30,8 +36,7 @@ from smks_core.src.maya.rigging.matrix_switch import connect_control_attr
 
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_nulls
-from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.dg.dg_create import create_matrix_nodes
+from smks_core.src.maya.core.nodes.dg import MayaDgType, RigDgType
 from smks_core.src.smks_utils.python.lists import (get_matching_items,
                                                    get_mismatching_items)
 
@@ -39,6 +44,8 @@ from smks_core.src.smks_utils.python.lists import (get_matching_items,
 from .attributes.utils import (add_control_attr, get_incoming_connections,
                                get_in_msh, set_dest_attrs_from_source_attrs,
                                get_node_attrs)
+from .dag.dag_node_utils import build_rig_dag_node
+from .dg.utils import build_non_rig_dag_node, dg_node, create_matrix_nodes
 from .dag.xforms.joints import set_draw_style
 from .selection import get_selected_transforms, select_items
 
@@ -489,3 +496,38 @@ def get_offset_vector(vector_a, vector_b, core_name,
     pm.connectAttr(vector_b, sum_pma.input3D[1])
 
     return sum_pma.output3D
+
+
+def build_node(item_type: MayaDgType | MayaShapeType | RigDagType | RigDgType,
+        name: str,
+        rotate_order: RotateOrder = RotateOrder.XYZ,
+        parent=None):
+    if isinstance(item_type, RigDagType):
+        return build_rig_dag_node(item_type, name,
+                                      rotate_order=rotate_order,
+                                      parent=parent)
+    else:
+        return build_non_rig_dag_node(item_type, name, parent=parent)
+
+
+def build_multiply_divide_node(
+        input1: list[float] | str | None | Vector3 | Vector,
+        input2: list[float] | str | None | Vector3 | Vector,
+        name: str) -> MultiplyDivide:
+    node_type = MayaDgType.MULTIPLY_DIVIDE
+    md = dg_node(node_type, name)
+
+    for _input, digit in ((input1, 1), (input2, 2)):
+        if _input is not None:
+            dest_attribute = f"{md}.input{digit}"
+            if isinstance(_input, (Vector3, tuple, list, Vector)):
+                value = _input
+                cmds.setAttr(dest_attribute, *value)
+            elif isinstance(_input, Attribute):
+                source_attribute = str(_input)
+                cmds.connectAttr(source_attribute, dest_attribute)
+            else:
+                raise ValueError(f"Unrecognized value: {_input=}")
+
+    assert isinstance(md, MultiplyDivide)
+    return md

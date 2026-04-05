@@ -2,8 +2,19 @@ from maya.api import OpenMaya as om
 from pymel import core as pm
 from pymel.core import PyNode
 
-from smks_core.src.maya.core.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dg import MayaDgType, RigDgType
 from smks_core.src.maya.core.plugins import load_plugin
+
+
+def build_non_rig_dag_node(
+        item_type: MayaDgType | MayaShapeType | RigDgType,
+        name: str,
+        parent=None):
+    if item_type not in (MayaDgType.ARC_LENGTH_DIMENSION,
+                         MayaShapeType.FOLLICLE):
+        parent = None
+    return pm.createNode(item_type.value, n=name, parent=parent)
 
 
 def dg_node(node_type: MayaDgType, name: str) -> PyNode:

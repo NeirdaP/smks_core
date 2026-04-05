@@ -124,3 +124,8 @@ def get_core_name_for_i_in_list(i: int, core_names: list):
         core_name = core_names[i]
     LOGGER.info(f'{get_(1)}returning core_name: {core_name}')
     return core_name
+
+
+def compute_shape_name(transform_name: str) -> str:
+    """Mimic Maya's shape name computing."""
+    return f"{transform_name}Shape"

@@ -5,3 +5,6 @@ class NoSkinClusterError(SupaException): pass
 
 
 class MayaNodeTypeError(SupaException): pass
+
+
+class MayaNodeNameError(SupaException): pass

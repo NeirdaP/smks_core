@@ -10,9 +10,8 @@ from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     show_local_axes)
-from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
-                                                  DEFAULT_FFD_CONTROLLER,
-                                                  DEFAULT_FFD_RIG_MODE)
+from ...maya.core.defaults import (DEFAULT_FFD_CONTROLLER, DEFAULT_AIM_AXIS,
+                                   DEFAULT_FFD_RIG_MODE)
 
 # Local Relative Imports
 from .create_placed_item import create_placed_item
@@ -43,7 +42,7 @@ def create_sided_joints_from_ffd(lattice_transform, axis=DEFAULT_AIM_AXIS,
         core_name = base_name
 
     orientation = pm.xform(lattice_transform, q=True, ws=True, ro=True)
-    root_joint = create_placed_item(center_points,
+    result = create_placed_item(center_points,
                                     transform_type=MayaXform.JOINT,
                                     shape_type=MayaShapeType.LOCATOR,
                                     # shape_preset=DEFAULT_TRANSFORM_TYPE,
@@ -52,6 +51,7 @@ def create_sided_joints_from_ffd(lattice_transform, axis=DEFAULT_AIM_AXIS,
                                     name='c_{}_root_jnt'.format(core_name),
                                     naming_convention=naming_convention,
                                     item_type=RigDagType.SKIN_JOINT)
+    root_joint = result.transform
     pm.xform(root_joint, ws=True, ro=orientation)
     sided_joints['root'] = root_joint
     # ---------------------------------------------------------------------

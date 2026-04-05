@@ -23,21 +23,29 @@ def get_index_color(item: str):
     return color_index
 
 
-def get_color(item: Transform):
+def get_color(item: str):
     """
     Return item's overrideColor.
 
     preferably transform's overrideColor.
     else the first item's coloured shape.
     """
-    # shapes = pm.listRelatives(item, shapes=True, fullPath=True)
-    shapes = item.getShapes(fullPath=True)
-    if item.overrideEnabled.get():
-        return item.overrideColor.get()
-    else:
-        for shape in shapes:
-            if shape.overrideEnabled.get():
-                return shape.overrideColor.get()
+    if cmds.getAttr(f"{item}.overrideEnabled"):
+        return cmds.getAttr(f"{item}.overrideColor")
+
+    shapes = cmds.listRelatives(item, shapes=True, fullPath=True) or []
+    colors = []
+    for shape in shapes:
+        if cmds.getAttr(f"{shape}.overrideEnabled"):
+            color = cmds.getAttr(f"{shape}.overrideColor")
+            colors.append(color)
+            return color  # Return first found color assuming item has one.
+
+
+    LOGGER.info(f'{colors=}')
+    if len(colors) > 1:  #
+        # TODO - Implement multi colors?
+        raise NotImplementedError('Please implement multi shapes feature.')
 
 
 def set_color_index(item: str, color_index: int):

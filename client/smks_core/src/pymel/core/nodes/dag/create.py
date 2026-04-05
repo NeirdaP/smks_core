@@ -1,6 +1,5 @@
 from maya import cmds
 
-from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
 # Core - Utils
@@ -72,12 +71,6 @@ def create_axes_locator_shape(transform: Transform | str,
 
     result = BuiltPymelDagNode(transform=transform, shapes=new_shapes)
     return result
-# endregion
-
-
-# region Private Functions
-def set_shape_name(shape, name):
-    pm.rename(shape, name)
 
 
 def set_shape_color(shape: str, color: int):

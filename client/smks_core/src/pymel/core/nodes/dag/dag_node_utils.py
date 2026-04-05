@@ -1,21 +1,40 @@
+# Maya
 from maya import cmds
-from pymel import core as pm
-from pymel.core.nodetypes import (Transform, DagNode, Shape, Joint,
-                                  MakeNurbSphere)
 
-from smks_core.src.maya.decorators import undoable
+# Pymel
+from pymel import core as pm
+from pymel.core import MayaNodeError
+from pymel.core.nodetypes import Transform, Shape, Joint, MakeNurbCircle
+
+from smks_core.src.maya.core.nodes.naming.utils import resolve_shape_name
 # Core - Utils
+from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.smks_utils.python import check_type
 
-# Maya - Core
+
+# Core - Maya
+from smks_core.src.maya.decorators import undoable
+
+# Core - Maya - Core
 from smks_core.src.maya.core.maths_utils import check_matrix_is_valid
+from smks_core.src.maya.core.nodes.attributes_utils import (
+    get_vector3_scale_from_joint_radius)
+from smks_core.src.maya.core.nodes.dag.hierarchy import ensure_node_is_parented
+from smks_core.src.maya.core.nodes.dag.shapes.convert_geometries import (
+    convert_nurbs_to_poly)
+from smks_core.src.maya.core.nodes.exceptions import MayaNodeNameError
+from smks_core.src.maya.core.nodes.type_utils import (get_shape_type,
+                                                      get_transform_type)
+from smks_core.src.maya.core.nodes.utils import set_color
+
 from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
 from smks_core.src.maya.core.nodes.attributes.utils import set_joint_radius
-from smks_core.src.maya.core.nodes.dag.utils import validate_inputs
-from smks_core.src.maya.core.nodes.dg import MayaDgType
+from smks_core.src.maya.core.nodes.dag.utils import (validate_inputs,
+                                                     create_curve_shape)
+from smks_core.src.maya.core.nodes.dg import MayaDgType, RigDgType
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     DEFAULT_LINE_WIDTH)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
@@ -31,23 +50,26 @@ from smks_core.src.maya.core.nodes.validator_utils import (
 from smks_core.src.maya.core.nodes.xforms.utils import (
     check_joint_rotations_are_null, reset_xform)
 from smks_core.src.maya.core.nodes.dag.constants import (
-    MAYA_IDENTITY, DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-    TRANSFORM_TYPES)
+    MAYA_IDENTITY, DEFAULT_SCALE, TRANSFORM_TYPES)
 from smks_core.src.maya.core.nodes.transform_utils import (
     set_transform_rotate_order)
 from smks_core.src.maya.naming_conventions import DefaultNames
-from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
-                                                  DEFAULT_AIM_AXIS)
+from smks_core.src.maya.rigging.constants import (DEFAULT_FK_SHAPE_PRESET,
+                                                  ALWAYS_DRAW_ON_TOP,
+                                                  CONTROLLER_WIDTH,
+                                                  CONTROLLER_SCALE_RATIO)
+from smks_core.src.maya.core.defaults import (DEFAULT_CONTROLLER,
+                                              DEFAULT_AIM_AXIS,
+                                              DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 
 # Core - Pymel (safe to import low-level package)
+from smks_core.src.pymel.core.build_pymel_dag_node import BuiltPymelDagNode
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 from smks_core.src.pymel.core.xform_utils import add_cancel_null
 
 # Local Relative Imports
 from .xforms import PM_TRANSFORM_TYPES
-from .shapes import create_curve_shape
 from .xforms.joints import nodes_are_joints, set_joint_side
-from smks_core.src.pymel.core.build_pymel_dag_node import BuiltPymelDagNode
 
 
 def dag_node(name: str = 'new_item#',
@@ -156,7 +178,7 @@ def create_shape(shape_type: MayaShapeType,
                  shape_preset: ShapePreset = DEFAULT_CONTROLLER,
                  shape_direction: Vector3 = DEFAULT_AIM_AXIS,
                  scale: Vector3 = DEFAULT_SCALE,
-                 name='new_shape#',
+                 name='new_shape',
                  always_on_top: bool = DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
                  line_width: float = DEFAULT_LINE_WIDTH,
                  dry: bool = False) -> BuiltPymelDagNode:
@@ -176,8 +198,10 @@ def create_shape(shape_type: MayaShapeType,
         if not shape_dicts:
             raise NameError(f'No shape_dict were found from shape_preset name:'
                             f' {shape_preset}')
+        multiple_shapes = len(shape_dicts) > 1
         for i, shape_dict in enumerate(shape_dicts):
-            shape_name = f'{name}_{i + 1}'
+            increment = f"_{i + 1}" if multiple_shapes else ""
+            shape_name = f'{name}{increment}'
             shapes = create_curve_shape(shape_dict=shape_dict,
                                         transform=f'{transform}',
                                         shape_direction=shape_direction,
@@ -319,3 +343,183 @@ def add_cancel_nulls(items, cancel_attrs=('t',)):
         root_nulls.append(root_null)
         renamed_items.append(item)
     return root_nulls, renamed_items
+
+
+def build_group(name: str,
+                parent: Transform = None,
+                dry: bool = False) -> BuiltPymelDagNode:
+    """
+    Create a single group that does not automatically hold the limbs name.
+    Args:
+        name: name of the group to create
+        parent:
+        dry:
+
+    Returns:
+        Newly created group transform.
+
+    """
+    if cmds.objExists(name):
+        raise MayaNodeNameError(f"A node named {name} already exists.")
+    result = dag_node(name, transform_type=MayaXform.TRANSFORM, parent=parent,
+                      dry=dry)
+    return result
+
+
+def ensure_group_exists(name: str,
+                        parent: str = None,
+                        dry: bool = False) -> BuiltPymelDagNode:
+    """
+    Check if a group named 'name' already exists or create it.
+    Args:
+        name:
+        dry:
+        parent: Optional parent node
+
+    Returns:
+
+    """
+    if dry:
+        return BuiltPymelDagNode(transform=name)
+    else:
+        try:
+            existing_group = Transform(name)
+            if parent:
+                ensure_node_is_parented(str(existing_group), parent)
+            return BuiltPymelDagNode(transform=existing_group)
+        except MayaNodeError:
+            return build_group(name, parent=parent)
+
+
+def create_controller_shape(transform: Transform,
+        shape_preset: ShapePreset = DEFAULT_FK_SHAPE_PRESET,
+        shape_direction: Vector3 = None,
+        color: Color = None) -> list[Shape]:
+    """
+    Create a nurbsCurve shape and add it as shape to given transform
+    Args:
+        transform:
+        shape_preset: optional shape preset
+        shape_direction:
+        color: Optional color override
+
+    Returns:
+        List of shapes.
+    """
+    pymel_dag_node = create_shape(
+            shape_type=get_shape_type(RigDagType.ANIM_CONTROLLER),
+            transform=transform,
+            shape_preset=shape_preset,
+            shape_direction=shape_direction,
+            name=transform,
+            always_on_top=ALWAYS_DRAW_ON_TOP,
+            line_width=CONTROLLER_WIDTH)
+    for shape in pymel_dag_node.shape_names:
+        set_color(shape, color)
+    return pymel_dag_node.shapes
+
+
+def revolve_around_curve(pupil_revolve_crv: str | Transform,
+                         axis: tuple[float, float, float],
+                         sections: int,
+                         name: str):
+    pupil_revolve_surf, pupil_revolve_surf_node = pm.revolve(
+            pupil_revolve_crv, axis=axis, sections=sections, n=name)
+    return pupil_revolve_surf, pupil_revolve_surf_node
+
+
+def build_circle(name, normal, sw) -> tuple[Transform, MakeNurbCircle]:
+    transform, make_nurbs_circle_node = pm.circle(sw=sw, normal=normal,
+                                                  n=name)
+    return transform, make_nurbs_circle_node
+
+
+def build_rig_dag_node(
+        item_type: MayaDgType | MayaShapeType | RigDagType | RigDgType,
+        name: str,
+        rotate_order: RotateOrder = RotateOrder.XYZ,
+        parent=None):
+    transform_type = get_transform_type(item_type)
+    if not transform_type:
+        raise RuntimeError(f'Expected a transform_type, got: '
+                           f'{transform_type}.')
+    node = pm.createNode(transform_type.value, n=name, parent=parent)
+    set_transform_rotate_order(f'{node}', rotate_order)
+    return node
+
+
+def build_curve(curve_name: str,
+                degree: int = 1,
+                periodic: bool = False,
+                dry: bool=False,
+                **curve_kwargs: dict) -> BuiltPymelDagNode:
+    """
+    Create a nurbs curve
+    Args:
+        curve_name: name
+        degree: curve degree (1 for linear, 2 for quadratic, 3 for cubic)
+        periodic: True for closed curve, False for open curve. Defaults
+        to False.
+        dry:
+        **curve_kwargs: dict of keyword arguments
+
+    Returns:
+        - Newly created curve transform
+    """
+    transform = curve_name
+    shapes = [resolve_shape_name(curve_name), ]
+    if not dry:
+        transform = pm.curve(n=curve_name,
+                             d=degree,
+                             periodic=periodic,
+                             **curve_kwargs)
+        shapes = transform.getShapes()
+    return BuiltPymelDagNode(transform=transform, shapes=shapes)
+
+
+def build_loft_surface(curves, name):
+    return pm.loft(curves, degree=1,
+                   autoReverse=False, name=name)
+
+
+def build_joint_shape(joint: Joint,
+                      shape_direction: Vector3,
+                      shape_preset: ShapePreset = DEFAULT_FK_SHAPE_PRESET,
+                      color: Color = None,
+                      dry: bool=False):
+    """
+    Create a nurbsCurve shape and add it as shape to given joint
+    Args:
+        joint:
+        shape_direction:
+        shape_preset:
+        color:
+        dry:
+
+    Returns:
+        List of shape(s).
+    """
+    joint_name = str(joint)
+    scale = Vector3(1, 1, 1)
+    if not dry:
+        scale = get_vector3_scale_from_joint_radius(joint_name)
+    result = create_shape(
+            shape_type=get_shape_type(RigDagType.ANIM_CONTROLLER),
+            transform=joint,
+            shape_preset=shape_preset,
+            shape_direction=shape_direction,
+            scale=scale * CONTROLLER_SCALE_RATIO,
+            name=joint_name,
+            line_width=CONTROLLER_WIDTH,
+            dry=dry)
+
+    if not dry:
+        for shape in result.shape_names:
+            set_color(shape, color)
+    return result
+
+def build_poly_msh_from_surface(nurbs_surface: str, name: str,
+                                parent: str=None) -> str:
+    poly_msh = convert_nurbs_to_poly(nurbs_surface, name=name)
+    cmds.parent(str(poly_msh), parent, r=True)
+    return poly_msh

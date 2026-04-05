@@ -11,8 +11,8 @@ from .enums import MayaDgType
 
 
 @ignore_selection
-def create_singleton_display_layer(name: str,
-                                   content: None | str | list[str]) -> str:
+def ensure_display_layer_exists(name: str,
+                                content: None | str | list[str]) -> str:
     """
 
     Args:

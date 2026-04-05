@@ -70,7 +70,12 @@ TYPES = {
     MayaXform.IK_HANDLE.value: 'ik',
     MayaXform.JOINT.value: 'skin',
     MayaXform.TRANSFORM.value: '',
+    MayaXform.POINT_CONSTRAINT.value: 'pointConstraint',
+    MayaXform.ORIENT_CONSTRAINT.value: 'orientConstraint',
     MayaXform.AIM_CONSTRAINT.value: 'aimConstraint',
+    MayaXform.PARENT_CONSTRAINT.value: 'parentConstraint',
+    MayaXform.GEOMETRY_CONSTRAINT.value: 'geometryConstraint',
+    MayaXform.SCALE_CONSTRAINT.value: 'scaleConstraint',
 
     # Maya Shape Type
     MayaShapeType.CAMERA.value: 'camera',

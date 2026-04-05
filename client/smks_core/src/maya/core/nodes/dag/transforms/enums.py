@@ -10,6 +10,7 @@ class JointDisplayModes(Enum):
 
 
 class MayaXform(MayaNode):
+    GEOMETRY_CONSTRAINT = "geometryConstraint"
     TRANSFORM = 'transform'
     JOINT = 'joint'
     IK_HANDLE = 'ikHandle'

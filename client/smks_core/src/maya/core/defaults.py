@@ -1,0 +1,29 @@
+# Core - Utils
+from smks_core.src.maya.core.enums import RigMode
+from smks_core.src.smks_utils.maths import ALL_AXES_VEC
+
+# Core - Maya
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
+    ShapePreset)
+
+
+DEFAULT_SHAPE_TYPE = MayaShapeType.LOCATOR
+DEFAULT_SHAPE_PRESET = 'Circle'
+DEFAULT_CONTROLLER = ShapePreset.CIRCLE
+DEFAULT_FK_CONTROLLER = ShapePreset.CIRCLE
+DEFAULT_IK_CONTROLLER = ShapePreset.SQUARE
+DEFAULT_FRAME = ShapePreset.SHIFTED_SQUARE
+DEFAULT_FFD_CONTROLLER = ShapePreset.SPHERE
+DEFAULT_AUTO_COLOR_STATE = True
+DEFAULT_SHAPE_TYPE_INDEX = 0
+DEFAULT_WORLD_UP_AXIS_INDEX = 1
+DEFAULT_WORLD_UP_AXIS = ALL_AXES_VEC[DEFAULT_WORLD_UP_AXIS_INDEX]
+DEFAULT_MAIN_AXIS_INDEX = 1
+DEFAULT_AIM_AXIS = ALL_AXES_VEC[DEFAULT_MAIN_AXIS_INDEX]
+DEFAULT_UP_AXIS_INDEX = 2
+DEFAULT_UP_AXIS = ALL_AXES_VEC[DEFAULT_UP_AXIS_INDEX]
+DEFAULT_GUIDE_RADIUS = 1.0
+DEFAULT_RIG_MODE = str(RigMode.PARENT_CONSTRAINT)
+DEFAULT_FFD_RIG_MODE = str(RigMode.PARENT_CONSTRAINT)
+DEFAULT_ALWAYS_DRAW_ON_TOP_STATE = False

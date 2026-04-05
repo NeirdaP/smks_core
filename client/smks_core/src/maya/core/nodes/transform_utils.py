@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
-from smks_core.src.maya.exceptions import RotateOrderMismatchError
+from .dag.exceptions import RotateOrderMismatchError
 
 # Local Imports
 from .attributes.constants import RO_ATTR

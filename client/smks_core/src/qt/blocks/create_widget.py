@@ -1,12 +1,9 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QGridLayout, QWidget, QVBoxLayout, QGroupBox
 
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
-    create_widget import SnapItemsWidget
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
-    create_widget.display_widget import DisplayWidget
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
-    create_widget.rivets_widget import RivetsWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.create_widget import SnapItemsWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.display_widget import DisplayWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.rivets_widget import RivetsWidget
 from smks_core.src.qt.blocks._create_from_loops_widget import (
     CreateFromLoopsWidget)
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton

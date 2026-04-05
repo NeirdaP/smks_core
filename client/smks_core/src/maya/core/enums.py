@@ -86,7 +86,7 @@ class MayaColor(Enum):
     MAUVE = Color(0.63, 0.19, 0.42)
 
 
-class RigMode:
+class RigMode(Enum):
     """Types of RigModes"""
     DEFAULT = 0
     PARENT_CONSTRAINT = 0

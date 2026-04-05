@@ -15,8 +15,8 @@ from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
-                                                  DEFAULT_TRANSFORM_TYPE)
+from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE)
+from ...maya.core.defaults import DEFAULT_AIM_AXIS
 from .xform_utils import add_cancel_null
 
 # Local Relative Imports

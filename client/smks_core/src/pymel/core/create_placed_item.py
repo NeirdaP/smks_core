@@ -1,10 +1,11 @@
 # Pymel
 import pymel.core as pm
+from maya import cmds
 from pymel.core.nodetypes import Transform
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.maths import Vector3, DEFAULT_MIRROR_PLANE
+from smks_core.src.smks_utils.maths import Vector3, DEFAULT_MIRROR_PLANE, AXES
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
@@ -17,16 +18,15 @@ from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.rigging.smart_create import Mode
-from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
-                                                  DEFAULT_UP_AXIS,
-                                                  DEFAULT_CONTROLLER,
-                                                  DEFAULT_TRANSFORM_TYPE,
-                                                  DEFAULT_SHAPE_TYPE,
-                                                  DEFAULT_SHAPE_PRESET)
+from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE)
+from ...maya.core.defaults import (DEFAULT_SHAPE_TYPE, DEFAULT_SHAPE_PRESET,
+                                   DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS,
+                                   DEFAULT_UP_AXIS)
 from smks_core.src.maya.core.nodes.dag.utils import get_lookat_matrix
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node
+from .build_pymel_dag_node import BuiltPymelDagNode
 
 # Local Imports
 from .nodes.dag.shapes.utils import get_atomic_components
@@ -34,6 +34,9 @@ from .nodes.dag.xforms.utils import (get_pivots_center, get_pivots_size,
                                      mirror_joint)
 
 from .nodes.dag.utils import get_matrices_and_ref_transforms
+from ...maya.core.nodes.dag.transforms.joint_utils import \
+    set_joint_orient_attribute_display_state
+from ...smks_utils.maths.enums import Axes3D
 
 
 @undoable
@@ -70,7 +73,7 @@ def create_item_at_center(center=(0, 0, 0),
                           transform_type=DEFAULT_TRANSFORM_TYPE,
                           shape_type=MayaShapeType.LOCATOR,
                           shape_preset=DEFAULT_CONTROLLER,
-                          name='centered_item#'):
+                          name='centered_item#') -> BuiltPymelDagNode:
     """
     Args:
         center:
@@ -95,22 +98,16 @@ def create_item_at_center(center=(0, 0, 0),
     new_node = dag_node(transform_type=transform_type,
                         shape_type=shape_type, shape_preset=shape_preset,
                         matrix=matrix, name=name)
-    LOGGER.info(f'transform_type: {transform_type}')
-    if transform_type not in TYPED_TRANSFORMS_TYPES:
-        transform = new_node.getParent()
-    else:
-        transform = new_node
-        jo_attr = f'{transform}.jo'
-        if pm.objExists(jo_attr):
-            for axis in 'xYz':
-                jo_axis_attr = pm.PyNode(f'{jo_attr}{axis.lower()}')
-                jo_axis_attr.set(k=True)
-    check_type(transform, Transform, 'transform')
-    item = pm.rename(transform, name)
-    pm.xform(item, ws=True, translation=center)
+
+    if transform_type is MayaXform.JOINT:
+        set_joint_orient_attribute_display_state(new_node.transform_name,
+                                                 keyable=True)
+
+    # item = pm.rename(transform, name)  # Useless?
+    pm.xform(new_node.transform, ws=True, translation=center)
     # if aim and up:
     #     LOGGER.warning('Aim and Up Functionality not yet implemented')
-    return item
+    return new_node
 
 
 @undoable
@@ -123,7 +120,7 @@ def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
                        naming_convention=DEFAULT_NAMING_CONVENTION,
                        item_type=DEFAULT_TRANSFORM_TYPE,
                        # suffix='',
-                       ):
+                       ) -> BuiltPymelDagNode:
     """
 
     Args:
@@ -163,7 +160,7 @@ def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
                                         up_target_position=up_target_position,
                                         name=item_name)
 
-    if transform_type == 'joint':
+    if transform_type is MayaXform.JOINT:
         # Set radius joint's from given item's bouding box
         # str_atomic_components = [str(_) for _ in atomic_components]
         # bbox = cmds.xform(
@@ -173,13 +170,13 @@ def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
         for i in range(3):
             size.append(bbox[i + 3] - bbox[i])
         # maya.cmds.setAttr('{}.radius'.format(placed_item), max(size))
-        placed_item.radius.set(max(size))
+        placed_item.transform.radius.set(max(size))
     # if suffix:
     #     placed_item = pm.rename(
     #         placed_item, '_'.join((placed_item, suffix)))
 
     # maya.cmds.setAttr("{}.displayLocalAxis".format(placed_item), local_axis)
-    placed_item.displayLocalAxis.set(local_axis)
+    placed_item.transform.displayLocalAxis.set(local_axis)
 
     return placed_item
 
@@ -251,7 +248,7 @@ def create_placed_items(items: list,
             raise ValueError(f'Expected a size > {min_size}, got: {size} ('
                              f'from {len(center_components)} components).')
 
-        up_objects = []
+        up_objects: list = []
         up_target_position = ''
 
         if ups:
@@ -261,7 +258,7 @@ def create_placed_items(items: list,
                 up_target_position = get_pivots_center(up_components)
 
                 if orient:
-                    up_object = create_placed_item(
+                    result = create_placed_item(
                         items=up_components,
                         transform_type=transform_type,
                         shape_type=shape_type,
@@ -272,6 +269,7 @@ def create_placed_items(items: list,
                         naming_convention=naming_convention,
                         item_type=item_type,
                     )
+                    up_object = result.transform
                     LOGGER.info(f'Orienting up_object: {up_object}')
 
                     constraint_config['worldUpType'] = "object"
@@ -285,7 +283,7 @@ def create_placed_items(items: list,
             name = str(default_base_name)
 
         pm.select(clear=True)
-        placed_item = create_placed_item(items=item,
+        result = create_placed_item(items=item,
                                          transform_type=transform_type,
                                          shape_type=shape_type,
                                          shape_preset=shape_preset,
@@ -295,12 +293,13 @@ def create_placed_items(items: list,
                                          name=f'{name}_{i + 1}',
                                          naming_convention=naming_convention,
                                          item_type=item_type)
+        placed_item = result.transform
         radius = size if size else min_size
         radii.append(radius)
         if i:
             if orient:
-                constraint = pm.aimConstraint(
-                    placed_item, placed_items[-1], **constraint_config)
+                constraint = pm.aimConstraint(placed_item, placed_items[-1],
+                                              **constraint_config)
                 pm.delete(constraint)
             if up_objects:
                 pm.delete(up_objects)

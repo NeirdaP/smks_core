@@ -11,7 +11,7 @@ from maya import cmds
 # Pymel
 from pymel import core as pm
 from pymel.core import PyNode
-from pymel.core.nodetypes import (Transform, SkinCluster, DagNode, ObjectSet,
+from pymel.core.nodetypes import (Transform, SkinCluster, ObjectSet,
                                   Joint)
 
 # Core - Exceptions
@@ -31,40 +31,38 @@ from smks_core.src.smks_utils.maths import (get_scaled_positions, Vector3,
 from smks_core.src.smks_utils.python import (check_type, measure_elapsed_time,
                                              print_dict)
 from smks_core.src.smks_utils.colors import PrefColor
-from smks_core.src.smks_utils.linguistics import plural
-from smks_core.src.smks_utils.linguistics.english.enums import SideName
+from smks_core.src.smks_utils.linguistics import SideName, plural
 
 # Core - Pipe
 from smks_core.src.pipe import (get_best_item_file_path, CLEAN_BACKUP_GRP,
                                 SKIN_DATA_EXT)
 
-
 # Core - Maya
 from smks_core.src.maya.core.constants import DEFAULT_SIZE
+from smks_core.src.maya.core.enums import RigModeName
 from smks_core.src.maya.core.file_utils import (get_maya_path)
-from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.utils import set_items_display_type
+from smks_core.src.maya.decorators import undoable
+
 
 # Core - Maya - Nodes
+from smks_core.src.maya.core.nodes.attributes.utils import set_joint_radius
+from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
+                                                            RotateOrder)
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.dag.transforms.enums import (
     MayaXform, JointDisplayModes)
 from smks_core.src.maya.core.nodes.dag.constants import (
-    MAYA_IDENTITY, DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
-from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
-                                                   DEFAULT_NAMING_CONVENTION,
-                                                   DefaultNames,
-                                                   get_core_name_for_i_in_list)
-from smks_core.src.maya.core.nodes.dag.shapes.color_utils import (get_color)
+    MAYA_IDENTITY, DEFAULT_SCALE)
+from smks_core.src.maya.core.nodes.dag.shapes.color_utils import get_color
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs import set_shape_line_width
 from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.create import (
     disconnect_previous_skin_cluster, get_orig_shape_from_skin_cluster,
     connect_stored_connection_to_new_skin_cluster, delete_ghost_shape)
 
-from smks_core.src.maya.core.nodes.create import (get_shapes_from_transform,
-                                                  parent_shapes_to_transform,
+from smks_core.src.maya.core.nodes.create import (parent_shapes_to_transform,
                                                   check_transform_has_no_shape,
                                                   delete_tmp_transform)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
@@ -87,12 +85,12 @@ from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import (
 from smks_core.src.maya.core.nodes.dg.deformers.weights_data import (
     DeformerData, DeformerWeightsData)
 from smks_core.src.maya.core.nodes import NoSkinClusterError
-from smks_core.src.maya.core.nodes.dag.shapes.utils import (get_shape_scale,
-                                                            delete_item_shapes,
-                                                            get_shape_color,
-                                                            get_line_width)
+from smks_core.src.maya.core.nodes.dag.shapes.utils import (
+    get_shape_scale, delete_shapes_from_transform, get_shape_color,
+    get_line_width)
 from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
-from smks_core.src.maya.core.nodes.utils import (connect_items, set_color)
+from smks_core.src.maya.core.nodes.utils import (connect_items, set_color,
+                                                 conform_shape_names)
 from smks_core.src.maya.core.nodes.dg.deformers.blendshape_utils import (
     get_weight_names_from_blendshape_node,
     get_blendshapes_nodes_from_item)
@@ -108,8 +106,7 @@ from smks_core.src.maya.core.nodes.dag.bounding_boxes import (
 from smks_core.src.maya.core.nodes.dag.create_items import (
     create_snapped_locators)
 
-from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
-                                                            RotateOrder)
+
 from smks_core.src.maya.core.nodes.naming.utils import (
     get_namespaces_from_items)
 from smks_core.src.maya.core.nodes.dag.transforms.constants import MIN_RADIUS
@@ -121,37 +118,43 @@ from smks_core.src.maya.core.nodes.dag.shapes.constants import (
 from smks_core.src.maya.core.nodes.dag.shapes.uvs import (
     get_sorted_shapes_dict, SampleSpaceEnum, get_intermediate_states,
     set_intermediate_state, transfer_shape_uvs)
+
+# Core - Maya - Naming
+from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
+                                                   DEFAULT_NAMING_CONVENTION,
+                                                   DefaultNames,
+                                                   get_core_name_for_i_in_list)
+from smks_core.src.maya.naming_conventions.supamonks import SIDES
+
+# Core - Maya - Rigging
 from smks_core.src.maya.rigging.constraint_switches import (
     get_nice_names, get_control_attr_name, _check_leader_items,
     _get_valid_leader_items, _check_constrained_items_scales)
-from smks_core.src.maya.core.enums import RigModeName
 from smks_core.src.maya.rigging.script_curve import get_curve_script_from_items
 from smks_core.src.maya.rigging.utils import (
     get_item_scale_vector_from_scalar, joints_from_cvs)
 
 # Core - Maya - Rigging
-from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
-                                                  DEFAULT_AIM_AXIS,
-                                                  DEFAULT_TRANSFORM_TYPE,
-                                                  DEFAULT_GUIDE_RADIUS,
-                                                  DEFAULT_FRAME, DEFAULT_COLOR,
-                                                  COLORS, COLOR_SPECIALS,
-                                                  DEFAULT_UP_AXIS)
+from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
+                                                  DEFAULT_COLOR,
+                                                  COLORS, COLOR_SPECIALS)
+from ...maya.core.defaults import (DEFAULT_CONTROLLER, DEFAULT_FRAME,
+                                   DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS,
+                                   DEFAULT_GUIDE_RADIUS,
+                                   DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 
 from smks_core.src.maya.selection.cmds import (
-    get_controllers_from_namespaces_seq)
+    get_controllers_from_namespaces_seq, get_selected_joints)
 from smks_core.src.maya.shaders import (get_shader_connections,
                                         get_shading_group, assign_shader)
 from smks_core.src.maya.core.nodes.type_utils import get_transform_type
 from smks_core.src.maya.core.nodes.dag.transforms.joint_utils import (
-    set_joint_draw_style)
-
-# Core - Maya - Pymel
+    set_joint_draw_style, set_joints_orient_attribute_display_state)
 from smks_core.src.maya.core.nodes.constraints.get.pymel import (
     get_weight_alias_list)
 from smks_core.src.maya.core.nodes.constraints.tools.pymel import (
     check_constraint_types)
-from smks_core.src.maya.naming_conventions.supamonks import SIDES
+
 from smks_core.src.maya.ui.messages import display_hud_message
 
 # Local Relative Imports
@@ -165,7 +168,6 @@ from .nodes.dag.shapes.constants import PM_DEFORMABLE_TYPES, PM_COMPONENT_TYPES
 from .constraint_utils import create_constraint
 from .naming_utils import get_item_side
 from .nodes.attributes.utils import (add_attr, add_separator, get_in_mesh_attr,
-                                     show_items_joint_orient,
                                      set_items_rotate_order_for_anim)
 from .nodes.dag.shapes.utils import (set_shape_nice_name, get_ring_centers,
                                      get_shape_atomic_components,
@@ -178,11 +180,10 @@ from .nodes.dag.dag_node_utils import dag_node, add_cancel_nulls
 from .nodes.dag.hierarchy import parent_items, parent_shape
 from .nodes.dag.utils import get_related_transform
 from .nodes.dag.xforms import PM_TRANSFORM_TYPES
-from .nodes.dag.create import (set_shape_color, set_shape_name,
-                               create_axes_locator_shape)
+from .nodes.dag.create import (set_shape_color, create_axes_locator_shape)
 from .nodes.dag.xforms.joints import set_joint_side
 from .nodes.selection import (get_selected_items, select_items,
-                              get_selected_curves, get_selected_joints,
+                              get_selected_curves,
                               get_selected_transforms,
                               get_selected_deformables)
 from .nodes.dag.xforms.utils import get_pivots_size
@@ -201,7 +202,6 @@ from .nodes.utils import (get_connected_make_nurb_sphere_nodes,
                           get_multiple_shaped_items)
 
 from .virtual_instances.utils import get_pymel_item
-from ...maya.core.nodes.attributes.utils import set_joint_radius
 
 
 def select_cvs():
@@ -234,12 +234,14 @@ def import_shape_data_from_selection(source_file_path,
 
 def show_jo_on_selected_joints():
     """Display Joint Orient Attributes."""
-    show_items_joint_orient(get_selected_joints(), True)
+    joints = get_selected_joints()
+    set_joints_orient_attribute_display_state(joints, True)
 
 
 def hide_jo_on_selected_joints():
     """Hide Joint Orient Attributes."""
-    show_items_joint_orient(get_selected_joints(), False)
+    joints = get_selected_joints()
+    set_joints_orient_attribute_display_state(joints, False)
 
 
 def show_laxis_on_selected_transform():
@@ -279,8 +281,8 @@ def set_reference_display_on_selected_transform():
 
 
 @undoable
-def build_curve(curve_script: dict[str, list[dict[str, Any]]],
-                direction=(0, 1, 0), scale=(1, 1, 1), name=None, suffix=None):
+def build_curve_from_script(curve_script: dict[str, list[dict[str, Any]]],
+                            direction=(0, 1, 0), scale=(1, 1, 1), name=None, suffix=None):
     """Build curve."""
     assert curve_script, f"Expected a curve_script, got: {curve_script}."
 
@@ -444,7 +446,7 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
         if shape_dicts:
             found_shape_data += 1
             # shape_amount = len(shape_dicts)
-            ref_shape_item = build_curve(
+            ref_shape_item = build_curve_from_script(
                 curve_script={item: shape_dicts},
                 direction=(0, 0, 0),
                 name=item,
@@ -1003,7 +1005,7 @@ def create_controller(
         rotate_order: RotateOrder=RotateOrder.XYZ,
         transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
         always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-        dry: bool=False) -> DagNode | list[str]:
+        dry: bool=False) -> BuiltPymelDagNode:
     """
     Return a new controller item
     """
@@ -1183,50 +1185,40 @@ def preset_curves(core_names: list, matrices: list=None,
 
 
 def add_nurbs_curve_shape_to_item(
-        item: Transform,
+        transform: Transform,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         scale=DEFAULT_SCALE,
         shape_direction= DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
         replace: bool=False):
-    LOGGER.info(f'item: {item}')
-    # new_curve_transforms = preset_curves(core_names=[], matrices=[],
-    #                                      naming_convention=naming_convention,
-    #                                      parents=items, side=None, scale=scale,
-    #                                      shape_direction=shape_direction,
-    #                                      shape_preset=shape_preset,
-    #                                      transform_type=None)
-    new_curve_transform = create_preset_curve(
+    original = BuiltPymelDagNode(transform=transform,
+                                 shapes=transform.getShapes())
+
+    line_width = get_line_width(original.transform_name)  # get initial
+    # shape width.
+    color = get_color(original.transform_name)  # get initial shape's single
+    # color.
+
+    if replace:
+        delete_shapes_from_transform(original.transform_name)
+
+    new = create_preset_curve(
             naming_convention=naming_convention,
+            parent=original.transform,
             scale=scale,
             shape_direction=shape_direction,
             shape_preset=shape_preset)
-    new_curve_transform_name = f'{new_curve_transform}'
-    LOGGER.info(f'new_curve_transform: {new_curve_transform_name}')
+    assert new.transform, f"Expected {new.transform=}"
 
-    color = get_color(item)
-    LOGGER.info(f'color: {color}')
-    if isinstance(color, (list, tuple)):  # assume item has one color.
-        raise NotImplementedError('Please implement multi shapes feature.')
+    parent_shapes_to_transform(new.shape_names, original.transform_name)
+    check_transform_has_no_shape(new.transform_name)
+    delete_tmp_transform(new.transform_name)
 
-    try:
-        line_width = get_line_width(item)
-    except ValueError as e:
-        LOGGER.warning(f'Unable to get lineWidth from {item=}: {e}')
-        line_width = -1
-
-    if replace:
-        delete_item_shapes(item)
-
-    shapes = get_shapes_from_transform(new_curve_transform_name)
-    parent_shapes_to_transform(shapes, f'{item}')
-    for i, shape in enumerate(shapes):
+    for i, shape in enumerate(new.shape_names):
         set_shape_color(shape, color)
         set_shape_line_width(shape, line_width)
-        set_shape_name(shape, f'{item.nodeName()}{i + 1}Shape')
 
-    check_transform_has_no_shape(new_curve_transform_name)
-    delete_tmp_transform(new_curve_transform_name)
+    conform_shape_names(original.transform_name)
 
 
 @undoable
@@ -2193,8 +2185,8 @@ def create_frame(
 
 def get_height_and_size_from_items(transforms) -> tuple[float, float]:
     """
-    Get the bounding box of given transform's center and return it's height,
-    and bigget size
+    Get the bounding box of given transform's center and return its height,
+    and biggest size.
     Args:
         transforms:
 
@@ -2408,7 +2400,7 @@ def rig_items(items: list,
         side = naming_convention.get_side_from_name(item_name)
 
         # Create controller ---------------------------------------------------
-        controller = create_controller(core_name=core_name,
+        result = create_controller(core_name=core_name,
                                         matrix=matrix,
                                         naming_convention=naming_convention,
                                         parent=parent,
@@ -2416,6 +2408,7 @@ def rig_items(items: list,
                                         shape_direction=direction,
                                         shape_preset=shape_preset,
                                         transform_type=DEFAULT_TRANSFORM_TYPE)
+        controller = result.transform
         controller_parents[item.name()] = controller
         # -----------------------------------------------------------------
 
@@ -2470,7 +2463,7 @@ def create_curve_from_transforms(
         name: str='curve_from_transforms#') -> Transform:
     """Create and return a curve generated from given transforms."""
     curve_script = get_curve_script_from_items(transforms)
-    return build_curve(curve_script, name=name)
+    return build_curve_from_script(curve_script, name=name)
 
 
 def create_rig_node(rig_dag_type: RigDagType, core_name='new_rig_node#',

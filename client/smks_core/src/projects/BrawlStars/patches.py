@@ -20,7 +20,7 @@ from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.pymel.core.utils import (create_controller,
                                             get_dimensions)
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node
-from smks_core.src.maya.core.nodes.dg.dg_create import dg_node
+from smks_core.src.pymel.core.nodes.dg.utils import dg_node
 from smks_core.src.pymel.core.deformer_utils import add_non_linear
 from smks_core.src.maya.core.nodes.dg.deformers.non_linears.get import (
     get_deformer_from_handle)

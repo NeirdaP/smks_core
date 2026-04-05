@@ -8,13 +8,13 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.nodes.naming.utils import get_item_short_name
 
 # Local Relative Imports
-from .utils import build_curve, add_nurbs_shape_to_item
+from .utils import build_curve_from_script, add_nurbs_shape_to_item
 
 
 def set_transform_shape_data(transform, name: str, shape_dicts: list[dict]):
-    ref_shape_item = build_curve(curve_script={name: shape_dicts},
-                                 direction=(0, 0, 0), name=name,
-                                 suffix='import#')
+    ref_shape_item = build_curve_from_script(curve_script={name: shape_dicts},
+                                             direction=(0, 0, 0), name=name,
+                                             suffix='import#')
     for shape in ref_shape_item.getShapes():
         LOGGER.info(f'- shape (before add_shape_to_item): '
                     f'{shape}')

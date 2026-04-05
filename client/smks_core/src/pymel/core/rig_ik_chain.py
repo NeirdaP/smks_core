@@ -198,7 +198,6 @@ def create_ik_chain_from_curve(n,
     # curve_shape = curve_shapes[0]
 
     base_name = get_base_name(curve)
-    LOGGER.debug('base_name: {}'.format(base_name))
 
     # Create Group
     ik_system_grp = cmds.group(empty=True, name=f'{base_name}_ik_system_grp')
@@ -212,18 +211,18 @@ def create_ik_chain_from_curve(n,
     # if cmds.getAttr('{}.form'.format(curve_shape)) and not up_object:
     if curve_shape.form() and not up_object:
         cvs = cmds.ls(f'{curve}.cv[*]', sn=True, fl=True)
-        up_object = create_placed_item(cvs, transform_type=transform_type,
-                                       name=f'{base_name}_up_loc')
+        result = create_placed_item(cvs, transform_type=transform_type,
+                                    name=f'{base_name}_up_loc')
+        up_object = result.transform
     LOGGER.debug(f"Parenting up_object '{up_object}' to ik_system_grp "
                  f"'{ik_system_grp}'...")
     # up_object = cmds.parent(up_object, ik_system_grp)[0]
     pm.parent(up_object, ik_system_grp)
 
     LOGGER.debug(f'pm.objExists(curve): {pm.objExists(curve)}')
-    ik_jnts = create_joint_chain_from_curve(n=n, curve=curve,
-                                            up_object=up_object,
-                                            joints_parent=base_ik_system_grp,
-                                            radius=radius)
+    ik_jnts = create_joint_chain_from_curve(
+            n=n, curve=curve, up_object=up_object,
+            joints_parent=str(base_ik_system_grp), radius=radius)
     LOGGER.info(f'ik_jnts: {ik_jnts}')
 
     ik_handle = pm.ikHandle(sj=ik_jnts[0], ee=ik_jnts[-1], sol='ikSplineSolver',
