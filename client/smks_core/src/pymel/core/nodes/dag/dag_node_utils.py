@@ -284,23 +284,22 @@ def create_joint(name: str = None,
             side = SideName.CENTER
 
     result = dag_node(name=name,
-                         rig_dag_type=RigDagType.JOINT,
-                         parent=parent,
-                         shape_type=shape_type,
-                         matrix=matrix,
-                         scale=scale,
-                         shape_direction=shape_direction,
-                         shape_preset=shape_preset,
-                         rotate_order=rotate_order,
-                         inverse_scale=inverse_scale,
+                      rig_dag_type=RigDagType.JOINT,
+                      parent=parent,
+                      shape_type=shape_type,
+                      matrix=matrix,
+                      scale=scale,
+                      shape_direction=shape_direction,
+                      shape_preset=shape_preset,
+                      rotate_order=rotate_order,
+                      inverse_scale=inverse_scale,
                       dry=dry)
-
-    joint_name = result.transform_name
-    reset_xform(joint_name, t=False, r=True, s=False)
-
-    check_joint_rotations_are_null(joint_name)
-    set_joint_radius(joint_name, radius)
-    set_joint_side(result.transform, side)
+    if not dry:
+        joint_name = result.transform_name
+        reset_xform(joint_name, t=False, r=True, s=False)
+        check_joint_rotations_are_null(joint_name)
+        set_joint_radius(joint_name, radius)
+        set_joint_side(result.transform, side)
     return result
 
 
