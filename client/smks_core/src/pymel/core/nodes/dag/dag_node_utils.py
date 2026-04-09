@@ -253,7 +253,8 @@ def create_joint(name: str = None,
                  scale = None,
                  shape_direction: Vector3 = None,
                  shape_preset: ShapePreset = None,
-                 inverse_scale: bool = True) -> BuiltPymelDagNode:
+                 inverse_scale: bool = True,
+                 dry: bool=False) -> BuiltPymelDagNode:
     """
     Return a new joint item with a suffix _skin
     Args:
@@ -270,6 +271,7 @@ def create_joint(name: str = None,
         inverse_scale: Set to False if you don't want the parent's
         scale attribute to be connected into the new joint's scale attribute
         (which is Maya default behavior if parent is a joint).
+        dry:
 
     Returns:
         Newly created joint
@@ -290,7 +292,8 @@ def create_joint(name: str = None,
                          shape_direction=shape_direction,
                          shape_preset=shape_preset,
                          rotate_order=rotate_order,
-                         inverse_scale=inverse_scale)
+                         inverse_scale=inverse_scale,
+                      dry=dry)
 
     joint_name = result.transform_name
     reset_xform(joint_name, t=False, r=True, s=False)

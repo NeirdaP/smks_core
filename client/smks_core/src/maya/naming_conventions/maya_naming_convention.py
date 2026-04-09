@@ -1,6 +1,7 @@
 # Standard Libraries
 from collections import OrderedDict
 
+from smks_core.src.maya.core.nodes.naming.exceptions import MayaNameError
 # Core - Naming Conventions
 from smks_core.src.smks_utils.linguistics.naming_conventions import (
     EmptyNameError, NamingConvention)
@@ -10,7 +11,12 @@ from smks_core.src.smks_utils.python import check_type
 # Core - Maya
 from smks_core.src.maya.core.nodes.enums import MayaNode
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg.enums import RigDgType
+
+
+# Constant
+SHAPE_SUFFIX = "Shape"
 
 
 class CoreElement:
@@ -90,10 +96,20 @@ class MayaNamingConvention(NamingConvention):
         side_prefix = f'{side}_'
         if core_name.startswith(side_prefix):
             core_name = core_name.replace(side_prefix, '')
-        name_parts = [_f for _f
-                      in (side_particle, core_name, extra_part, type_particle)
-                      if _f]
-        return '_'.join(name_parts)
+
+        shape_suffix = SHAPE_SUFFIX if item_type in MayaShapeType else ""
+
+        # Join all non-empty particles with and underscore to compute name.
+        name = '_'.join([_ for _ in (side_particle,
+                                     core_name,
+                                     extra_part,
+                                     type_particle,
+                                     shape_suffix
+                                     ) if _])
+        if name[0].isdigit():
+            raise MayaNameError(f"{name=} is invalid. A Maya node name cannot "
+                                f"start with a digit.")
+        return name
 
     def get_rf_attributes(self):
         return [self.attributes.get(_) for _ in self.attributes
