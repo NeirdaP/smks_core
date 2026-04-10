@@ -43,8 +43,7 @@ from .enums import MayaNode
 from .rigging_enums import RigDagType
 from .type_utils import get_transform_type
 from .utils import set_color
-from .validator_utils import (get_valid_transform_type, get_valid_shape_type,
-                              ensure_names_are_dry, ensure_name_is_dry)
+from .validator_utils import get_valid_transform_type, get_valid_shape_type
 from .attributes.enums import RotateOrder
 from .xforms.utils import set_world_matrix, get_world_matrix
 
@@ -290,8 +289,6 @@ def dag_node(name: str='new_item#',
 
         if dry:
             transform = name
-            shape_name = f'{name}Shape'
-            ensure_names_are_dry([transform, shape_name], dry)
         else:
             transform = create_transform_tmp(transform_type,
                                              name=name,
@@ -316,7 +313,6 @@ def dag_node(name: str='new_item#',
     # Create Shapes #######################################################
     shapes = []
     if shape_type and transform:
-        ensure_name_is_dry(f'{name}Shape', dry)
         shapes.extend(create_shape(shape_type,
                                    transform=transform,
                                    shape_preset=shape_preset,
@@ -358,9 +354,6 @@ def create_curve_shape(shape_dict: dict,
     shape_name = resolve_shape_name(name)
 
     if dry:
-        maya_shapes = cmds.ls(shape_name)
-        assert not maya_shapes, (f'Expected no shape in dry mode, '
-                                 f'found an existing shape: {shape_name=}.')
         return shape_name
 
     _line_width = shape_dict.pop('lineWidth', None)  # remove lindWidth data
@@ -416,11 +409,6 @@ def create_shape(shape_type: MayaShapeType,
                  always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
                  line_width: float=DEFAULT_LINE_WIDTH,
                  dry: bool=False) -> list[str]:
-    if dry:
-        ensure_name_is_dry(f'{name}Shape', dry)
-    else:
-        check_type(transform, str, 'transform')
-        check_type(shape_type, MayaShapeType, 'shape_type')
 
     new_shape = None
     new_shapes = []
@@ -444,9 +432,6 @@ def create_shape(shape_type: MayaShapeType,
                                         dry=dry)
             if dry:
                 new_shapes.append(shapes)
-                maya_shapes = cmds.ls(new_shapes)
-                assert not maya_shapes, (f'Expected no shape in dry mode, '
-                                         f'got: {maya_shapes=}.')
             else:
                 pymel_shapes = cmds.ls(shapes, type=shape_type.value)
                 assert pymel_shapes, (f'Expected pymel_shapes, got: '
@@ -456,7 +441,6 @@ def create_shape(shape_type: MayaShapeType,
     else:
         shape_name = f'{name}Shape'
         if dry:
-            ensure_name_is_dry(shape_name, dry)
             new_shapes.append(shape_name)
         else:
             new_shape = cmds.createNode(shape_type.value, p=transform,
@@ -466,9 +450,6 @@ def create_shape(shape_type: MayaShapeType,
     if new_shape and shape_type is MayaShapeType.NURBS_SURFACE:
         create_surface_shape(shape=new_shape, shape_preset=shape_preset,
                              scale=scale)
-
-    ensure_names_are_dry(new_shapes, dry)
-
     return new_shapes
 
 

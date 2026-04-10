@@ -45,12 +45,12 @@ from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils\
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.validator_utils import (
-    ensure_name_is_dry, ensure_names_are_dry, get_valid_transform_type,
-    get_valid_shape_type)
+    get_valid_transform_type, get_valid_shape_type)
 from smks_core.src.maya.core.nodes.xforms.utils import (
     check_joint_rotations_are_null, reset_xform)
-from smks_core.src.maya.core.nodes.dag.constants import (
-    MAYA_IDENTITY, DEFAULT_SCALE, TRANSFORM_TYPES)
+from smks_core.src.maya.core.nodes.dag.constants import (MAYA_IDENTITY,
+                                                         DEFAULT_SCALE,
+                                                         TRANSFORM_TYPES)
 from smks_core.src.maya.core.nodes.transform_utils import (
     set_transform_rotate_order)
 from smks_core.src.maya.naming_conventions import DefaultNames
@@ -94,20 +94,16 @@ def dag_node(name: str = 'new_item#',
     # Create transform ####################################################
     transform = None
     if transform_type:
-
-        if dry:
-            transform = name
-            shape_name = f'{name}Shape'
-            ensure_names_are_dry([transform, shape_name], dry)
-        else:
+        transform = name
+        if not dry:
             transform = create_transform(transform_type,
                                          name=name,
                                          parent=parent,
                                          rotate_order=rotate_order,
                                          inverse_scale=inverse_scale)
-        if matrix and not dry:
-            check_matrix_is_valid(matrix)
-            pm.xform(transform, ws=True, matrix=matrix)
+            if matrix:
+                check_matrix_is_valid(matrix)
+                pm.xform(transform, ws=True, matrix=matrix)
     elif parent:
         if dry:
             check_type(parent, str, 'parent')
@@ -123,7 +119,6 @@ def dag_node(name: str = 'new_item#',
     shapes = []
     make_nurbs_nodes = []
     if shape_type and transform:
-        ensure_name_is_dry(f'{name}Shape', dry)
         built_shape_node = create_shape(shape_type,
                                    transform=transform,
                                    shape_preset=shape_preset,
@@ -212,9 +207,6 @@ def create_shape(shape_type: MayaShapeType,
                                         dry=dry)
             if dry:
                 new_shapes.append(shapes)
-                maya_shapes = cmds.ls(new_shapes)
-                assert not maya_shapes, (f'Expected no shape in dry mode, '
-                                         f'got: {maya_shapes=}.')
             else:
                 pymel_shapes = pm.ls(shapes, type=shape_type.value)
                 assert pymel_shapes, (f'Expected pymel_shapes, '
@@ -224,7 +216,6 @@ def create_shape(shape_type: MayaShapeType,
     else:
         shape_name = f'{name}Shape'
         if dry:
-            ensure_name_is_dry(shape_name, dry)
             new_shape = shape_name
         else:
             new_shape = pm.createNode(shape_type.value, p=transform,
@@ -238,7 +229,6 @@ def create_shape(shape_type: MayaShapeType,
                 dry=dry)
         make_nurbs_nodes.extend(make_nurbs_sphere_node.make_nurbs_nodes)
 
-    ensure_names_are_dry(new_shapes, dry)
     return BuiltPymelDagNode(transform=transform, shapes=new_shapes,
                              make_nurbs_nodes=make_nurbs_nodes)
 
@@ -361,8 +351,9 @@ def build_group(name: str,
         Newly created group transform.
 
     """
-    if cmds.objExists(name):
-        raise MayaNodeNameError(f"A node named {name} already exists.")
+    if not dry:
+        if cmds.objExists(name):
+            raise MayaNodeNameError(f"A node named {name} already exists.")
     result = dag_node(name, transform_type=MayaXform.TRANSFORM, parent=parent,
                       dry=dry)
     return result

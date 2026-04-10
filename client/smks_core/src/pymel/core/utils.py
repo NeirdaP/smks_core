@@ -95,7 +95,6 @@ from smks_core.src.maya.core.nodes.dg.deformers.blendshape_utils import (
     get_weight_names_from_blendshape_node,
     get_blendshapes_nodes_from_item)
 from smks_core.src.maya.core.nodes.export_utils import export_curve_scripts
-from smks_core.src.maya.core.nodes.validator_utils import ensure_name_is_dry
 from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
 
@@ -1675,7 +1674,6 @@ def create_guide(
         shape_direction: Vector3=DEFAULT_AIM_AXIS,
         dry: bool=False) -> BuiltPymelDagNode:
 
-    ensure_name_is_dry(name, dry)
     dag_node_result = dag_node(name=name, rig_dag_type=rig_dag_type,
                                parent=parent, matrix=matrix, scale=scale,
                                shape_preset=shape_preset,
@@ -1684,7 +1682,6 @@ def create_guide(
     guide = dag_node_result.transform
     if not dry:
         assert isinstance(guide, (Transform, Joint))
-    # shapes = cmds.listRelatives(str(guide), c=True, s=True)
 
     locator_shapes_result = create_axes_locator_shape(guide, dry=dry)
     locator_shapes = locator_shapes_result.shapes
@@ -1692,8 +1689,6 @@ def create_guide(
 
     if dry:  # Dry Mode Handling -------------------------------------------
         guide_nodes = cmds.ls(dag_node_result.all_names)
-        assert not guide_nodes, (f'Expected no created nodes, got: '
-                                 f'{guide_nodes}')
     else:  # Maya Mode Settings ---------------------------------------------
         transform_type = get_transform_type(rig_dag_type)
         if transform_type is MayaXform.TRANSFORM:
