@@ -686,7 +686,9 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
             add_influences_to_skin_cluster(skin_cluster, e.missing_influences)
     else:
         args = (item, valid_influences)
-        kwargs = {'name': skin_cluster_name}
+        kwargs = {'name': skin_cluster_name,
+                  "maximumInfluences": skin_cluster_data.maximum_influences,
+                  "obeyMaxInfluences": skin_cluster_data.obey_max_influences}
         if i == 0:
             skin_cluster = create_skin_cluster(*args, **kwargs)
         else:
@@ -842,15 +844,24 @@ def copy_skin(
         else:
             destination_item_names = str(destination_items)
         LOGGER.debug(f'{destination_item_names=}')
-        args = cmds.ls(source_geo_name, destination_item_names)
+        # args = cmds.ls(source_geo_name, destination_item_names)
+        kwargs['ss'] = str(source_skin_cluster)
+        kwargs['ds'] = str(destination_skin_cluster)
     else:
         destination_geo_name = str(destination_geo)
-        args = cmds.ls(source_geo_name, destination_geo_name)
+        # args = cmds.ls(source_geo_name, destination_geo_name)
         kwargs['ss'] = str(source_skin_cluster)
         kwargs['ds'] = str(destination_skin_cluster)
 
-    LOGGER.debug(f"""cmds.copySkinWeights(*{args},  **{kwargs})""")
-    cmds.copySkinWeights(*args, **kwargs)
+    LOGGER.info(f"""cmds.copySkinWeights(**{kwargs})""")
+    LOGGER.info("""copySkinWeights - ss
+    upperlip_skin_proxy_crv_skinCluster - ds
+    upperlip_out_linear_crv_skinCluster - noMirror - surfaceAssociation
+    closestComponent - influenceAssociation
+    label - influenceAssociation
+    oneToOne;""")
+    # cmds.copySkinWeights(*args, **kwargs)
+    cmds.copySkinWeights(**kwargs)
     if stored_selection:
         LOGGER.debug(f'{get_(2)}Re-selecting stored selection...')
         cmds.select(stored_selection, replace=True)
@@ -1047,12 +1058,16 @@ def create_destination_skin_cluster_from_source(source: SkinCluster,
     skin_cluster_config_dict = get_skin_cluster_config_dict(source,
                                                             mirror=None)
     skin_cluster_config_dict[DeformerWeightsData.TYPE] = pm.objectType(source)
-    skin_cluster_name = get_skin_cluster_name(destination)
-    skin_cluster_config_dict[DeformerWeightsData.NAME] = skin_cluster_name
+    skin_cluster_config_dict[DeformerWeightsData.NAME] = (
+        get_skin_cluster_name(destination))
+    skin_cluster_config_dict[DeformerWeightsData.MAXIMUM_INFLUENCES] = (
+        cmds.getAttr(f"{source}.mi"))
+    skin_cluster_config_dict[DeformerWeightsData.OBEY_MAX_INFLUENCES] = (
+        cmds.getAttr(f"{source}.mmi"))
 
     skin_cluster_data = DeformerData(skin_cluster_config_dict)
     skin_cluster = get_initialized_skin_cluster(skin_cluster_data,
-                                               destination, i=0)
+                                                destination, i=0)
     return skin_cluster
 
 
@@ -1286,8 +1301,9 @@ def create_skin_cluster(item: pm.nt.Transform,
 
     valid_influences = influences.valid
     inf_names = [f'{_}' for _ in valid_influences]
-    skin_cluster = pm.skinCluster(valid_influences, item, tsb=True, name=name,
-                                  removeUnusedInfluence=False, **kwargs)
+    skin_cluster = pm.skinCluster(valid_influences, item, tsb=True,
+                                  name=name, removeUnusedInfluence=False,
+                                  **kwargs)
 
     check_influences_order(skin_cluster, joints)
     check_influences_order(skin_cluster, valid_influences)

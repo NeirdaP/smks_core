@@ -19,9 +19,11 @@ class DeformerWeightsData:
     NAME = 'name'
     TYPE = 'type'
     INFLUENCES = 'influences'
+    MAXIMUM_INFLUENCES = "maxInfluences"
+    OBEY_MAX_INFLUENCES = "maintainMaxInfluences"
 
 
-class DeformerData(object):
+class DeformerData:
     def __init__(self, deformer_data=None):
         """
         Initialize DeformerData object.
@@ -48,6 +50,9 @@ class DeformerData(object):
         self._weights = None
         self._type = None
         self._influences = None
+        self._max_influences: int = 1
+        self._obey_max_influences: bool = True
+
 
         if deformer_data:
             self.dict = deformer_data
@@ -92,6 +97,22 @@ class DeformerData(object):
         self._influences = influences
 
     @property
+    def maximum_influences(self) -> int:
+        return self._max_influences
+
+    @maximum_influences.setter
+    def maximum_influences(self, max_influences: int):
+        self._max_influences = max_influences
+
+    @property
+    def obey_max_influences(self) -> bool:
+        return self._obey_max_influences
+
+    @obey_max_influences.setter
+    def obey_max_influences(self, maintain_max_influences: bool):
+        self._obey_max_influences = maintain_max_influences
+
+    @property
     def dict(self):
         return {DeformerWeightsData.NAME: self.name,
                 DeformerWeightsData.WEIGHTS: self.weights,
@@ -117,6 +138,16 @@ class DeformerData(object):
         _weights = input_dict.get(DeformerWeightsData.WEIGHTS, None)
         if _weights:
             self.weights = _weights
+
+        _obey_max_influences = input_dict.get(
+                DeformerWeightsData.OBEY_MAX_INFLUENCES, None)
+        if _obey_max_influences:
+            self.obey_max_influences = _obey_max_influences
+
+        _max_influences = input_dict.get(DeformerWeightsData.MAXIMUM_INFLUENCES,
+                                         None)
+        if _max_influences:
+            self.maximum_influences = _max_influences
 
     @staticmethod
     def _get_valid_dict(

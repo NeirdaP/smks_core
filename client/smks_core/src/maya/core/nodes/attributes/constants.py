@@ -63,6 +63,7 @@ COLOR_CHANNELS = tuple('rgb')
 FORBIDDEN_ATTRIBUTE_TYPES = ('Tdata', 'typed', )
 FORBIDDEN_DATA_TYPES = ('TdataNumeric', 'double2')
 RO_ATTR = 'rotateOrder'
+VISIBILITY_ATTR = "visibility"
 ROTATE_ORDERS = ['xyz',
                  'yzx',
                  'zxy',

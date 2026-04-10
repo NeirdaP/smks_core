@@ -10,7 +10,7 @@ from smks_core.src.smks_utils.python import check_type
 from .dag.exceptions import RotateOrderMismatchError
 
 # Local Imports
-from .attributes.constants import RO_ATTR
+from .attributes.constants import RO_ATTR, VISIBILITY_ATTR
 from .attributes.enums import RotateOrder
 from .dag.transforms.enums import MayaXform
 
@@ -61,6 +61,14 @@ def get_rotate_orders_table():
     return rotate_orders
 
 
+def set_transform_rotate_orders_display(transform: str):
+    cmds.setAttr(f'{transform}.{RO_ATTR}', k=False, cb=True, lock=False)
+
+
+def set_transform_visibility_display(transform: str):
+    cmds.setAttr(f'{transform}.{VISIBILITY_ATTR}', k=False, cb=True, lock=False)
+
+
 def set_rotate_orders_display(items: list[str] | tuple[str]):
     """
     Set items rotate order settable and visible in the channel box but
@@ -69,4 +77,5 @@ def set_rotate_orders_display(items: list[str] | tuple[str]):
     for item in items:
         # pymel_item = get_pymel_item(item)
         # pymel_item.rotateOrder.set(k=False, cb=True, lock=False)
-        cmds.setAttr(f'{item}.{RO_ATTR}', k=False, cb=True, lock=False)
+        # cmds.setAttr(f'{item}.{RO_ATTR}', k=False, cb=True, lock=False)
+        set_transform_rotate_orders_display(item)
