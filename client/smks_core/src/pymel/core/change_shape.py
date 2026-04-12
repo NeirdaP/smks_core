@@ -12,20 +12,20 @@ from .utils import build_curve_from_script, add_nurbs_shape_to_item
 
 
 def set_transform_shape_data(transform, name: str, shape_dicts: list[dict]):
-    ref_shape_item = build_curve_from_script(curve_script={name: shape_dicts},
-                                             direction=(0, 0, 0), name=name,
-                                             suffix='import#')
-    for shape in ref_shape_item.getShapes():
+    result = build_curve_from_script(curve_script={name: shape_dicts},
+                                     direction=(0, 0, 0), name=name,
+                                     suffix='import#')
+    for shape in result.shapes:
         LOGGER.info(f'- shape (before add_shape_to_item): '
                     f'{shape}')
         LOGGER.info(f'shape.lineWidth.get(): '
                     f'{shape.lineWidth.get()}')
-    add_nurbs_shape_to_item(transform, ref_shape_item, replace_shape=True,
+    add_nurbs_shape_to_item(transform, result.transform, replace_shape=True,
                             scale=(1, 1, 1), smart_resize=False)
 
-    LOGGER.debug(f"Deleting ref_shape_item '{ref_shape_item}'"
+    LOGGER.debug(f"Deleting ref_shape_item '{result.transform}'"
                  f"...")
-    pm.delete(ref_shape_item)
+    pm.delete(result)
 
 
 def set_items_shape_data(items, shape_data_dict):
