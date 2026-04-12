@@ -205,6 +205,9 @@ from .nodes.utils import (get_connected_make_nurb_sphere_nodes,
 from .virtual_instances.utils import get_pymel_item
 
 
+MAYA_IDENTITY = tuple(MAYA_IDENTITY)
+
+
 def select_cvs():
     """Select CVs."""
     selected_items = get_selected_items()
@@ -215,10 +218,9 @@ def select_cvs():
 def export_shape_data_from_selection(destination_file_path,
                                      progress_callback) -> bool:
     """Export Shape data from selected items."""
-    result = export_curve_scripts(
-            items=get_selected_curves(),
-            destination_file_path=destination_file_path,
-            progress_callback=progress_callback)
+    result = export_curve_scripts(items=get_selected_curves(),
+                                  destination_file_path=destination_file_path,
+                                  progress_callback=progress_callback)
     if result:
         return True
 
@@ -283,7 +285,10 @@ def set_reference_display_on_selected_transform():
 
 @undoable
 def build_curve_from_script(curve_script: dict[str, list[dict[str, Any]]],
-                            direction=(0, 1, 0), scale=(1, 1, 1), name=None, suffix=None):
+                            direction=(0, 1, 0),
+                            scale=(1, 1, 1),
+                            name=None,
+                            suffix=None) -> BuiltPymelDagNode:
     """Build curve."""
     assert curve_script, f"Expected a curve_script, got: {curve_script}."
 
@@ -293,8 +298,7 @@ def build_curve_from_script(curve_script: dict[str, list[dict[str, Any]]],
     if suffix is None:
         suffix = 'scripted#'
 
-    root_transform = None
-
+    main = None
     for item_name, shape_dicts in curve_script.items():
         assert isinstance(shape_dicts, list), ('Expected shape_dicts list, '
                                                f'got: {shape_dicts}')
@@ -302,15 +306,16 @@ def build_curve_from_script(curve_script: dict[str, list[dict[str, Any]]],
         if not shape_dicts:
             continue
 
-        # Create Root Transform
+        # Naming
         root_name = str(item_name)
         if name:
             root_name = str(name)
 
         if suffix:
             root_name = f'{root_name}_{suffix}'
-        root_transform = dag_node(root_name,
-                                  transform_type=MayaXform.TRANSFORM)
+
+        # Building
+        main = dag_node(root_name, transform_type=MayaXform.TRANSFORM)
         for _shape_dict in shape_dicts:
 
             fresh_dict = copy.deepcopy(_shape_dict)
@@ -328,24 +333,24 @@ def build_curve_from_script(curve_script: dict[str, list[dict[str, Any]]],
                 positions =  fresh_dict['point']
                 fresh_dict['point'] = get_scaled_positions(positions, scale)
             # -------------------------------------------------------------
-            transform = pm.curve(**fresh_dict)
+            tmp_transform = pm.curve(**fresh_dict)
             if name:
-                transform = pm.rename(transform, name)
+                tmp_transform = pm.rename(tmp_transform, name)
 
             if direction != (0, 0, 0):
-                set_lib_curve_direction(transform, direction)
+                set_lib_curve_direction(tmp_transform, direction)
 
             # Parent transform's shape(s) to root_transform
-            shapes = transform.getShapes()
+            shapes = tmp_transform.getShapes()
             if shapes:
                 for shape in shapes:
                     LOGGER.info(f'- shape: {shape}')
                     for attr, value in override_dict.items():
                         pm.setAttr(f'{shape}.{attr}', value)
-                pm.parent(shapes, root_transform, s=True, r=True)
-                pm.delete(transform)
-
-    return root_transform
+                main.shapes = pm.parent(shapes, main.transform,
+                                        s=True, r=True)
+                pm.delete(tmp_transform)
+    return main
 
 
 @undoable
@@ -2473,7 +2478,7 @@ def rig_items(items: list,
 
 def create_curve_from_transforms(
         transforms: list[Transform],
-        name: str='curve_from_transforms#') -> Transform:
+        name: str='curve_from_transforms#') -> BuiltPymelDagNode:
     """Create and return a curve generated from given transforms."""
     curve_script = get_curve_script_from_items(transforms)
     return build_curve_from_script(curve_script, name=name)
