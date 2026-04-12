@@ -6,3 +6,5 @@ EXTENDED_SIDES = list(MIRROR_SIDES) + [SideName.CENTER, ]
 
 
 GRP_SUFFIX = "_grp"
+MIRROR_SIDES_MAP: dict[SideName, SideName] = {MIRROR_SIDES[0]: MIRROR_SIDES[1],
+                                              MIRROR_SIDES[1]: MIRROR_SIDES[0]}

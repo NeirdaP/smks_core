@@ -5,26 +5,15 @@ from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.smks_utils.linguistics import SideName
 
 # Local Relative Imports
-from .constants import MIRROR_SIDES, EXTENDED_SIDES
+from .constants import EXTENDED_SIDES, MIRROR_SIDES_MAP
 
 
 def get_mirror_side_name(side: SideName) -> SideName | None:
-    """
-    Args:
-        side: side name
-
-    Returns:
-        The opposite side name from given side name, if Any.
-    """
-    try:
-        index = MIRROR_SIDES.index(side)
-        mirror_index = 1 - index
-        return MIRROR_SIDES[mirror_index]
-    except ValueError as e:
-        LOGGER.error(str(e))
-        LOGGER.warning(f'{side} is not sided and will be returned has a '
-                       f'mirror side.')
-    return None
+    """Return the opposite side name, or None if the side has no mirror."""
+    mirror = MIRROR_SIDES_MAP.get(side)
+    if mirror is None:
+        LOGGER.warning(f"{side} has no mirror side.")
+    return mirror
 
 
 def get_ordered_sides(side: SideName) -> list[SideName]:
