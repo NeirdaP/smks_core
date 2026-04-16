@@ -502,11 +502,15 @@ def build_node(item_type: MayaDgType | MayaShapeType | RigDagType | RigDgType,
         name: str,
         rotate_order: RotateOrder = RotateOrder.XYZ,
         parent=None):
+    LOGGER.info("Checkpoint 1")
     if isinstance(item_type, RigDagType):
-        return build_rig_dag_node(item_type, name,
-                                      rotate_order=rotate_order,
-                                      parent=parent)
+        LOGGER.info("Checkpoint 2")
+        LOGGER.info(f"Building rig_dag_node... ({item_type=})")
+        return build_rig_dag_node(item_type, name, rotate_order=rotate_order,
+                                  parent=parent)
     else:
+        LOGGER.info("Checkpoint 3")
+        LOGGER.info(f"Building non rig_dag_node... ({item_type=})")
         return build_non_rig_dag_node(item_type, name, parent=parent)
 
 

@@ -433,6 +433,14 @@ def build_rig_dag_node(
         rotate_order: RotateOrder = RotateOrder.XYZ,
         parent=None):
     transform_type = get_transform_type(item_type)
+
+    # TODO write a pytest (tmp debug check) ----------------------------------
+    LOGGER.info(f"{item_type=}")
+    LOGGER.info(f"{transform_type=}")
+    if item_type is RigDagType.GROUP:
+        assert transform_type is MayaXform.TRANSFORM
+    # ------------------------------------------------------------------------
+
     if not transform_type:
         raise RuntimeError(f'Expected a transform_type, got: '
                            f'{transform_type}.')

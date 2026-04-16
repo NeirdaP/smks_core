@@ -110,6 +110,11 @@ def duplicate_attribute(source_attribute: Attribute,
         kwargs_override = dict()
     check_type(prefix, str, 'prefix')
 
+    if not destination_item or not pm.objExists(destination_item):
+        raise ValueError(f"Expected a destination_item transform, "
+                         f"got: {destination_item} of type: "
+                         f"{type(destination_item)}")
+
     # Get info from source_attribute
 
     kwargs = get_attr_kwargs(source_attribute, prefix=prefix)

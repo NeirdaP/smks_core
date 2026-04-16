@@ -25,7 +25,7 @@ def set_transform_shape_data(transform, name: str, shape_dicts: list[dict]):
 
     LOGGER.debug(f"Deleting ref_shape_item '{result.transform}'"
                  f"...")
-    pm.delete(result)
+    pm.delete(result.transform)
 
 
 def set_items_shape_data(items, shape_data_dict):
