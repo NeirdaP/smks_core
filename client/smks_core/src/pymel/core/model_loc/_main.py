@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, BALISE, Indent
 

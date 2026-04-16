@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from smks_core.src.smks_utils.logging import LOGGER, Indent
 
 BALISE = '=' * 80

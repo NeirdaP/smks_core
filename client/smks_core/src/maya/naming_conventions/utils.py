@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import Type
 
 from smks_core.src.smks_utils.logging import LOGGER

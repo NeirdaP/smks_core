@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Qtpy
 from qtpy.QtGui import QDoubleValidator
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,

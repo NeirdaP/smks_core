@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Standard Libraries
 from collections import OrderedDict
 from typing import Any
@@ -309,7 +311,7 @@ class NamingConvention:
             if side == 'None':
                 side = None
             else:
-                side = side.lower()
+                side = SideName[side.upper()]
         return self.sides[side]
 
     def _get_special_core_name(self, core_name: str | Any) -> str:

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """Attributes."""
 
 from smks_core.src.smks_utils.python.lists import (get_alt_items,

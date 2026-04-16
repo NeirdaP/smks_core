@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """Rig Wheel Module."""
 
 # Maya / DCC

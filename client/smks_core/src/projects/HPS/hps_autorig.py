@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Pymel
 import pymel.core as pm
 

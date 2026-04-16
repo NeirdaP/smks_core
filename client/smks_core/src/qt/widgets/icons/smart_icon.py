@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from qtpy.QtWidgets import QWidget
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QIcon, QColor, QPixmap

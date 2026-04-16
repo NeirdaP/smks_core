@@ -35,6 +35,7 @@ class RigDagType(Enum):
     RIVET = 'rivet'
     # endregion
     # region Nurbs Surfaces
+    NURBS_SURFACE = "nurbsSurface"
     GUIDE = 'guide'
     EYE_GUIDE = 'eye_guide'
     # endregion

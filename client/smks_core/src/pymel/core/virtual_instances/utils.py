@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Standard Libraries
 from typing import Type, TypeVar
 

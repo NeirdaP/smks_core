@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Standard Libraries
 from typing import TypedDict, Any
 
@@ -270,9 +272,9 @@ def add_attr(maya_node: str,
 
 # region Private Functions
 def _validate_attribute_type(attr_type: AttributeType):
-    if not isinstance(attr_type, (MayaAttributeType, CustomMayaAttributeType)):
+    if not isinstance(attr_type, AttributeType):
         raise TypeError(f'Expected an attribute type of type '
-                        f'MayaAttributeType or CustomMayaAttributeType, '
+                        f'AttributeType, '
                         f'got: {attr_type} of type: {type(attr_type)}.')
 
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import pymel.core as pm
 from pymel.core.nodetypes import (Transform, Joint, ParentConstraint,
                                   ScaleConstraint, AimConstraint)

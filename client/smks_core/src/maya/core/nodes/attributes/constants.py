@@ -6,7 +6,7 @@ from .attribute_types import (BoolAttr, ShortAttr, Short2Attr, Short3Attr,
                               MessageAttr, SeparatorAttr, EnumAttr)
 
 # Local
-from .enums import MayaAttributeType
+from .enums import MayaAttributeType, AttributeType
 
 DISPLAY_TYPES = ('Normal', 'Template', 'Reference')
 
@@ -39,7 +39,7 @@ MULTI_ATTRIBUTE_TYPES = (MayaAttributeType.SHORT2,
 ATTR_TYPES = (MayaAttributeType.DOUBLE, MayaAttributeType.FLOAT,
               MayaAttributeType.FLOAT3)
 
-MULTI_TO_SIMPLE_TYPES = {attr_type: MayaAttributeType(attr_type.value[:-1])
+MULTI_TO_SIMPLE_TYPES = {attr_type: AttributeType(attr_type.value[:-1])
                          for attr_type in MULTI_ATTRIBUTE_TYPES
                          if attr_type.value[-1] in '23'}
 

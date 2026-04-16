@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout
 from qtpy.QtCore import Signal
 

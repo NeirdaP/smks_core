@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from pymel.core import PyNode
 
 from qtpy.QtCore import Signal, QObject

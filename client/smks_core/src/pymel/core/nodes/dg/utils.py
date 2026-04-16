@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from maya.api import OpenMaya as om
 from pymel import core as pm
 from pymel.core import PyNode

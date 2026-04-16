@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Maya
 from typing import Iterable
 

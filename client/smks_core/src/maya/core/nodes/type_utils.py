@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from maya import cmds
 
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType

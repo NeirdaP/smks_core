@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # ─────────────────────────────────────────────────────────────
 # Pymel
 from pymel import core as pm

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import pymel.core as pm
 
 from smks_core.src.smks_utils.logging.constants import SPACE

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Standard Libraries
 from typing import Any
 
@@ -18,7 +20,7 @@ from smks_core.src.maya.core.nodes.lock_utils import (restore_node_lock_state,
 
 # Local
 from .add import add_attr
-from .enums import MayaAttributeType
+from .enums import MayaAttributeType, AttributeType
 from .validator_utils import check_attribute, is_attribute
 from .new_attribute_settings import NewAttributeSettings
 from .lock_utils import unlock_attr, lock_attr
@@ -259,8 +261,8 @@ def get_attribute_value(attribute: str):
     return filter_fake_list_value(value)
 
 
-def get_attribute_type(attribute: str) -> MayaAttributeType:
-    return MayaAttributeType(cmds.getAttr(attribute, typ=True))
+def get_attribute_type(attribute: str) -> AttributeType:
+    return AttributeType(cmds.getAttr(attribute, typ=True))
 
 
 def get_node_attribute_value(node,

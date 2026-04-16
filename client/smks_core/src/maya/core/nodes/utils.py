@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # ─────────────────────────────────────────────────────────────
 # Maya / DCC
 import maya.cmds

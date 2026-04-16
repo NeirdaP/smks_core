@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """Rig Tools Module."""
 
 import pymel.core as pm

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from dataclasses import dataclass, asdict
 
 from smks_core.src.maya.core.nodes.attributes.enums import AttributeType

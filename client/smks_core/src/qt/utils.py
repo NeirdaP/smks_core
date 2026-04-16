@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Qtpy
 from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QGraphicsItem)
 from qtpy.QtGui import QColor, QPalette, QCursor

@@ -1,7 +1,8 @@
 from enum import Enum
 
 
-class MayaAttributeType(Enum):
+class AttributeType(Enum):
+    """Combined enum of all Maya attribute types (built-in + custom)."""
     BOOL = "bool"
     SHORT = "short"
     SHORT2 = "short2"
@@ -20,10 +21,45 @@ class MayaAttributeType(Enum):
     STRING_ARRAY = "stringArray"
     ENUM = "enum"
     MESSAGE = "message"
-
-
-class CustomMayaAttributeType(Enum):
+    # Custom types
     SEPARATOR = "separator"
+
+
+class _EnumViewMeta(type):
+    """Metaclass making view classes iterable and isinstance-compatible."""
+    def __iter__(cls):
+        return (v for k, v in vars(cls).items()
+                if isinstance(v, AttributeType))
+
+    def __instancecheck__(cls, instance):
+        return instance in tuple(cls)
+
+
+class MayaAttributeType(metaclass=_EnumViewMeta):
+    """View over built-in Maya attribute types in AttributeType."""
+    BOOL = AttributeType.BOOL
+    SHORT = AttributeType.SHORT
+    SHORT2 = AttributeType.SHORT2
+    SHORT3 = AttributeType.SHORT3
+    LONG = AttributeType.LONG
+    LONG2 = AttributeType.LONG2
+    LONG3 = AttributeType.LONG3
+    FLOAT = AttributeType.FLOAT
+    FLOAT2 = AttributeType.FLOAT2
+    FLOAT3 = AttributeType.FLOAT3
+    DOUBLE = AttributeType.DOUBLE
+    DOUBLE2 = AttributeType.DOUBLE2
+    DOUBLE3 = AttributeType.DOUBLE3
+    COMPOUND = AttributeType.COMPOUND
+    STRING = AttributeType.STRING
+    STRING_ARRAY = AttributeType.STRING_ARRAY
+    ENUM = AttributeType.ENUM
+    MESSAGE = AttributeType.MESSAGE
+
+
+class CustomMayaAttributeType(metaclass=_EnumViewMeta):
+    """View over custom attribute types in AttributeType."""
+    SEPARATOR = AttributeType.SEPARATOR
 
 
 class MayaAttrArg(Enum):
@@ -63,6 +99,3 @@ class RotateOrder(Enum):
     XZY = 3
     YXZ = 4
     ZYX = 5
-
-
-AttributeType = MayaAttributeType | CustomMayaAttributeType

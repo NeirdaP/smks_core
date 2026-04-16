@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """Css StyleSheets related functions"""
 # Standard Libraries
 import html

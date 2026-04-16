@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Standard Libraries
 import os
 import datetime

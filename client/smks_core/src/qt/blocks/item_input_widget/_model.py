@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from pymel.core import PyNode
 
 from smks_core.src.exceptions import SelectionError

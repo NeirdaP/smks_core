@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Standard Libraries
 import math
 from dataclasses import dataclass

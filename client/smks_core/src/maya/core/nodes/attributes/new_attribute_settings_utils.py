@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from smks_core.src.maya.core.nodes.attributes import NewAttributeSettings
 
 
