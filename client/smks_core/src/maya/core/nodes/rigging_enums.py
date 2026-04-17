@@ -40,6 +40,7 @@ class RigDagType(Enum):
     EYE_GUIDE = 'eye_guide'
     # endregion
     # region Meshes
+    MESH = "mesh"
     INPUT_BS = 'input_bs'
     OUTPUT_BS = 'output_bs'
     SKIN_PROXY = 'skin_proxy'
