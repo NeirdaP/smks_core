@@ -20,6 +20,7 @@ from .core.nodes.dag.dag_node_utils import (create_joint,
                                             build_poly_msh_from_surface,
                                             build_group,
                                             dag_node)
+from .core.nodes.dag.xforms.joints import get_radius
 from .core.nodes.skin_cluster_utils import skin_geometry
 from .core.nodes.utils import build_multiply_divide_node, build_node
 from .core.utils import create_guide, create_controller
@@ -46,6 +47,7 @@ __all__ = ["add_attr",
            "duplicate_attribute",
            "ensure_group_exists",
            "geometry_constraint",
+           "get_radius",
            "hide_item",
            "parent_constraint",
            "revolve_around_curve",

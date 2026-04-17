@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from maya import cmds
 
-import pymel.core as pm
-
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.smks_utils.logging import LOGGER
 
@@ -31,16 +29,3 @@ def get_uv_coordinates(surf_shape, position):
         uv_val.append(cmds.getAttr(
             '{}.parameter{}'.format(closest_point_on_surface, channel)))
     return uv_val
-
-
-def attach_ribbon(radii: list | tuple, leader_anim_nulls: list | tuple):
-    """
-    Attach a ribbon to leader_anims
-    Args:
-        radii:
-        leader_anim_nulls:
-    """
-    for i, (jnt, anim_null) in enumerate(zip(radii, leader_anim_nulls)):
-        LOGGER.info(f'[{i}] Constraining jnt: {jnt} > anim_null: '
-                    f'{anim_null}...')
-        pm.parentConstraint(jnt, anim_null, mo=False)
