@@ -1,6 +1,8 @@
 from maya import cmds, mel
 
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.exceptions import MayaCycleError
+from smks_core.src.smks_utils.logging import LOGGER
 
 
 def ensure_node_exists(node_name: str):
@@ -38,3 +40,14 @@ def delete_unused_nodes():
 def get_all_anim_controllers_name() -> list[str]:
     return cmds.ls('*_anim', type=[MayaXform.TRANSFORM.value,
                                    MayaXform.JOINT.value])
+
+
+def ensure_no_cycles():
+    cycle = cmds.cycleCheck(all=True)
+    if cycle:
+        cycling_plugs = cmds.cycleCheck(all=True, dag=True, l=True)
+        message = f"{len(cycling_plugs)} cycle plugs detected:"
+        LOGGER.error(message)
+        for plug in cycling_plugs:
+            LOGGER.error(f"\t{plug}")
+        raise MayaCycleError(message)

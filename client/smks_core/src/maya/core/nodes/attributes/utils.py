@@ -391,3 +391,8 @@ def get_existing_attributes(maya_node, attrs_list) -> list[str]:
         if cmds.objExists(f"{maya_node}.{attr_name}"):
             existing_attrs.append(attr_name)
     return existing_attrs
+
+
+def ensure_attribute_exists(node: str, attribute: NewAttributeSettings):
+    if not cmds.objExists(f"{node}.{attribute.ln}"):
+        add_model_attribute(f'{node}', attribute)

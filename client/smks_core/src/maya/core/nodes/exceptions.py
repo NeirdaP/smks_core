@@ -8,3 +8,7 @@ class MayaNodeTypeError(SupaException): pass
 
 
 class MayaNodeNameError(SupaException): pass
+
+
+class MayaCycleError(SupaException):
+    pass

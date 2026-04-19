@@ -74,7 +74,7 @@ def set_select_type(select_type: SelectType):
 
 
 def get_existing_file_path_from_user(
-        starting_directory: str | Path=None) -> Path:
+        starting_directory: str | Path=None) -> Path | None:
     """
     Args:
         starting_directory:
@@ -88,8 +88,6 @@ def get_existing_file_path_from_user(
     user_file_path = file_dialog(file_mode=FileMode.SINGLE_EXISTING_FILE,
                                  file_filter=None,
                                  starting_directory=starting_directory)
-    if user_file_path is None:
-        raise UserPathError('No path selected by user.')
     return user_file_path
 
 
