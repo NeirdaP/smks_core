@@ -50,6 +50,8 @@ def delete_shapes_from_transform(transform: str):
     if isinstance(transform, (list, tuple)):
         raise TypeError(f'Expected a single item, got {type(transform)}')
     shapes = get_transform_shapes(transform)
+    if not shapes:
+        return
 
     LOGGER.info(f'Deleting {len(shapes)} shapes...')
     cmds.delete(shapes)

@@ -82,11 +82,11 @@ class RemapDialogController:
         # file_path = self._view.get_remap_dict_file_path_from_user()
         file_path = get_existing_file_path_from_user(
                 starting_directory=self.remap_dict_directory)
-        remap_dict = get_json_content(file_path)
-        self._model.validate_remap_dict(remap_dict)
-        self._view.update_missing_influences_widget(self.missing_influences,
-                                                  self.skin_joints,
-                                                  remap_dict)
+        if file_path and file_path.exists():
+            remap_dict = get_json_content(file_path)
+            self._model.validate_remap_dict(remap_dict)
+            self._view.update_missing_influences_widget(
+                    self.missing_influences, self.skin_joints, remap_dict)
 
     def _save_remap_dict(self):
         LOGGER.info('Saving remap dict...')
