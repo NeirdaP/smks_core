@@ -334,9 +334,13 @@ def create_visibility_attribute(leader_item: str,
 
 
 @undoable
-def create_switch_attribute(master_item, attr_name, inputs,
-                            add_switch_attr=True, cascade=False, labels=None,
-                            dv=0):
+def create_switch_attribute(master_item: Transform,
+                            attr_name: str,
+                            inputs: list[Attribute],
+                            add_switch_attr: bool=True,
+                            cascade: bool=False,
+                            labels: list[str]=None,
+                            dv: int=0):
 
     # check master_item input *********************************************
     master_item_msg = f"Given master item '{master_item}' doesn't exist."
@@ -354,7 +358,7 @@ def create_switch_attribute(master_item, attr_name, inputs,
         raise RuntimeError(msg)
 
     for _input in inputs:
-        assert isinstance(_input, pm.Attribute), ('Expected pm.Attribute, '
+        assert isinstance(_input, Attribute), ('Expected pm.Attribute, '
                                                   f'got: {_input} of type ('
                                                   f'{type(_input)}).')
 
@@ -363,7 +367,7 @@ def create_switch_attribute(master_item, attr_name, inputs,
         attr_name_msg = f"Given attr_name '{attr_name}' is not valid."
         LOGGER.error(attr_name_msg)
         raise RuntimeError(attr_name_msg)
-    if pm.objExists('.'.join((str(master_item), attr_name))):
+    if pm.objExists(f'{master_item}.{attr_name}'):
         attr_exists_msg = f"Given attr_name '{attr_name}' already exists."
         LOGGER.error(attr_exists_msg)
         raise RuntimeError(attr_exists_msg)

@@ -1,8 +1,7 @@
 # Local Imports
 from .core.attributes_utils import duplicate_attribute
-from .core.nodes.attributes.utils import (add_model_attribute,
-                                          hide_item,
-                                          add_attr)
+from .core.nodes.attributes.utils import (add_model_attribute, hide_item,
+                                          add_attr, create_switch_attribute)
 from .core.nodes.dag.constraint_utils import (aim_constraint,
                                               parent_constraint,
                                               scale_constraint,
@@ -23,8 +22,8 @@ from .core.nodes.dag.dag_node_utils import (create_joint,
 from .core.nodes.dag.xforms.joints import get_radius
 from .core.nodes.skin_cluster_utils import skin_geometry
 from .core.nodes.utils import build_multiply_divide_node, build_node
-from .core.utils import create_guide, create_controller
-
+from .core.utils import (create_guide, create_controller,
+                         get_height_and_size_from_items)
 
 __all__ = ["add_attr",
            "add_model_attribute",
@@ -42,12 +41,14 @@ __all__ = ["add_attr",
            "create_joint",
            "create_guide",
            "create_shape",
+           "create_switch_attribute",
            "create_controller_shape",
            "dag_node",
            "duplicate_attribute",
            "ensure_group_exists",
            "geometry_constraint",
            "get_radius",
+           "get_height_and_size_from_items",
            "hide_item",
            "parent_constraint",
            "revolve_around_curve",
