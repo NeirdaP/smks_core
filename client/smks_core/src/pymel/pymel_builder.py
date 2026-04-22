@@ -1,7 +1,8 @@
 # Local Imports
 from .core.attributes_utils import duplicate_attribute
 from .core.nodes.attributes.utils import (add_model_attribute, hide_item,
-                                          add_attr, create_switch_attribute)
+                                          add_attr, create_switch_attribute,
+                                          connect_attributes)
 from .core.nodes.dag.constraint_utils import (aim_constraint,
                                               parent_constraint,
                                               scale_constraint,
@@ -38,6 +39,7 @@ __all__ = ["add_attr",
            "build_multiply_divide_node",
            "build_poly_msh_from_surface",
            "build_rig_dag_node",
+           "connect_attributes",
            "create_controller",
            "create_locator",
            "create_joint",
