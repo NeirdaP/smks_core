@@ -23,7 +23,8 @@ from .core.nodes.dag.xforms.joints import get_radius
 from .core.nodes.skin_cluster_utils import skin_geometry
 from .core.nodes.utils import build_multiply_divide_node, build_node
 from .core.utils import (create_guide, create_controller,
-                         get_height_and_size_from_items)
+                         get_height_and_size_from_items, create_locator,
+                         get_items_bounding_box)
 
 __all__ = ["add_attr",
            "add_model_attribute",
@@ -38,6 +39,7 @@ __all__ = ["add_attr",
            "build_poly_msh_from_surface",
            "build_rig_dag_node",
            "create_controller",
+           "create_locator",
            "create_joint",
            "create_guide",
            "create_shape",
@@ -49,6 +51,7 @@ __all__ = ["add_attr",
            "geometry_constraint",
            "get_radius",
            "get_height_and_size_from_items",
+           "get_items_bounding_box",
            "hide_item",
            "parent_constraint",
            "revolve_around_curve",
