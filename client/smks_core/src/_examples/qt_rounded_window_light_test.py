@@ -1,30 +1,30 @@
-import sys
-# from PySide import QtCore, QtGui
-from qtpy import QtCore, QtGui, QtWidgets
+from qtpy.QtCore import Qt, QRectF
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QPushButton
+from qtpy.QtGui import QPainterPath, QRegion, QCursor
 
 
-class Custom(QtWidgets.QWidget):
+class CustomRoundTestWidget(QWidget):
     def __init__(self, *args, **kwargs):
-        QtWidgets.QWidget.__init__(self, *args, **kwargs)
+        QWidget.__init__(self, *args, **kwargs)
         # self.setWindowOpacity(0.9)
-        self.setWindowFlags(QtCore.Qt.Popup | QtCore.Qt.FramelessWindowHint)
+        self.setWindowFlags(Qt.Popup | Qt.FramelessWindowHint)
         self.setWindowTitle('Custom')
 
         radius = 40.0
-        path = QtGui.QPainterPath()
+        path = QPainterPath()
         self.resize(440, 220)
-        path.addRoundedRect(QtCore.QRectF(self.rect()), radius, radius)
-        mask = QtGui.QRegion(path.toFillPolygon().toPolygon())
+        path.addRoundedRect(QRectF(self.rect()), radius, radius)
+        mask = QRegion(path.toFillPolygon().toPolygon())
         self.setMask(mask)
-        self.move(QtGui.QCursor.pos())
+        self.move(QCursor.pos())
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QVBoxLayout())
         self.layout().setContentsMargins(radius, radius, 2 * radius, 2 * radius)
 
-        title_bar_layout = QtWidgets.QGridLayout()
+        title_bar_layout = QGridLayout()
         title_bar_layout.setColumnStretch(1, 100)
         self.layout().addLayout(title_bar_layout)
-        close_button = QtWidgets.QPushButton('X')
+        close_button = QPushButton('X')
         close_button.clicked.connect(self.close_button_pressed)
         title_bar_layout.addWidget(close_button, 0, 2)
         # self.layout().addWidget(close_button)

@@ -1,22 +1,22 @@
-import sys
-# from PySide import QtCore, QtGui
-from qtpy import QtCore, QtGui, QtWidgets
+from qtpy.QtCore import Qt, QRectF
+from qtpy.QtWidgets import QWidget
+from qtpy.QtGui import QPainterPath, QRegion, QCursor
 
 
-class Custom(QtWidgets.QWidget):
+class CustomRoundWidget(QWidget):
     def __init__(self, *args, **kwargs):
-        QtWidgets.QWidget.__init__(self, *args, **kwargs)
+        QWidget.__init__(self, *args, **kwargs)
         # self.setWindowOpacity(0.9)
-        self.setWindowFlags(QtCore.Qt.Popup | QtCore.Qt.FramelessWindowHint)
+        self.setWindowFlags(Qt.Popup | Qt.FramelessWindowHint)
         self.setWindowTitle('Custom')
 
         radius = 40.0
-        path = QtGui.QPainterPath()
+        path = QPainterPath()
         self.resize(440, 220)
-        path.addRoundedRect(QtCore.QRectF(self.rect()), radius, radius)
-        mask = QtGui.QRegion(path.toFillPolygon().toPolygon())
+        path.addRoundedRect(QRectF(self.rect()), radius, radius)
+        mask = QRegion(path.toFillPolygon().toPolygon())
         self.setMask(mask)
-        self.move(QtGui.QCursor.pos())
+        self.move(QCursor.pos())
 
     def closeEvent(self, event):
         event.accept()
