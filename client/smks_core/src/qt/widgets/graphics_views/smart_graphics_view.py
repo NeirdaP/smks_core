@@ -42,9 +42,31 @@ class SmartGraphicsView(QGraphicsView):
         self.setRenderHint(QPainter.Antialiasing)
 
     def fit_view(self):
-        self.fitInView(self.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
+        self.fitInView(
+            self.scene().itemsBoundingRect(),
+            Qt.AspectRatioMode.KeepAspectRatio)
 
     def wheelEvent(self, event):
         delta = event.angleDelta().y() / 120
         factor = 1.1 ** delta
         self.scale(factor, factor)
+        self._grow_scene_rect_to_viewport()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._grow_scene_rect_to_viewport()
+
+    def _grow_scene_rect_to_viewport(self):
+        # Keep sceneRect covering a padded area around the viewport so
+        # scrollbars allow panning past itemsBoundingRect() at any zoom.
+        # Pad by one viewport in each direction — otherwise, when zoomed
+        # in, the viewport rect is smaller than itemsBoundingRect and
+        # the union is a no-op.
+        viewport_scene_rect = self.mapToScene(
+            self.viewport().rect()).boundingRect()
+        padded = viewport_scene_rect.adjusted(
+            -viewport_scene_rect.width(),
+            -viewport_scene_rect.height(),
+            viewport_scene_rect.width(),
+            viewport_scene_rect.height())
+        self.setSceneRect(self.sceneRect().united(padded))
