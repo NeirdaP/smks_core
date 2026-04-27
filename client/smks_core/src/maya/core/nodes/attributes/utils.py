@@ -337,7 +337,6 @@ def set_attribute_value(node_attribute_name: str, value: Any):
 
 
 def set_joint_radius(maya_joint: str, radius_value):
-    check_type(radius_value, float, 'radius_value')
     cmds.setAttr(f'{maya_joint}.radius', radius_value)
 
 

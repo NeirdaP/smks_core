@@ -1116,97 +1116,6 @@ def create_transform_deprecated(core_name=DefaultNames.TRANSFORM,
                     parent=parent, scale=scale)
 
 
-def create_group(core_name: str,
-                 rig_dag_type: RigDagType=RigDagType.GROUP,
-                 matrix=MAYA_IDENTITY,
-                 naming_convention=DEFAULT_NAMING_CONVENTION,
-                 extra_part=None,
-                 parent=None,
-                 side=None,
-                 scale=DEFAULT_SCALE):
-    """
-    Return a new joint item with a suffix _skin
-    """
-    if core_name is None:
-        core_name = DefaultNames.GROUP
-    name = naming_convention.compute_name(core_name=core_name,
-                                          item_type=rig_dag_type, side=side,
-                                          extra_part=extra_part)
-    return dag_node(name=name, rig_dag_type=rig_dag_type, matrix=matrix,
-                    parent=parent, scale=scale)
-
-
-@undoable
-def preset_curves(core_names: list, matrices: list=None,
-                  naming_convention=DEFAULT_NAMING_CONVENTION,
-                  parents: list = None, side=None, scale=DEFAULT_SCALE,
-                  shape_direction: list=DEFAULT_AIM_AXIS,
-                  shape_preset: ShapePreset=DEFAULT_CONTROLLER,
-                  transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE):
-    """
-    Return a new nurbsCurve item
-    """
-    valid_core_names_types = (list, tuple)
-    if not isinstance(core_names, valid_core_names_types):
-        raise TypeError(f'Expected core_names of type '
-                        f'{valid_core_names_types}, got {type(core_names)}.')
-
-    transforms = []
-    if matrices:
-        # Creating new transforms with shapes at specified locations (matrices)
-        LOGGER.info(f'Using provided {len(matrices)} matrices...')
-
-        if matrices and not transform_type:
-            raise ValueError(f'Expected a transform_type with matrices, '
-                             f'got {transform_type}.')
-
-        # Looping on matrices
-        for i, matrix in enumerate(matrices):
-            core_name = get_core_name_for_i_in_list(i, core_names)
-            new_transform = create_preset_curve(
-                    core_name=core_name, matrix=matrix,
-                    naming_convention=naming_convention, parent=None,
-                    side=side, scale=scale, shape_direction=shape_direction,
-                    shape_preset=shape_preset,
-                    transform_type=DEFAULT_TRANSFORM_TYPE)
-            transforms.append(new_transform)
-    else:
-        if transform_type is None:
-            transform_type = DEFAULT_TRANSFORM_TYPE
-        if parents:
-            # Creating new transforms and shapes
-            # Looping on parents
-            for i, parent in enumerate(parents):
-                core_name = get_core_name_for_i_in_list(i, core_names)
-                new_transform = create_preset_curve(
-                        core_name=core_name, matrix=MAYA_IDENTITY,
-                        naming_convention=naming_convention, parent=parent,
-                        side=side, scale=scale,
-                        shape_direction=shape_direction,
-                        shape_preset=shape_preset,
-                        transform_type=transform_type)
-                transforms.append(new_transform)
-        else:
-            LOGGER.warning(f'parents: {parents}')
-            if core_names:
-                for i, core_name in enumerate(core_names):
-                    new_transform = create_preset_curve(
-                            core_name=core_name,
-                            matrix=MAYA_IDENTITY,
-                            naming_convention=naming_convention,
-                            parent=parent,
-                            side=side, scale=scale,
-                            shape_direction=shape_direction,
-                            shape_preset=shape_preset,
-                            transform_type=transform_type)
-                    transforms.append(new_transform)
-            else:
-                raise RuntimeError('Unexpected transform creation mode')
-    if not transforms:
-        raise RuntimeError('No transform created.')
-    return transforms
-
-
 def add_nurbs_curve_shape_to_item(
         transform: Transform,
         naming_convention=DEFAULT_NAMING_CONVENTION,
@@ -1721,7 +1630,8 @@ def create_guide(
         else:  # Assume guide is a joint
             set_joint_side(guide, side)
             set_joint_draw_style(guide, JointDisplayModes.NONE)
-            set_joint_radius(guide, radius)
+
+        set_joint_radius(guide, radius)
 
     radius_attr_str = f"{guide}.radius"
 

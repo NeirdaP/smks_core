@@ -1,40 +1,49 @@
 from pymel import core as pm
 
-from smks_core.src.maya.core.constants import DEFAULT_SIZE
-from smks_core.src.maya.decorators import undoable
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
+# Core - Pipe
+from smks_core.src.pipe.kabaret.burrow.assets import get_asset, get_asset_name
+
+# Core - Maya
+from smks_core.src.maya.core.constants import DEFAULT_SIZE
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
+
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.rigging.actor import (get_size_from_items,
                                               get_settings,
                                               add_to_bake_output_set)
 from smks_core.src.maya.rigging.actor_config import (CONTROLLERS_DICT,
                                                      DEFAULT_SHAPE)
-from smks_core.src.pymel.core.nodes.attributes.utils import \
-    add_scale_attributes
 from smks_core.src.maya.rigging.constants import ACTOR_DIRECTION, DEFAULT_COLOR
-from smks_core.src.pipe.kabaret.burrow.assets import get_asset, get_asset_name
-from smks_core.src.pymel.core.utils import create_group, create_controller
-from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
-from smks_core.src.smks_utils.logging import LOGGER
+
+# Local Imports
+from .nodes.attributes.utils import add_scale_attributes
+from .nodes.dag import dag_node
+from .utils import create_controller
+from .virtual_instances.utils import get_pymel_item
 
 
 def get_grp(core_name, parent=None,
             naming_convention=DEFAULT_NAMING_CONVENTION):
-    grp_name = naming_convention.compute_name(core_name, 'group')
-    if pm.objExists(grp_name):
-        homonyms = pm.ls(grp_name)
+    item_type = RigDagType.GROUP
+    name = naming_convention.compute_name(core_name, item_type)
+
+    if pm.objExists(name):
+        homonyms = pm.ls(name)
         if len(homonyms) > 1:
-            raise NameError('More than one item is named {}'.format(grp_name))
-        grp = get_pymel_item(grp_name)
+            raise NameError('More than one item is named {}'.format(name))
+        grp = get_pymel_item(name)
         if parent != grp.getParent():
             LOGGER.warning(f'Reparenting \'{grp}\' to \'{parent}\'')
             pm.parent(grp, parent)
         return grp
     else:
-        return create_group(core_name=core_name, parent=parent,
-                            naming_convention=naming_convention)
+        return dag_node(name=name, rig_dag_type=item_type, parent=parent)
 
 
 @undoable
