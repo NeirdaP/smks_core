@@ -63,7 +63,7 @@ def lock_attributes(attributes: list[str] | tuple[str, ...], lock=True,
                      channelBox=channel_box)
 
 
-def lock_item_xforms(item):
+def lock_item_xforms(item: str):
     xform_attrs = list(XFORM_ATTRIBUTES)
     xform_attrs.append('v')
     lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=True)

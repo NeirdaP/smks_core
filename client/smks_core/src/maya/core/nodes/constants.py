@@ -37,6 +37,8 @@ _NURBS_SURFACE = RigElementStructure(MayaXform.TRANSFORM,
 _SURF_GUIDE = RigElementStructure(MayaXform.JOINT, MayaShapeType.NURBS_SURFACE)
 _CURVE_GUIDE = RigElementStructure(MayaXform.JOINT, MayaShapeType.NURBS_CURVE)
 
+_FOLLICLE = RigElementStructure(MayaXform.TRANSFORM, MayaShapeType.FOLLICLE)
+
 
 # Define Rigging concepts and their associated default structure (xform, shape)
 RIG_DAG_TYPE_TO_STRUCTURE = {
@@ -65,10 +67,12 @@ RIG_DAG_TYPE_TO_STRUCTURE = {
     RigDagType.RIVET: _LOCATOR,
     # endregion
     # region Nurbs Surfaces
+    RigDagType.NURBS_SURFACE: _NURBS_SURFACE,
     RigDagType.GUIDE: _SURF_GUIDE,
     RigDagType.EYE_GUIDE: _CURVE_GUIDE,
     # endregion
     # region Meshes
+    RigDagType.MESH: _MESH,
     RigDagType.INPUT_BS: _MESH,
     RigDagType.OUTPUT_BS: _MESH,
     RigDagType.SKIN_PROXY: _MESH,
@@ -80,4 +84,6 @@ RIG_DAG_TYPE_TO_STRUCTURE = {
 
     # unused?
     RigDagType.LOC_UP: _LOCATOR,
+
+    RigDagType.FOLLICLE: _FOLLICLE,
 }

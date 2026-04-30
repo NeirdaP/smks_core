@@ -11,17 +11,12 @@ from maya import cmds
 import pymel.core as pm
 
 # Core - Utils
-from smks_core.src.smks_utils.python.serialization import serialize_dict
 
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 
-from smks_core.src.maya.core.nodes.attributes.lock_utils import (
-    ensure_attribute_is_unlocked, restore_attribute_lock_state)
-from smks_core.src.maya.core.nodes.attributes.reset_utils import (
-    get_stored_reset_attr_data)
 from smks_core.src.maya.rigging.naming import get_reset_attr_name
 
 RESET_ATTR_NAME = get_reset_attr_name()
@@ -159,57 +154,6 @@ def _get_stored_reset_attr_data(
         return result
     else:
         return
-
-
-def store_reset_data(item: str, data: dict,
-                     naming_convention=DEFAULT_NAMING_CONVENTION):
-    """
-    Store any reset value in the default value of the custom attributes and
-    as a serialized dict in a custom string attribute for other maya defined
-    attributes.
-    Args:
-        item:
-        data:
-        naming_convention:
-
-    Returns:
-
-    """
-    user_defined_attributes = cmds.listAttr(item, ud=True)
-
-    filtered_data = {}
-    for attribute_name, value in data.items():
-        if (user_defined_attributes
-                and attribute_name in user_defined_attributes):
-            full_attr = f'{item}.{attribute_name}'
-            cmds.addAttr(full_attr, e=True, dv=value)
-        else:
-            attr_short_name = cmds.attributeQuery(attribute_name, node=item,
-                                                  shortName=True)
-            filtered_data[attr_short_name] = value  # store only short name
-
-
-    if filtered_data:
-        # get data attr as a Pymel Attribute
-        reset_attr_name = get_reset_attr_name(naming_convention)
-        stored_data = get_stored_reset_attr_data(
-                item, reset_attr_name=reset_attr_name)
-
-        lock_state = ensure_attribute_is_unlocked(reset_attr_name)  # unlock data attr
-
-        if stored_data:
-            new_data = stored_data.copy()
-            new_data.update(filtered_data)
-        else:
-            new_data = filtered_data.copy()
-
-        serialized_data = serialize_dict(new_data)  # turn dict it into str
-
-        pymel_attr = pm.PyNode(reset_attr_name)
-        pymel_attr.set(serialized_data)
-        # cmds.setAttr(attr, filtered_data, type="string")  # set data attr
-
-        restore_attribute_lock_state(reset_attr_name, lock_state)  # relock data attr
 
 
 def check_anim_controllers_list(anim_controllers=[]):

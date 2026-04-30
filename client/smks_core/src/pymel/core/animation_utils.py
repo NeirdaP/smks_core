@@ -1,9 +1,11 @@
 from maya import cmds
 from pymel import core as pm
-from pymel.core.nodetypes import Transform
+from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.maya.animation import ANIM_CURVE_TYPES
 from smks_core.src.maya.animation.helpers import TARGET_ATTR, get_mirror_value
+from smks_core.src.maya.core.nodes.dag.transforms.controllers_utils import \
+    is_tagged_as_controller
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.attribute_types import StringAttr
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import \
@@ -135,3 +137,16 @@ def mirror_items_attrs(items, attr_exceptions=()):
 
 def reset_selected():
     reset_items_attrs(cmds.ls(sl=True, type='transform'))
+
+
+def get_parent_anim(parent: Transform | Joint) -> Transform | Joint | None:
+    """
+    Args:
+        parent:
+
+    Returns:
+        Given parent, is tagged as a controller, or None
+    """
+    if not is_tagged_as_controller(str(parent)):
+        return None
+    return parent

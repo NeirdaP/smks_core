@@ -429,28 +429,6 @@ def build_circle(name, normal, sw) -> tuple[Transform, MakeNurbCircle]:
     return transform, make_nurbs_circle_node
 
 
-def build_rig_dag_node(
-        item_type: MayaDgType | MayaShapeType | RigDagType | RigDgType,
-        name: str,
-        rotate_order: RotateOrder = RotateOrder.XYZ,
-        parent=None):
-    transform_type = get_transform_type(item_type)
-
-    # TODO write a pytest (tmp debug check) ----------------------------------
-    LOGGER.info(f"{item_type=}")
-    LOGGER.info(f"{transform_type=}")
-    if item_type is RigDagType.GROUP:
-        assert transform_type is MayaXform.TRANSFORM
-    # ------------------------------------------------------------------------
-
-    if not transform_type:
-        raise RuntimeError(f'Expected a transform_type, got: '
-                           f'{transform_type}.')
-    node = pm.createNode(transform_type.value, n=name, parent=parent)
-    set_transform_rotate_order(f'{node}', rotate_order)
-    return node
-
-
 def build_curve(curve_name: str,
                 degree: int = 1,
                 periodic: bool = False,

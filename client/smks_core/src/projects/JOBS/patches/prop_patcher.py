@@ -3,7 +3,7 @@ from pathlib import Path
 from maya import cmds
 
 from smks_core.src.smks_utils.files import get_constant_from_file_ast
-from smks_core.src.maya.rigging.reset_attributes import (store_reset_data)
+from smks_core.src.maya.core.nodes.attributes.utils import store_reset_data
 from smks_core.src.pymel.core.nodes.attributes.utils import get_reset_data_dict
 from maya_tools.src.lib.py_tools.projects.JOBS.abstract_patcher import (
     AbstractPatcher)

@@ -226,9 +226,9 @@ def get_curve_dict_from_transforms(transforms: list,
         different_coordinates = set(curve_points)
         different_coordinates_amount = len(different_coordinates)
         if different_coordinates_amount < 2:
-            raise ValueError(
-                'Expected at least two different point coordinates for '
-                'periodicity, got {}'.format(different_coordinates_amount))
+            raise ValueError('Expected at least two different point '
+                             'coordinates for periodicity, got '
+                             f'{different_coordinates_amount}')
         # append first curve point again for periodicity
         curve_points.append(curve_points[0])
         curve_dict['k'] = [i for i in range(len(curve_points))]

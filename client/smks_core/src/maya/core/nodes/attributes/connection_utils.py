@@ -66,9 +66,6 @@ def connect_attributes(source_attribute: str,
     """
     dest_lock_state = ensure_attribute_is_unlocked(destination_attribute)
 
-    LOGGER.debug(f'Connecting {source_attribute} -> {destination_attribute} ('
-                f'force={force}, lock={lock})')
-
     source_split_attr = split_attr(source_attribute)
     dest_split_attr = split_attr(destination_attribute)
     ensure_lists_cardinality(source_split_attr, dest_split_attr)
@@ -77,6 +74,8 @@ def connect_attributes(source_attribute: str,
         ensure_not_already_connected(src_at, dest_at)
         cmds.connectAttr(src_at, dest_at, force=force)
 
+    if lock is True:
+        dest_lock_state = True  # User lock override
     restore_attribute_lock_state(destination_attribute, dest_lock_state)
 
 

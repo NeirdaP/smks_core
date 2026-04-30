@@ -79,7 +79,7 @@ TYPES = {
 
     # Maya Shape Type
     MayaShapeType.CAMERA.value: 'camera',
-    MayaShapeType.FOLLICLE.value: 'folShape',
+    MayaShapeType.FOLLICLE.value: 'fol',
     MayaShapeType.LOCATOR.value: 'loc',
     MayaShapeType.MESH.value         : 'msh',
     MayaShapeType.NURBS_CURVE.value  : 'crv',

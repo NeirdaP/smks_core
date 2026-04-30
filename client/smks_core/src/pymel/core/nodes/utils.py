@@ -19,7 +19,7 @@ from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 
 from smks_core.src.maya.core.nodes.dag.transforms.enums import (
-    JointDisplayModes)
+    JointDisplayModes, MayaXform)
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
@@ -46,8 +46,8 @@ from smks_core.src.smks_utils.python.lists import (get_matching_items,
 from .attributes.utils import (add_control_attr, get_incoming_connections,
                                get_in_msh, set_dest_attrs_from_source_attrs,
                                get_node_attrs)
-from .dag.dag_node_utils import build_rig_dag_node
-from .dg.utils import build_non_rig_dag_node, dg_node, create_matrix_nodes
+from .dag.dag_node_utils import dag_node
+from .dg.utils import dg_node, create_matrix_nodes
 from .dag.xforms.joints import set_draw_style
 from .selection import get_selected_transforms, select_items
 
@@ -500,15 +500,32 @@ def get_offset_vector(vector_a, vector_b, core_name,
     return sum_pma.output3D
 
 
-def build_node(item_type: MayaDgType | MayaShapeType | RigDagType | RigDgType,
+def build_node(
+        item_type: MayaDgType | MayaShapeType | RigDagType | RigDgType,
         name: str,
         rotate_order: RotateOrder = RotateOrder.XYZ,
         parent=None):
-    if isinstance(item_type, RigDagType):
-        return build_rig_dag_node(item_type, name, rotate_order=rotate_order,
-                                  parent=parent)
+    if isinstance(item_type, (MayaXform, MayaShapeType, RigDagType)):
+        rig_dag_type = None
+        transform_type = None
+        shape_type = None
+        if isinstance(item_type, RigDagType):
+            rig_dag_type = item_type
+        elif isinstance(item_type, MayaXform):
+            transform_type = item_type
+        elif isinstance(item_type, MayaShapeType):
+            shape_type = item_type
+        return dag_node(name,
+                        rig_dag_type=rig_dag_type,
+                        transform_type=transform_type,
+                        shape_type=shape_type,
+                        rotate_order=rotate_order,
+                        parent=parent)
+    elif isinstance(item_type, (MayaDgType, RigDgType)):
+        # return build_dg_node(item_type, name, parent=parent)
+        return dg_node(item_type, name, parent=parent)
     else:
-        return build_non_rig_dag_node(item_type, name, parent=parent)
+        raise TypeError(f"Unsupported type: {item_type=}")
 
 
 def build_multiply_divide_node(

@@ -267,6 +267,11 @@ def add_attr(maya_node: str,
                       attr_type is CustomMayaAttributeType.SEPARATOR or lock)
 
     return main_attr
+
+def add_separator(maya_node: str, name: str) -> str:
+    """Add a Separator Attribute to given item."""
+    return add_attr(maya_node, attr_type=CustomMayaAttributeType.SEPARATOR,
+                    ln=name)
 # endregion
 
 

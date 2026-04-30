@@ -32,6 +32,8 @@ from smks_core.src.maya.core.nodes.xforms.utils import (
 from smks_core.src.pymel.core.maths_utils import get_end_position
 
 
+MAYA_IDENTITY = tuple(MAYA_IDENTITY)
+
 def get_create_at_center_matrices(selected_items):
     matrix = get_matrix_from_position(get_pivots_center(selected_items))
     return [matrix, ]

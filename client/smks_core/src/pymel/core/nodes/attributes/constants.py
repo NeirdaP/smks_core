@@ -1,4 +1,5 @@
-from smks_core.src.maya.rigging.constants import NON_RESETABLE_ATTRIBUTE_TYPES
+from smks_core.src.maya.core.nodes.attributes.constants import \
+    NON_RESETABLE_ATTRIBUTE_TYPES
 
 # Core - Pymel (Safe to Import Low Level module)
 from smks_core.src.pymel.core.virtual_instances.constants import (

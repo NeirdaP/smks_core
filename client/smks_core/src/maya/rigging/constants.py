@@ -13,8 +13,6 @@ from smks_core.src.smks_utils.linguistics.english.enums import SideName
 from smks_core.src.maya.core.defaults import (DEFAULT_AIM_AXIS,
                                               DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 from smks_core.src.maya.core.enums import MayaColor, RigModeName, AnimTypes
-from smks_core.src.maya.core.nodes.attributes.constants import (
-    MULTI_ATTRIBUTE_TYPES)
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
@@ -44,8 +42,6 @@ UP_DICT = {ALL_AXES_VEC[0]: ALL_AXES_VEC[1],
 #  |  \ / |__) |__  /__`
 #  |   |  |    |___ .__/
 DEFAULT_TRANSFORM_TYPE = MayaXform.TRANSFORM
-
-NON_RESETABLE_ATTRIBUTE_TYPES = list(MULTI_ATTRIBUTE_TYPES) + ['string']
 
 #  __     __   __
 # |  \ | /__` |__) |     /\  \ /

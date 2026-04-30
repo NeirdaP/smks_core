@@ -30,14 +30,14 @@ from smks_core.src.maya.core.nodes.attributes.lock_utils import (
 from smks_core.src.maya.core.nodes.average_utils import AXES
 from smks_core.src.maya.rigging.matrix_switch import get_enum
 from smks_core.src.maya.rigging.naming import get_reset_attr_name
-from smks_core.src.maya.rigging.reset_attributes import (DV_TABLE,
-                                                         store_reset_data)
+from smks_core.src.maya.rigging.reset_attributes import (DV_TABLE)
 from smks_core.src.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
                                                    MayaNamingConvention)
 from smks_core.src.maya.core.nodes.attributes import CustomMayaAttributeType
 
 from smks_core.src.maya.core.nodes.attributes.utils import (
-    add_model_attribute as add_model_attribute_cmds, set_attribute)
+    add_model_attribute as add_model_attribute_cmds, set_attribute,
+    store_reset_data)
 from smks_core.src.maya.core.nodes.attributes.new_attribute_settings_utils\
     import normalize_attribute
 

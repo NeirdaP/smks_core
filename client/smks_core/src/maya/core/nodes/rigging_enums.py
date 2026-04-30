@@ -53,4 +53,4 @@ class RigDagType(Enum):
     # unused?
     LOC_UP = 'loc_up'
 
-    MODEL_LOC = 'model_loc'
+    FOLLICLE = "follicle"

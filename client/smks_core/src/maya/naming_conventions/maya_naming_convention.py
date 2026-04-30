@@ -3,18 +3,19 @@ from __future__ import annotations
 # Standard Libraries
 from collections import OrderedDict
 
-from smks_core.src.maya.core.nodes.naming.exceptions import MayaNameError
+
 # Core - Naming Conventions
 from smks_core.src.smks_utils.linguistics.naming_conventions import (
     EmptyNameError, NamingConvention)
 from smks_core.src.smks_utils.linguistics import SideName
-from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.enums import MayaNode
-from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg.enums import RigDgType
+from smks_core.src.maya.core.nodes.enums import MayaNode
+from smks_core.src.maya.core.nodes.naming.exceptions import MayaNameError
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
+from smks_core.src.maya.core.nodes.type_utils import get_shape_type
 
 
 # Constant
@@ -53,16 +54,19 @@ class MayaNamingConvention(NamingConvention):
         """
         controllers = OrderedDict()
         for key, value in list(self.special_core_names.items()):
-            controllers[key] = self.compute_name(core_name=value,
-                                                 item_type=RigDagType.ANIM_CONTROLLER,
-                                                 side=SideName.CENTER,
-                                                 extra_part=None)
+            controllers[key] = self.compute_name(
+                    core_name=value, item_type=RigDagType.ANIM_CONTROLLER,
+                    side=SideName.CENTER, extra_part=None)
         return controllers
 
     def get_item_type_particle(self,
             item_type: MayaNode | RigDagType | RigDgType) -> str:
-        check_type(item_type, (MayaNode, RigDagType, RigDgType))
-        return self.types[item_type.value]
+        resolved_type = self.types.get(item_type.value)
+        if resolved_type is None:
+            # Fallback to shape type instead.
+            shape_type = get_shape_type(item_type)
+            resolved_type = self.types.get(shape_type.value)
+        return resolved_type
 
     def _get_attr_type_particle(self, attr_type: str) -> str:
         return self.attributes[attr_type]

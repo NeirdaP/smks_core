@@ -1,35 +1,43 @@
 from __future__ import annotations
 
+# Maya
 from maya.api import OpenMaya as om
+
+# Pymel
 from pymel import core as pm
 from pymel.core import PyNode
+from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.core.nodes.dg import MayaDgType, RigDgType
+# Core - Maya
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.plugins import load_plugin
 
 
-def build_non_rig_dag_node(
-        item_type: MayaDgType | MayaShapeType | RigDgType,
-        name: str,
-        parent=None):
-    if item_type not in (MayaDgType.ARC_LENGTH_DIMENSION,
-                         MayaShapeType.FOLLICLE):
-        parent = None
-    return pm.createNode(item_type.value, n=name, parent=parent)
 
-
-def dg_node(node_type: MayaDgType, name: str) -> PyNode:
+def dg_node(node_type: MayaDgType,
+            name: str,
+            parent: Transform | Joint | None=None) -> PyNode:
     """
     Create and
     Args:
         node_type:
         name:
+        parent: mandatory for arcLengthDimension nodes. Set to None otherwise.
 
     Returns:
         return a new Dependency Graph node
     """
-    new_node = pm.createNode(node_type.value, name=name)
+    if not isinstance(node_type, MayaDgType):
+        raise TypeError(f"Expected item_type of type (MayaDgType, RigDgType), "
+                        f"got: {node_type=}")
+
+    if node_type is MayaDgType.ARC_LENGTH_DIMENSION:
+        assert pm.objExists(parent), ("Please provide a parent for arc "
+                                         "length dimension nodes.")
+    else:
+        parent = None
+
+    new_node = pm.createNode(node_type.value, name=name, parent=parent)
     return new_node
 
 

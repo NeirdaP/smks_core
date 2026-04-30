@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from smks_core.src.smks_utils.maths import AXES
 from .attribute_types import (BoolAttr, ShortAttr, Short2Attr, Short3Attr,
                               LongAttr, Long2Attr, Long3Attr, FloatAttr,
@@ -91,3 +93,4 @@ NEW_ATTRIBUTE_SETTING_TYPES = {
     SeparatorAttr,
     EnumAttr,
 }
+NON_RESETABLE_ATTRIBUTE_TYPES = list(MULTI_ATTRIBUTE_TYPES) + ['string']

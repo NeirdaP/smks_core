@@ -11,19 +11,61 @@ import maya.api.OpenMaya as om
 from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector2, Vector3
-from smks_core.src.smks_utils.python import check_type
+from smks_core.src.smks_utils.python import serialize_dict
 
 # Core - Maya
 from smks_core.src.maya.core.maths_utils import filter_fake_list_value
 from smks_core.src.maya.core.nodes.lock_utils import (restore_node_lock_state,
                                                       ensure_node_is_unlocked)
+from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.rigging.naming import get_reset_attr_name
+from smks_core.src.maya.rigging.reset_attributes import DV_TABLE
 
 # Local
 from .add import add_attr
+from .constants import NON_RESETABLE_ATTRIBUTE_TYPES
 from .enums import MayaAttributeType, AttributeType
-from .validator_utils import check_attribute, is_attribute
+from .lock_utils import (unlock_attr, lock_attr, ensure_attribute_is_unlocked,
+                         restore_attribute_lock_state)
 from .new_attribute_settings import NewAttributeSettings
-from .lock_utils import unlock_attr, lock_attr
+from .attribute_types import StringAttr
+from .reset_utils import get_stored_reset_attr_data
+from smks_core.src.exceptions import MissingResetAttributeError
+from .validator_utils import check_attribute, is_attribute
+
+
+def get_node_attrs(node: str, ignore_parents_for_multi=False,
+                   short_names=False, unlocked=False,
+                   user_defined=False) -> list[str]:
+    """
+    Get Item Attrs.
+
+    Returns a list of given item's attributes
+    Note: if optional 'ignore_parents_for_multi' argument is set to True,
+    the returned list will never contain the multi attributes parent name
+    (only it's children).
+    """
+    if not cmds.objExists(node):
+        raise NameError(f"given item '{node}' doesn't exist")
+    raw_item_attrs = cmds.listAttr(node,
+                                 keyable=True,
+                                 multi=False,
+                                 shortNames=short_names,
+                                 unlocked=unlocked,
+                                 userDefined=user_defined,
+                                 visible=True)
+    if not raw_item_attrs:
+        return []
+    item_attrs = []
+    if ignore_parents_for_multi:
+        for raw_item_attr in raw_item_attrs:
+            full_name = f'{node}.{raw_item_attr}'
+            parent_attr = cmds.addAttr(full_name, q=True, parent=True)
+            if raw_item_attr != parent_attr:
+                item_attrs.append(raw_item_attr)
+    else:
+        item_attrs = list(raw_item_attrs)
+    return item_attrs
 
 
 def add_model_attribute(maya_node: str,
@@ -48,6 +90,102 @@ def add_model_attribute(maya_node: str,
                         **attribute.get_add_attr_kwargs())
     restore_node_lock_state(maya_node, lock_state)
     return new_attr
+
+
+def get_single_attr_data(item, attr, type_exceptions=('string',)):
+    full_attr_name = f'{item}.{attr}'
+    attr_type = cmds.getAttr(full_attr_name, type=True)
+
+    tolerance = 0.00001
+
+    if attr_type not in NON_RESETABLE_ATTRIBUTE_TYPES:
+        current_value = cmds.getAttr(full_attr_name)
+
+        user_defined = cmds.listAttr(full_attr_name, m=False, v=True, k=True,
+                                     shortNames=True, ud=True)
+        if user_defined:
+            if attr_type in type_exceptions:
+                raise TypeError(f'User Defined attribute {full_attr_name} is '
+                                f'of type {attr_type} and will be ignored.')
+            default_value = cmds.addAttr(full_attr_name, q=True, dv=True)
+            if default_value is None:
+                raise ValueError('User Defined attribute\'s Default value is '
+                                 'None.')
+
+            low_default = default_value - tolerance
+            high_default = default_value + tolerance
+            if not low_default < current_value < high_default:
+                cmds.addAttr(full_attr_name, e=True, dv=current_value)
+                default_value = cmds.addAttr(full_attr_name, q=True, dv=True)
+        else:
+            default_value = DV_TABLE.get(attr, None)
+            if default_value is None:
+                raise ValueError(f'Unable to get a proper default_Value for '
+                                 f'attr {attr}')
+
+            low_default = default_value - tolerance
+            high_default = default_value + tolerance
+            if not low_default < current_value < high_default:
+                value = cmds.getAttr(full_attr_name)
+                return value
+    raise RuntimeError(f'Unable to define reset_attr_data for {full_attr_name}')
+
+
+def get_reset_data_dict(item,
+                        reset_attr_name: str,
+                        type_exceptions=('string',)) -> dict:
+    """
+    Get Reset Attribute Data.
+    Args:
+        item: item to get reset_attr_data from
+        reset_attr_name: naming convention (default Supamonks)
+                type_exceptions: item rigging to ignore
+        type_exceptions:
+
+
+    Returns:
+        Every default value that is not default (0, or 1 for scale)
+
+    """
+    reset_attr_data = {}
+
+    # get keyable attrs
+    attrs = get_node_attrs(item, short_names=True)
+    if not attrs:
+        return reset_attr_data
+
+    # remove reset_attr_name from attrs
+    if reset_attr_name in attrs:
+        attrs.remove(reset_attr_name)
+
+    # Fill reset_attr dict
+    for attr in attrs:
+        try:
+            value = get_single_attr_data(item, attr,
+                                         type_exceptions=type_exceptions)
+            reset_attr_data[attr] = value
+        except Exception:
+            pass
+    return reset_attr_data
+
+
+def get_reset_data_dict_from_item(item: str,
+                                  reset_attr_name: str) -> dict[str, Any]:
+    try:
+        # Get reset data dictionary
+        data = get_reset_data_dict(item, reset_attr_name)
+    except Exception as e:
+        LOGGER.warning(str(e))
+        data = {}
+    return data
+
+
+def store_reset_data_for_all_attributes(item: str, reset_attr_name: str):
+    """Store Reset Attribute Data."""
+    if not cmds.objExists(item):
+        raise RuntimeError(f"item: {item} doesn't exist.")
+    data = get_reset_data_dict_from_item(item, reset_attr_name)
+    return store_reset_data(item, reset_attr_name, data)
 
 
 def attribute_exists(plug_string: str):
@@ -395,3 +533,55 @@ def get_existing_attributes(maya_node, attrs_list) -> list[str]:
 def ensure_attribute_exists(node: str, attribute: NewAttributeSettings):
     if not cmds.objExists(f"{node}.{attribute.ln}"):
         add_model_attribute(f'{node}', attribute)
+
+
+def store_reset_data(item: str, reset_attr_name: str, data: dict):
+    """
+    Store any reset value in the default value of the custom attributes and
+    as a serialized dict in a custom string attribute for other maya defined
+    attributes.
+    Args:
+        item:
+        data:
+        reset_attr_name:
+
+    Returns:
+
+    """
+    user_defined_attributes = cmds.listAttr(item, ud=True)
+
+    filtered_data = {}
+    for attribute_name, value in data.items():
+        if (user_defined_attributes
+                and attribute_name in user_defined_attributes):
+            full_attr = f'{item}.{attribute_name}'
+            cmds.addAttr(full_attr, e=True, dv=value)
+        else:
+            attr_short_name = cmds.attributeQuery(attribute_name, node=item,
+                                                  shortName=True)
+            filtered_data[attr_short_name] = value  # store only short name
+
+
+    if filtered_data:
+        reset_attr_plug = f'{item}.{reset_attr_name}'
+
+        try:
+            stored_data = get_stored_reset_attr_data(
+                    item, reset_attr_name=reset_attr_name)
+        except MissingResetAttributeError:
+            add_model_attribute(item, StringAttr(reset_attr_name))
+            stored_data = {}
+
+        lock_state = ensure_attribute_is_unlocked(reset_attr_plug)
+
+        if stored_data:
+            new_data = stored_data.copy()
+            new_data.update(filtered_data)
+        else:
+            new_data = filtered_data.copy()
+
+        serialized_data = serialize_dict(new_data)
+
+        cmds.setAttr(reset_attr_plug, serialized_data, type="string")
+
+        restore_attribute_lock_state(reset_attr_plug, lock_state)
