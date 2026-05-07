@@ -1,46 +1,99 @@
+# Standard Libraries
 import os
+from pathlib import Path
 
+# Maya - DCC
 from maya import cmds, mel
+
 
 # Utils
 from smks_core.src.smks_utils.files import split_path
 from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.python import get_timestamp
+
 
 # Pipe
 from smks_core.src.pipe import (DataType, retrieve_task_type_from_pipe,
                                 get_task_skin_file_path,
-                                get_task_model_file_path)
+                                get_task_model_file_path, CLEAN_BACKUP_GRP)
+from smks_core.src.pipe.api import retrieve_obj_export_temp_directory
 
-# Maya
-from smks_core.src.maya.core.plugins import load_plugin
+# Local Imports
+from .plugins import load_plugin
+from .nodes.attributes.utils import set_attribute
+from .nodes.dag.create_items import create_system_grp
+from .nodes.dag.hierarchy import parent_dag_nodes, get_parent
 
 
 def import_file(file_path, namespace='default_import_namespace'):
     """Import File."""
-    return cmds.importFile(file_path,
-                           namespace=namespace,
-                           ignoreVersion=True,
-                           mergeNamespacesOnClash=False,
-                           renameAll=True,
-                           preserveReferences=True,
-                           returnNewNodes=True)
+    return cmds.file(file_path,
+                     i=True,
+                     namespace=namespace,
+                     ignoreVersion=True,
+                     mergeNamespacesOnClash=False,
+                     renameAll=True,
+                     preserveReferences=True,
+                     returnNewNodes=True)
 
 
-def export_obj(file_path):
+def export_obj(file_path: Path):
     """
     Export selected as obj file
     Note: mel.eval allows to specify options to avoid exporting materials
     """
     load_plugin('objExport')
-    dirname = os.path.dirname(file_path)
-    if not os.path.isdir(dirname):
-        message = ('Required dirname: {} does not exist'.format(dirname))
-        LOGGER.warning(message)
-        # raise RuntimeError(message)
-        os.mkdir(dirname)
-    options = ('groups=0;ptgroups=0;materials=0;smoothing=0;normals=0')
-    return mel.eval('file -force -options "{}" -typ "OBJexport" -es "{}";'
-                    .format(options, file_path.replace('\\', '/')))
+    parent = file_path.parent
+    if not parent.is_dir():
+        LOGGER.warning(f'Required dirname: {parent} does not exist')
+        parent.mkdir(parents=True, exist_ok=True)
+    options = 'groups=0;ptgroups=0;materials=0;smoothing=0;normals=0'
+    return mel.eval(f'file -force -options "{options}" -typ "OBJexport" -es '
+                    f'"{file_path.as_posix()}";')
+
+
+def export_item(item: str, backup_grp_name=CLEAN_BACKUP_GRP):
+    # parents = pm.listRelatives(item, parent=True)
+    # parent = parents[0] if parents else None
+    item_nice = item.replace('|', '_')
+    item_short = item
+
+    # Export item into an obj file
+    cmds.select(item, r=True)
+    temp_dir = retrieve_obj_export_temp_directory()
+    # exported_obj_file = export_obj(os.path.join(temp_dir, f'{item_nice}.obj'))
+    path = Path(temp_dir, f'{item_nice}.obj')
+    exported_obj_file = export_obj(path)
+    imported_nodes = import_file(exported_obj_file)
+
+    _check_imported_nodes(imported_nodes)
+
+    clean_item = imported_nodes[0]
+
+    # Rename
+    cmds.rename(item, '_'.join([item_nice, get_timestamp()]))
+    cmds.rename(clean_item, item_short)
+
+    # Re parent _clean_item like original item was
+    parent = get_parent(item)
+    if parent:
+        parent_dag_nodes(clean_item, parent)
+
+    if backup_grp_name:
+        if not cmds.objExists(backup_grp_name):
+            backup_grp = create_system_grp(backup_grp_name)
+        else:
+            backup_grp = backup_grp_name
+        parent_dag_nodes(item, backup_grp)
+        set_attribute(backup_grp, "v", False)
+
+    if clean_item.shortName() != item_short:
+        raise RuntimeError(f'clean_item "{clean_item.shortName()}" does not '
+                           f'have expected short name "{item_short}"')
+
+    LOGGER.info(f'Cleaned item: "{clean_item}" and backup the original item '
+                f'as "{item}"')
+    return clean_item
 
 
 def reference_file(file_path, namespace='default_reference_namespace'):
@@ -172,3 +225,10 @@ def get_file_path_from_settings(asset_data_directory, item, versioned,
         directory_path = facial_directory_path
 
     return directory_path
+
+
+def _check_imported_nodes(imported_nodes: list):
+    if not imported_nodes:
+        raise RuntimeError('Nothing was imported')
+    if len(imported_nodes) > 2:
+        raise RuntimeError('More than 2 nodes have been imported')

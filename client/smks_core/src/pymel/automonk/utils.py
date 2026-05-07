@@ -1,15 +1,14 @@
 from pymel import core as pm
 
 from smks_core.src.exceptions import SnapTargetError
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.pymel.core.nodes.attributes.utils import (
     connect_attributes, get_output_connections)
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import \
     ShapePreset
-from smks_core.src.maya.core.nodes.dg.operation_nodes import \
-    create_add_double_linear
+from smks_core.src.pymel.core.nodes.dg.utils import create_add_double_linear
 from smks_core.src.maya.rigging.automonk.lib import (SNAP_TARGET_ATTR,
                                                      PROP_OFFSET_CORE_NAME,
                                                      PROP_CORE_NAME)

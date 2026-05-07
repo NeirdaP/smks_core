@@ -11,7 +11,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 # Core - Maya
 from smks_core.src.maya.core.nodes.dag.bounding_boxes import (get_node_dimensions, get_b_box,
                                                               get_bounding_box_center)
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 
 # Local Relative Imports
 from .utils import get_items_bounding_box

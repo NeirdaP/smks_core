@@ -12,7 +12,7 @@ from smks_core.src.maya.core.nodes.dg.deformers.blendshape_utils import (
     get_weight_names_from_blendshape_node, ensure_is_valid_bs_node)
 from smks_core.src.maya.rigging.add_grouped_blendshapes import (
     get_shaped_children, get_hierarchy_dict)
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.blendshape_utils import (

@@ -23,7 +23,7 @@ from smks_core.src.exceptions import GlobalScaleError
 from smks_core.src.utils import transfer_skin
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 from smks_core.src.maya.core.nodes.dag.hierarchy import get_all_ancestors
 from smks_core.src.maya.core.nodes.dag.transforms.enums import (

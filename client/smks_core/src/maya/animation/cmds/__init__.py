@@ -1,6 +1,6 @@
 from maya import cmds
 
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 
 
 @undoable

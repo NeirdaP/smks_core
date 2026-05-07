@@ -31,6 +31,8 @@ class MayaDgType(MayaNode):
     MAKE_NURB_CIRCLE = 'makeNurbCircle'
     MAKE_NURB_SPHERE = 'makeNurbSphere'
 
+    MULT_MATRIX = "multMatrix"
+
     BLENDSHAPE = MayaDeformerType.BLENDSHAPE.value
     BEND = MayaDeformerType.BEND.value
     WAVE = MayaDeformerType.WAVE.value
@@ -69,3 +71,14 @@ class RigDgType(Enum):
     TARGET = "target"
     # external plugins
     BCS_NODE = MayaPlugInDeformerType.BCS.value
+
+
+class ShaderType(Enum):
+    ANISOTROPIC = 'anisotropic'
+    LAMBERT = 'lambert'
+    BLINN = 'blinn'
+    PHONG = 'phong'
+    PHONG_E = 'phongE'
+    SURFACE_SHADER = 'surfaceShader'
+    LAYERED_SHADER = 'layeredShader'
+    RAMP_SHADER = 'rampShader'

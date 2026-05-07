@@ -1,5 +1,7 @@
 import pprint
 import maya_shader_tools
+
+import smks_core.src.maya.core.nodes.dg.shader_utils
 from . import add_minuscule_shaders
 import sys
 
@@ -20,5 +22,5 @@ if module_bank not in sys.path:
         pprint.pprint(sys.path)
 
 
-maya_shader_tools.remove_all_shaders()
+smks_core.src.maya.core.nodes.dg.shader_utils.remove_all_shaders()
 add_minuscule_shaders.add_minuscule_shaders()

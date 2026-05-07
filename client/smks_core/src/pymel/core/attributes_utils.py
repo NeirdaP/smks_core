@@ -13,8 +13,7 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_, Indent
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.dg.operation_nodes import (
-    create_add_double_linear)
+from .nodes.dg.utils import create_add_double_linear
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.attributes.validator_utils import (
     check_kwargs, is_connectable_attribute as _is_connectable_attribute)

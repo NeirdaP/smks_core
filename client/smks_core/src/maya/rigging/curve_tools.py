@@ -5,7 +5,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import NurbsCurve
 
 from smks_core.src.maya.core.nodes.xforms.utils import get_local_position
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 
 
 @undoable

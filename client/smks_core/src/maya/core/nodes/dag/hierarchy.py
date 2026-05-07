@@ -13,7 +13,7 @@ from smks_core.src.smks_utils.maths import AXES
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from ...decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (

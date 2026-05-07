@@ -8,7 +8,7 @@ from smks_core.src.smks_utils.maths import Vector3, DEFAULT_MIRROR_PLANE
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)

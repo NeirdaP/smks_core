@@ -1,13 +1,17 @@
 import os
-from . import get_asset_name
-import toolPrint
-import maya_shader_tools
-import debug_lib as dg
+
+from maya_tools.src.lib.py_tools._archive.toolPrint import toolPrint
+
+from smks_core.src.maya.core.nodes.dg.shader_utils import (
+    connect_file_to_shader, remove_all_shaders)
+from smks_core.src.pymel.core.utils import assign_lambert
+from smks_core.src.projects.minuscule2.get_asset_name import get_asset_name
+from smks_core.src.smks_utils.logging import LOGGER
 
 
 def recognize_mesh_by_name(mesh_names, meshes):
     # balise to display before evey print
-    balise = toolPrint.toolPrint('RECOGNIZE_MESH_BY_NAME')
+    balise = toolPrint('RECOGNIZE_MESH_BY_NAME')
     debug = 0
 
     LOGGER.info(1, debug,  'mesh_names: %s' % (mesh_names,) )
@@ -54,7 +58,7 @@ def add_minuscule_shaders():
             LOGGER.info(3, debug, mesh)
 
         # ASSET NAME
-        asset_name = str(get_asset_name.get_asset_name())
+        asset_name = str(get_asset_name())
 
         # DO NOT INCLUDE EYES MEANT TO USE the  CGFX SHADER
         eye_cgfx_shader = recognize_mesh_by_name(('eye_geo',), meshes)
@@ -67,9 +71,9 @@ def add_minuscule_shaders():
 
 
         # REMOVE ALL SHADERS
-        maya_shader_tools.remove_all_shaders()
+        remove_all_shaders()
         # ASSISGN LAMBERT TO MESHES
-        main_shader = maya_shader_tools.assign_lambert(meshes, asset_name+'_main')
+        main_shader = assign_lambert(meshes, asset_name+'_main')
 
 
         # UPDATE EYES
@@ -93,7 +97,7 @@ def add_minuscule_shaders():
                 LOGGER.info(4, debug,  'Detected eyeGlobeMeshes: ')
                 for mesh in eyeGlobeMeshes:
                     LOGGER.info(5, debug, mesh)
-                eyeGlobe_shader = maya_shader_tools.assign_lambert(eyeGlobeMeshes, asset_name+'_eyeGlobe')          # creating a new lambert shader for eyes
+                eyeGlobe_shader = assign_lambert(eyeGlobeMeshes, asset_name+'_eyeGlobe')          # creating a new lambert shader for eyes
 
                 LOGGER.info(4, debug,  'Modifying %s\'s color...' % (eyeGlobe_shader,) )
                 set_to_black = 0
@@ -111,7 +115,7 @@ def add_minuscule_shaders():
                 LOGGER.info(4, debug,  'Detected eyePupilMeshes:')
                 for mesh in eyePupilMeshes:
                     LOGGER.info(5, debug, mesh)
-                eyePupil_shader = maya_shader_tools.assign_lambert(eyePupilMeshes, asset_name+'_eyePupil')          # creating a new lambert shader for eyes
+                eyePupil_shader = assign_lambert(eyePupilMeshes, asset_name+'_eyePupil')          # creating a new lambert shader for eyes
 
                 LOGGER.info(4, debug,  'Modifying %s\'s color...' % (eyePupil_shader,) )
                 cmds.setAttr(eyePupil_shader+'.color', 0, 0, 0 ,type='double3')                                     #apply color to shading_node
@@ -121,7 +125,7 @@ def add_minuscule_shaders():
                 LOGGER.info(4, debug,  'Detected eyeRetinaMeshes:')
                 for mesh in eyeRetinaMeshes:
                     LOGGER.info(5, debug,  mesh)
-                eyeRetina_shader = maya_shader_tools.assign_lambert(eyeRetinaMeshes, asset_name+'_eyeRetina')       # creating a new lambert shader for retina
+                eyeRetina_shader = assign_lambert(eyeRetinaMeshes, asset_name+'_eyeRetina')       # creating a new lambert shader for retina
 
                 LOGGER.info(4, debug, 'Modifying %s\'s color...' % (eyeRetina_shader,) )
                 cmds.setAttr(eyeRetina_shader+'.color', 0, 0, 0 ,type='double3')                                    #apply color to shading_node
@@ -130,7 +134,7 @@ def add_minuscule_shaders():
                 LOGGER.info(4, debug,  'Detected eyeLensMeshes:')
                 for mesh in eyeLensMeshes:
                     LOGGER.info(5, debug, mesh)
-                eyeLens_shader = maya_shader_tools.assign_lambert(eyeLensMeshes, asset_name+'_eyeLens')             # creating a new lambert shader for retina
+                eyeLens_shader = assign_lambert(eyeLensMeshes, asset_name+'_eyeLens')             # creating a new lambert shader for retina
 
                 LOGGER.info(4, debug,  'Modifying %s\'s transparency...' % (eyeLens_shader,) )
                 cmds.setAttr(eyeLens_shader+'.transparency', 1, 1, 1 ,type='double3')                               #apply color to shading_node
@@ -186,7 +190,7 @@ def add_minuscule_shaders():
             LOGGER.info(3, debug,  'best_map: %s' % (best_map,) )
 
             LOGGER.info(3, debug,  "texture_file found: '%s'" % (best_map,) )
-            maya_shader_tools.connect_file_to_shader(asset_name, main_shader, best_map, maps_amount)
+            connect_file_to_shader(asset_name, main_shader, best_map, maps_amount)
 
         else:
             LOGGER.info(3, debug,  "No map found...")

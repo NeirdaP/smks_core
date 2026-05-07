@@ -5,20 +5,18 @@ from smks_core.src.smks_utils.logging import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
 from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.constraints.tools.cmds import (
-    remove_constraints)
-from smks_core.src.maya.shaders import assign_lambert
+from ...maya.core.nodes.constraints.utils import remove_constraints
 
 # Local Relative Imports
 from .nodes.dag.dag_node_utils import create_shape
 from .nodes.dag.xforms.utils import get_chain_length
 from .nodes.attributes.utils import add_attr
-from .utils import create_guide as _create_guide
+from .utils import create_guide as _create_guide, assign_lambert
 
 
 def create_guide(name, increment, segments, size=1.0):

@@ -1,11 +1,13 @@
 import os
+from pathlib import Path
 
 from pymel import core as pm
 
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import get_timestamp
 
-from smks_core.src.maya.core.file_utils import export_obj, import_file
+from smks_core.src.maya.core.file_utils import (export_obj, import_file,
+                                                _check_imported_nodes)
 from smks_core.src.maya.core.nodes.dag.create_items import create_system_grp
 
 from smks_core.src.pipe import CLEAN_BACKUP_GRP
@@ -20,8 +22,9 @@ def export_item(item, backup_grp_name=CLEAN_BACKUP_GRP):
 
     # Export item into an obj file
     pm.select(item, r=True)
-    exported_obj_file = export_obj(os.path.join(retrieve_obj_export_temp_directory(),
-                                                f'{item_nice}.obj'))
+    temp_dir = retrieve_obj_export_temp_directory()
+    file_path = Path(temp_dir, f'{item_nice}.obj')
+    exported_obj_file = export_obj(file_path)
     imported_nodes = import_file(exported_obj_file)
 
     _check_imported_nodes(imported_nodes)
@@ -53,8 +56,3 @@ def export_item(item, backup_grp_name=CLEAN_BACKUP_GRP):
     return clean_item
 
 
-def _check_imported_nodes(imported_nodes):
-    if not imported_nodes:
-        raise RuntimeError('Nothing was imported')
-    if len(imported_nodes) > 2:
-        raise RuntimeError('More than 2 nodes have been imported')

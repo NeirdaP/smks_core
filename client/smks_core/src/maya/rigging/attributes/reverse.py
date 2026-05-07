@@ -1,6 +1,6 @@
 from pymel import core as pm
 
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 

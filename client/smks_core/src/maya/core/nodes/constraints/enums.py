@@ -4,3 +4,7 @@ class ConstraintType:
     POINT = 'point'
     AIM = 'aim'
     SCALE = 'scale'
+
+
+class WorldUpType:
+    OBJECT = "object"

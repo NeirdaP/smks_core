@@ -5,7 +5,7 @@ from maya import cmds
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from ..decorators import undoable
 
 # Local Relative Imports
 from .builder_utils import create_controller

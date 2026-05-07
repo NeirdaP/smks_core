@@ -5,7 +5,7 @@ from pathlib import Path
 import pymel.core as pm
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 from smks_core.src.maya.core.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
 from smks_core.src.maya.core.nodes.attributes.reset_utils import reset_item_attrs

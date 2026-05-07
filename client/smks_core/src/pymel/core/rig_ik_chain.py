@@ -11,7 +11,7 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform

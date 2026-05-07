@@ -13,8 +13,7 @@ from maya import cmds
 # Pymel
 from pymel import core as pm
 from pymel.core import PyNode
-from pymel.core.nodetypes import (Transform, SkinCluster, ObjectSet,
-                                  Joint)
+from pymel.core.nodetypes import Transform, SkinCluster, ObjectSet, Joint
 
 # Core - Exceptions
 from smks_core.src.exceptions import (MissingInfluencesError, HistoryError,
@@ -31,7 +30,7 @@ from smks_core.src.smks_utils.logging import (LOGGER, print_list, get_, SPACE,
 from smks_core.src.smks_utils.maths import (get_scaled_positions, Vector3,
                                             BoundingBox3, Dimensions3, AXES)
 from smks_core.src.smks_utils.python import (check_type, measure_elapsed_time,
-                                             print_dict)
+                                             print_dict, check_types)
 from smks_core.src.smks_utils.colors import PrefColor
 from smks_core.src.smks_utils.linguistics import SideName, plural
 
@@ -44,8 +43,8 @@ from smks_core.src.maya.core.constants import DEFAULT_SIZE
 from smks_core.src.maya.core.enums import RigModeName
 from smks_core.src.maya.core.file_utils import (get_maya_path)
 from smks_core.src.maya.core.utils import set_items_display_type
-from smks_core.src.maya.decorators import undoable
-
+from .built_shader import BuiltShader
+from ...maya.core.decorators import undoable
 
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.attributes.utils import set_joint_radius
@@ -56,8 +55,8 @@ from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.dag.transforms.enums import (
     MayaXform, JointDisplayModes)
-from smks_core.src.maya.core.nodes.dag.constants import (
-    MAYA_IDENTITY, DEFAULT_SCALE)
+from smks_core.src.maya.core.nodes.dag.constants import (MAYA_IDENTITY,
+                                                         DEFAULT_SCALE)
 from smks_core.src.maya.core.nodes.dag.shapes.color_utils import get_color
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs import set_shape_line_width
 from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.create import (
@@ -123,8 +122,7 @@ from smks_core.src.maya.core.nodes.dag.shapes.uvs import (
 # Core - Maya - Naming
 from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
                                                    DEFAULT_NAMING_CONVENTION,
-                                                   DefaultNames,
-                                                   get_core_name_for_i_in_list)
+                                                   DefaultNames)
 from smks_core.src.maya.naming_conventions.supamonks import SIDES
 
 # Core - Maya - Rigging
@@ -148,15 +146,14 @@ from smks_core.src.maya.core.defaults import (DEFAULT_CONTROLLER,
 
 from smks_core.src.maya.selection.cmds import (
     get_controllers_from_namespaces_seq, get_selected_joints)
-from smks_core.src.maya.shaders import (get_shader_connections,
-                                        get_shading_group, assign_shader)
+from .nodes.dg.utils import assign_shader
+from ...maya.core.nodes.dg.enums import ShaderType
+from ...maya.core.nodes.dg.shader_utils import get_shading_group
 from smks_core.src.maya.core.nodes.type_utils import get_transform_type
 from smks_core.src.maya.core.nodes.dag.transforms.joint_utils import (
     set_joint_draw_style, set_joints_orient_attribute_display_state)
-from smks_core.src.maya.core.nodes.constraints.get.pymel import (
-    get_weight_alias_list)
-from smks_core.src.maya.core.nodes.constraints.tools.pymel import (
-    check_constraint_types)
+from .nodes.constraint_utils import get_weight_alias_list
+from ...maya.core.nodes.constraints.utils import check_constraint_types
 
 from smks_core.src.maya.ui.messages import display_hud_message
 
@@ -203,6 +200,7 @@ from .nodes.dg.skin_clusters import (is_skin_cluster,
 from .nodes.skin_cluster_utils import get_skin_clusters, get_skin_cluster
 from .nodes.utils import (get_connected_make_nurb_sphere_nodes,
                           get_multiple_shaped_items)
+from .nodes.shader_utils import get_shader_connections
 
 from .virtual_instances.utils import get_pymel_item
 
@@ -441,8 +439,8 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
 
     # Check if source_file_path exists
     if not os.path.isfile(source_file_path):
-        raise RuntimeError("source_file_path '{}' doesn't exist.".format(
-            source_file_path))
+        raise RuntimeError(f"source_file_path '{source_file_path}' doesn't "
+                           f"exist.")
 
     shape_data = get_json_content(source_file_path)
     # pprint.pprint(shape_data)
@@ -450,27 +448,20 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
     for item in items:
         # item_short_name = item.split('|')[-1]
         shape_dicts = shape_data.get(item.nodeName(), None)
-        LOGGER.info('shape_dicts: {}'.format(shape_dicts))
+        LOGGER.info(f'{shape_dicts=}')
         if shape_dicts:
             found_shape_data += 1
             # shape_amount = len(shape_dicts)
-            ref_shape_item = build_curve_from_script(
-                curve_script={item: shape_dicts},
-                direction=(0, 0, 0),
-                name=item,
-                suffix='import#')
+            result = build_curve_from_script(curve_script={item: shape_dicts},
+                                             direction=(0, 0, 0), name=item,
+                                             suffix='import#')
+            ref_shape_item = result.transform
 
-            LOGGER.debug('ref_shape_item: {}'.format(ref_shape_item))
             add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=True,
                                     scale=(1, 1, 1), smart_resize=False)
-
-            LOGGER.debug(f"Deleting ref_shape_item '{ref_shape_item}'...")
             pm.delete(ref_shape_item)
-        else:
-            LOGGER.debug('{}Unable to find item: {}'.format(SPACE, item))
 
-    LOGGER.debug(
-        'Found {}/{} shape data.'.format(found_shape_data, len(items)))
+    LOGGER.debug(f'Found {found_shape_data}/{len(items)} shape data.')
 
 
 def get_deformers_weights(item):
@@ -649,7 +640,7 @@ def create_unique_skin_cluster_duplicate(
 
     depend_node = pm.duplicate(geometry, rr=True,
                              n=f'{geometry}_{skin_cluster}_skin_proxy_geo')[0]
-    duplicate = PyNode(depend_node)
+    duplicate = Transform(depend_node)
     dest_skin_cluster = create_destination_skin_cluster_from_source(
             skin_cluster, duplicate)
     copy_skin(source_geo=geometry,
@@ -2038,7 +2029,7 @@ def clean_item(item, obj_export=True, backup_grp_name=CLEAN_BACKUP_GRP):
             raise RuntimeError(f'More than one ({len(assigned_shaders)}) '
                                f'shaders are connected to item : {item}.')
         assigned_shader = assigned_shaders[0]
-    # Store item_nice name, getting rid of Maya invalid caracters
+    # Store item_nice name, getting rid of Maya invalid characters
     if obj_export:
         export_item(item, backup_grp_name)
 
@@ -2047,15 +2038,19 @@ def clean_item(item, obj_export=True, backup_grp_name=CLEAN_BACKUP_GRP):
                       use_existing=True)
 
 
-def clean_items(items):
+def clean_items(items: list):
     if not items:
-        raise RuntimeError('No items to clean were provided.')
+        message = f'Expected a list of items, got: {items=}.'
+        cmds.warning(message)
+        return
+
     cleaned = [clean_item(_) for _ in items]
     if not cleaned:
-        raise RuntimeError('None of the {len(items)} provided items could be '
+        raise RuntimeError(f'None of the {len(items)} provided items could be '
                            'cleaned.')
     message = f'Successfully cleaned {len(cleaned)}/{len(items)} items.'
     LOGGER.info(message)
+    display_hud_message(message)
     return message
 
 
@@ -2083,9 +2078,9 @@ def create_locator(core_name='new_locator#',
     LOGGER.info(f'name: {name}')
 
     # Building
-    locator_elements = dag_node(name=name, rig_dag_type=rig_dag_type, parent=parent,
-                      matrix=matrix, scale=scale,
-                      transform_type=transform_type)
+    locator_elements = dag_node(name=name, rig_dag_type=rig_dag_type,
+                                parent=parent, matrix=matrix, scale=scale,
+                                transform_type=transform_type)
 
     # Checking
     locator_transform = locator_elements.transform
@@ -2213,8 +2208,7 @@ def _constraint_switch(
         control_object: Transform,
         default_leader_index: int=0,
         maintain_offset: bool=True,
-        ignore_namespaces: bool=True,
-        indent: int=0):
+        ignore_namespaces: bool=True):
     """
 
     Args:
@@ -2225,7 +2219,6 @@ def _constraint_switch(
         default_leader_index: default value of the enum switch attribute
         maintain_offset:
         ignore_namespaces:
-        indent:
 
     Returns:
 
@@ -2455,11 +2448,12 @@ def create_snapped_controller():
     locators = create_snapped_locators()
     if locators:
         for locator in locators:
-            controller = create_controller(
+            result = create_controller(
                     core_name=locator,
                     shape_preset=ShapePreset.LOCATOR_THICK,
                     shape_direction=Vector3(0, 1, 0),
                     scale=Vector3(1, 1, 1))
+            controller = result.transform
 
             pm.parent(controller, locator, relative=True)
             set_color(controller, PrefColor.LIGHT_BLUE.value)
@@ -2511,10 +2505,11 @@ def create_auto_up(item, auto_up_axis=(0, 1, 0),
                    naming_convention=DEFAULT_NAMING_CONVENTION):
     # up_item = pm.createNode('locator', n='tmp_auto_up_loc')
     matrix = pm.xform(item, q=True, ws=True, matrix=True)
-    up_item = create_locator(core_name='auto_up',
+    result = create_locator(core_name='auto_up',
                              matrix=matrix,
                              naming_convention=naming_convention, parent=item,
                              extra_part='tmp', side=None)
+    up_item = result.transform
     up_item.translate.set([_ * 10 for _ in auto_up_axis])
     pm.parent(up_item, world=True)
     return up_item
@@ -2541,16 +2536,15 @@ def reorient_items(items,
     elif len(items) == 3:
         item, target, up_item = items
     else:
-        raise RuntimeError('Expected at most 3 items, got {}'.format(
-            len(items)))
+        raise RuntimeError(f'Expected at most 3 items, got {len(items)}')
 
     if not item:
-        raise RuntimeError('Expected an item, got: {}.'.format(item))
+        raise RuntimeError(f'Expected an item, got: {item}.')
 
     item_is_joint = pm.objectType(item) == 'joint'
     if not target:
-        LOGGER.info(
-            'Since no target has been provided, item will be self oriented.')
+        LOGGER.info('Since no target has been provided, item will be self '
+                    'oriented.')
         item.rotate.set([0, 0, 0])
         if item_is_joint:
             item.jo.set([0, 0, 0])
@@ -2566,9 +2560,9 @@ def reorient_items(items,
         # target_parent = target_parents[0]
         pm.parent(target, w=True)
 
-    LOGGER.info('item: {}'.format(item))
-    LOGGER.info('target: {}'.format(target))
-    LOGGER.info('target_parent: {}'.format(target_parent))
+    LOGGER.info(f'{item=}')
+    LOGGER.info(f'{target=}')
+    LOGGER.info(f'{target_parent=}')
 
     # Set default aim and up settings
     settings = {'aimVector': aim_axis, 'upVector': up_axis}
@@ -2577,23 +2571,21 @@ def reorient_items(items,
     # as an up object and settings dict is updated accordingly
     if up_item and auto_up_item:
         raise RuntimeError('Expected either an up_item or an auto_up_item, '
-                           'got both: {}'.format([up_item, auto_up_item]))
+                           f'got both: {[up_item, auto_up_item]}')
 
     if up_item:
-        LOGGER.info('up_item: {}'.format(up_item))
+        LOGGER.info(f'{up_item=}')
         settings['worldUpType'] = 'object'
         settings['worldUpObject'] = up_item
     elif auto_up_item:
-        LOGGER.info('auto_up_item: {}'.format(auto_up_item))
+        LOGGER.info(f'{auto_up_item=}')
         settings['worldUpType'] = 'object'
         settings['worldUpObject'] = auto_up_item
 
     # Create constraint
-    LOGGER.info("pm.aimConstraint('{}', '{}', **{})".format(
-        target, item, str(settings)))
+    LOGGER.info(f"pm.aimConstraint('{target}', '{item}', **{settings})")
 
-    aim_constraint = pm.aimConstraint(
-        target, item, **settings)
+    aim_constraint = pm.aimConstraint(target, item, **settings)
     LOGGER.info('aim_constraint: {}'.format(aim_constraint))
     # raise RuntimeError('TMP')
     pm.delete(aim_constraint)
@@ -2643,7 +2635,7 @@ def reorient_template_joints(input_items):
 
     template_joints = []
     for _ in input_items:
-        template_joints.append(pm.PyNode(_))
+        template_joints.append(Joint(_))
 
     # Duplicate template_joints
     duplicates = []
@@ -2657,12 +2649,8 @@ def reorient_template_joints(input_items):
     duplicate = duplicates[0]
 
     old_value = joint.jointOrient.get()
-    LOGGER.debug('old_value {}'.format(old_value))
     value = duplicate.jointOrient.get()
-    LOGGER.debug('value {}'.format(value))
-    LOGGER.debug('Applying value {} to joint {}'.format(value, joint))
     joint.jointOrient.set(value)
-    LOGGER.debug('joint.jointOrient.get() {}'.format(joint.jointOrient.get()))
 
     # for axis in ('X', 'Y', 'Z'):
     #     old_value = pm.getAttr('{}.jointOrient{}'.format(joint, axis))
@@ -2672,10 +2660,17 @@ def reorient_template_joints(input_items):
     #     LOGGER.info('Applying value {} to joint {}'.format(value, joint))
     #     pm.setAttr('{}.jointOrient{}'.format(joint, axis), value)
 
-    LOGGER.debug('Deleting duplicates {}...'.format(duplicates))
     pm.delete(duplicates)
 
-    message = 'Reoriented {}'.format(joint)
+    message = f'Reoriented {joint}'
     LOGGER.debug(message)
     display_hud_message(message)
     return True
+
+
+def assign_lambert(meshes: list[str], shader_name: str, use_existing=False,
+                   dry: bool=False) -> BuiltShader:
+    """Assign a lambert shader to given meshes."""
+    check_types(meshes, str, "meshes")
+    return assign_shader(meshes, ShaderType.LAMBERT, shader_name,
+                         use_existing=use_existing, dry=dry)

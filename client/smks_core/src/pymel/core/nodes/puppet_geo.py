@@ -9,7 +9,7 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Maya
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 

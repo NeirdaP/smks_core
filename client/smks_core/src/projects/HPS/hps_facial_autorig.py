@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 
 # Core - Pymel
 from smks_core.src.pymel.core.utils import create_controller

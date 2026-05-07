@@ -9,7 +9,7 @@ from smks_core.src.smks_utils.maths import AXES
 # Core - Maya
 from smks_core.src.maya.core.maya_build_manager import MayaBuildManager
 from smks_core.src.maya.core.nodes.naming.utils import get_item_short_name
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.core.defaults import DEFAULT_AIM_AXIS
 from smks_core.src.maya.rigging.naming import get_mult_attr_name

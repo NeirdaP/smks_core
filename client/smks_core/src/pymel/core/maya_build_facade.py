@@ -5,7 +5,7 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.dg.deformers.utils import MirrorFfd
 from smks_core.src.maya.core.nodes.builder_utils import set_shapes_line_width
 from smks_core.src.maya.rigging.smart_create import Mode

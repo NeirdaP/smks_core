@@ -17,7 +17,7 @@ from smks_core.src.smks_utils.maths.scalars.utils import (
     validate_or_initialize_weight_values)
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from ..decorators import undoable
 
 # Core - Maya - Naming
 from smks_core.src.maya.naming_conventions.constants import (

@@ -15,7 +15,7 @@ from smks_core.src.maya.naming_conventions import (DefaultNames,
                                                    DEFAULT_NAMING_CONVENTION)
 
 # Maya - Rigging
-from smks_core.src.maya.decorators import undoable
+from ..decorators import undoable
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE)
 from smks_core.src.maya.core.defaults import (DEFAULT_CONTROLLER,
                                               DEFAULT_AIM_AXIS,

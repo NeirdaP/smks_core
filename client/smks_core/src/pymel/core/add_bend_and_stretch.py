@@ -14,7 +14,7 @@ from smks_core.src.smks_utils.maths import AXES, get_axis_from_vector
 # Core - Maya
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType

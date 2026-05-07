@@ -10,7 +10,7 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE
 
 # Core - Maya
 from smks_core.src.maya.core.color_utils import get_rgb_code_from_name
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.utils import check_convention

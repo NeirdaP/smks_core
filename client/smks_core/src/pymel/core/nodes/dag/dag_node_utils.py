@@ -18,7 +18,7 @@ from smks_core.src.smks_utils.python import check_type
 
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 
 # Core - Maya - Core
 from smks_core.src.maya.core.maths_utils import check_matrix_is_valid

@@ -12,7 +12,7 @@ from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.rigging.actor import (get_size_from_items,
                                               get_settings,

@@ -11,7 +11,7 @@ import maya.api.OpenMaya as om
 from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector2, Vector3
-from smks_core.src.smks_utils.python import serialize_dict
+from smks_core.src.smks_utils.python import serialize_dict, extract_digits
 
 # Core - Maya
 from smks_core.src.maya.core.maths_utils import filter_fake_list_value
@@ -585,3 +585,32 @@ def store_reset_data(item: str, reset_attr_name: str, data: dict):
         cmds.setAttr(reset_attr_plug, serialized_data, type="string")
 
         restore_attribute_lock_state(reset_attr_plug, lock_state)
+
+
+def get_new_dest_attr(dest_attr: str) -> str:
+    """Return a well computed dest_attribute with proper unused index."""
+    dest_attr_parts = dest_attr.split('.')
+    raw_dest_attr = dest_attr.split('[')[0]
+    new_parts = []
+    for i, part in enumerate(dest_attr_parts):
+        new_part = str(part)
+        if i:
+            digits = extract_digits(part)
+            if digits:
+                amnt = len(digits)
+                if amnt > 1:
+                    # raise RuntimeError(
+                    #     'More than one digit has been found in part: {}'
+                    #     .format(part))
+                    LOGGER.warning('More than one digit has been found in '
+                                   f'part: {part}')
+                digit = digits[0]
+
+                new_digit = len(cmds.listAttr(raw_dest_attr, multi=True))
+
+                sub_parts = part.split('[')
+                new_part = '['.join(
+                    [_.replace(str(digit), str(new_digit)) for _ in sub_parts])
+        new_parts.append(new_part)
+    new_dest_attr = '.'.join(new_parts)
+    return new_dest_attr

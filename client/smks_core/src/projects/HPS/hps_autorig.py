@@ -16,7 +16,7 @@ from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
 
 from smks_core.src.maya.core.nodes.dag.transforms.enums import (
     JointDisplayModes)
-from smks_core.src.maya.decorators import undoable_break
+from ...maya.core.decorators import undoable_break
 from smks_core.src.maya.core.nodes.xforms.utils import get_closest_axis
 
 # Core - Pymel

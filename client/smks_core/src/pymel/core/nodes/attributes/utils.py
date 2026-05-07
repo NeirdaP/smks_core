@@ -22,7 +22,7 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_, slog
 from smks_core.src.smks_utils.maths import AXES
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.constants import (
     MULTI_ATTRIBUTE_TYPES, FORBIDDEN_ATTRIBUTE_TYPES, FORBIDDEN_DATA_TYPES)
 from smks_core.src.maya.core.nodes.attributes.lock_utils import (

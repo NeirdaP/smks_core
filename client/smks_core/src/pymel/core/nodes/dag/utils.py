@@ -8,7 +8,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.linguistics.naming_utils import (
     get_matching_target_item, get_matching_item_to_snap)
 
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes import XFORM_ATTRIBUTES
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES

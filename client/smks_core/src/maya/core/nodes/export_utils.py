@@ -5,7 +5,7 @@ from maya import cmds
 from smks_core.src.smks_utils.files import write_json_file
 from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs import get_curve_scripts
 

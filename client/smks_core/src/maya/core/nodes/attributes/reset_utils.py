@@ -12,7 +12,7 @@ from smks_core.src.smks_utils.python import (check_type, deserialize_dict,
                                              measure_elapsed_time)
 
 from smks_core.src.maya.animation import ANIM_CURVE_TYPES
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES

@@ -10,7 +10,7 @@ from .nodes.attributes.utils import connect_attribute_lists
 from .nodes.dag.xforms import PM_TRANSFORM_TYPES
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
                                                    DEFAULT_NAMING_CONVENTION)
 from smks_core.src.smks_utils.logging import LOGGER, SPACE

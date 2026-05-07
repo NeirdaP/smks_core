@@ -15,7 +15,7 @@ from smks_core.src.smks_utils.maths.enums import Sign
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_WHEEL_BLEND_ATTR_NAME)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType

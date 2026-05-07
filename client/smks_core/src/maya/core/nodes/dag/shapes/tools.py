@@ -1,7 +1,7 @@
 from pymel import core as pm
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 
 
 def add_locator_shape(item):

@@ -12,7 +12,7 @@ from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.constants import (
     XFORM_ATTS_EXTENDED)
 from smks_core.src.maya.core.nodes.dg.deformers.utils import disable_deformers

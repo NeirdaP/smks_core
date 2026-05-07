@@ -3,7 +3,7 @@ from typing import List
 from maya import cmds
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.ui import uv_editor
 from smks_core.src.maya.ui.skinning_utils import \
     warn_user_for_non_skinned_items

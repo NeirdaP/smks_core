@@ -9,38 +9,35 @@ from pymel.core import PyNode, Attribute
 from pymel.core.datatypes import Vector
 from pymel.core.nodetypes import MultiplyDivide
 
+# Core - Utils
+from smks_core.src.smks_utils.linguistics import plural
+from smks_core.src.smks_utils.logging import LOGGER, SPACE
+from smks_core.src.smks_utils.maths import Vector3
+from smks_core.src.smks_utils.python.lists import (get_matching_items,
+                                                   get_mismatching_items)
+
+# Core - Maya
+from smks_core.src.maya.core.decorators import undoable, undoable_break
+from smks_core.src.maya.rigging.matrix_switch import connect_control_attr
+
 from smks_core.src.maya.core.nodes.attributes.connection_utils import (
     connect_multiple_attrs)
 from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
-from smks_core.src.maya.core.nodes.attributes.utils import set_attribute
 from smks_core.src.maya.core.nodes.attributes.validator_utils import (
     check_input_attrs)
 from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.dag.hierarchy import add_nulls
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 
 from smks_core.src.maya.core.nodes.dag.transforms.enums import (
     JointDisplayModes, MayaXform)
+from smks_core.src.maya.core.nodes.dg import MayaDgType, RigDgType
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.rigging.attributes import (
     get_alt_attributes_from_mismatching_attributes)
-
-# Core - Utils
-from smks_core.src.smks_utils.linguistics import plural
-from smks_core.src.smks_utils.logging import LOGGER, SPACE
-from smks_core.src.smks_utils.maths import Vector3
-
-# Core - Maya
-from smks_core.src.maya.decorators import undoable_break, undoable
-from smks_core.src.maya.rigging.matrix_switch import connect_control_attr
-
-# Core - Maya - Nodes
-from smks_core.src.maya.core.nodes.dag.hierarchy import add_nulls
-from smks_core.src.maya.core.nodes.dg import MayaDgType, RigDgType
-from smks_core.src.smks_utils.python.lists import (get_matching_items,
-                                                   get_mismatching_items)
 
 # Local Relative Imports
 from .attributes.utils import (add_control_attr, get_incoming_connections,

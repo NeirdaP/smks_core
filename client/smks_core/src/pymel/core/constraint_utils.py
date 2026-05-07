@@ -1,8 +1,7 @@
 from pymel import core as pm
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.constraints.get.pymel import (
-    get_maya_constraint)
+from smks_core.src.pymel.core.nodes.constraint_utils import get_maya_constraint
 
 # Pymel - Core
 from smks_core.src.pymel.core.nodes.dag.xforms import PM_TRANSFORM_TYPES

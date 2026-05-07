@@ -9,13 +9,12 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 
 # Core - Maya - Nodes
-from smks_core.src.maya.core.nodes.constraints.tools.cmds import (
-    remove_constraints)
+from smks_core.src.maya.core.nodes.constraints.utils import remove_constraints
 from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.pymel.core.utils import (create_controller,
                                             get_dimensions)

@@ -8,7 +8,7 @@ from smks_core.src.maya.core.file_utils import (get_scene_full_path,
                                                 split_maya_path)
 from smks_core.src.pymel.core.nodes.attributes.utils import (add_attr,
                                                              break_connections)
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.constants import (
     JOINTS_XFORM_ATTS_EXTENDED)
 

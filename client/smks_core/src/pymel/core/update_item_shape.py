@@ -3,7 +3,7 @@
 import pymel.core as pm
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.dag.shapes.utils import scale_shapes

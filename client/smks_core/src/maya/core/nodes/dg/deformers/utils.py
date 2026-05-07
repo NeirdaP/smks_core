@@ -1,49 +1,22 @@
+# Standard Libraries
 from __future__ import annotations
 
-# Standard Libraries
-import pprint
 
 # Maya
 from maya import cmds
 
-# Pymel
-import pymel.core as pm
-
-from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
-                                                   DEFAULT_NAMING_CONVENTION)
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, print_list
 from smks_core.src.smks_utils.python import extract_digits
+
+# Core - Maya
+from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
+                                                   DEFAULT_NAMING_CONVENTION)
 
 # Local Relative Imports
 from .enums import MayaDeformerType
 from .get import get_history_deformers
 
-
-def fix_skinnable_geometries(transforms):
-    successes = []
-    fails = []
-    fail_messages = {}
-    for transform in transforms:
-        messages = []
-        shapes = pm.listRelatives(transform, s=True)
-        no_intermediate_shapes = pm.listRelatives(transform, s=True, ni=True)
-        if not no_intermediate_shapes and len(shapes) == 1:
-            shapes[0].intermediateObject.set(False)
-            successes.append(transform)
-            continue
-        if len(shapes) != 1:
-            messages.append(f'Expected 1 intermediate shape for transform '
-                            f'{transform}, got: {shapes}')
-        if not no_intermediate_shapes:
-            messages.append(f'Expected noIntermediate shapes for '
-                            f'transform {transform}, got: '
-                            f'{no_intermediate_shapes}')
-
-        fails.append(transform)
-        fail_messages[transform] = messages
-
-    pprint.pprint(fail_messages)
 
 
 def force_eval():

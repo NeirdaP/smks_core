@@ -15,8 +15,7 @@ from smks_core.src.smks_utils.maths import (compare_list_signs,
                                             compare_list_values)
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
-
+from smks_core.src.maya.core.decorators import undoable
 
 WORLD_PARENT_GRP_NAME = 'world_parent_grp'
 WORLD_PARENT = 'World'

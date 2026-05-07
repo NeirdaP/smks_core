@@ -5,7 +5,7 @@ from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.constants import(
 from smks_core.src.maya.core.nodes.dg.deformers.constants import (
     BLENDSHAPE_TYPES)
 from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
-from smks_core.src.maya.shaders import SHADER_TYPES
+from ...maya.core.nodes.dg.constants import SHADER_TYPES
 
 # Local Relative Imports
 from .virtual_instances.utils import get_pm_types

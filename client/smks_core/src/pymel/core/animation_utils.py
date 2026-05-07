@@ -6,7 +6,7 @@ from smks_core.src.maya.animation import ANIM_CURVE_TYPES
 from smks_core.src.maya.animation.helpers import TARGET_ATTR, get_mirror_value
 from smks_core.src.maya.core.nodes.dag.transforms.controllers_utils import \
     is_tagged_as_controller
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.attribute_types import StringAttr
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import \
     ShapePreset

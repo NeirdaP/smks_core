@@ -4,7 +4,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import (Transform, Joint, ParentConstraint,
                                   ScaleConstraint, AimConstraint)
 
-from smks_core.src.maya.core.nodes.constraints.constants import WorldUpType
+from smks_core.src.maya.core.nodes.constraints.enums import WorldUpType
 from smks_core.src.smks_utils.maths import Vector3
 
 

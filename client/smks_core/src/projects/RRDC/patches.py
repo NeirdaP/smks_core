@@ -1,6 +1,6 @@
 from maya import cmds
 
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.core.nodes.transform_utils import (
     set_transform_rotate_order, set_rotate_orders_display)

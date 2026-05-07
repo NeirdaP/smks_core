@@ -8,7 +8,7 @@ import pymel.core as pm
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.rigging.automonk.lib import PROP_OFFSET_ANIM
 from smks_core.src.maya.rigging.automonk.tools import set_limits
 

@@ -4,9 +4,9 @@ import pymel.core as pm
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.maya.core.nodes.constraints.get.pymel import (
-    get_weight_alias_list)
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.pymel.core.nodes.constraint_utils import \
+    get_weight_alias_list
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.rigging.attributes.reverse import reverse_attributes
 
 

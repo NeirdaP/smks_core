@@ -4,9 +4,9 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import PyNode
 
-from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.core.nodes.constraints.get.pymel import (
-    get_incoming_constraints)
+from smks_core.src.maya.core.decorators import undoable
+from smks_core.src.pymel.core.nodes.constraint_utils import \
+    get_incoming_constraints
 from smks_core.src.maya.core.nodes.xforms.utils import (set_world_matrix,
                                                         get_world_matrix)
 

@@ -2,7 +2,7 @@ from maya import cmds, mel
 
 from smks_core.src.maya.animation import (ANIM_CURVE_TYPES, IN_TAN_TYPES,
                                           OUT_TAN_TYPES)
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.ui.messages import display_hud_message
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 

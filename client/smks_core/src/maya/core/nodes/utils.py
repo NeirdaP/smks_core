@@ -2,7 +2,6 @@ from __future__ import annotations
 
 # ─────────────────────────────────────────────────────────────
 # Maya / DCC
-import maya.cmds
 from maya import cmds
 from maya.api import OpenMaya
 
@@ -15,17 +14,19 @@ from smks_core.src.smks_utils.maths import AXES
 
 # ─────────────────────────────────────────────────────────────
 # Core - Exceptions
-from smks_core.src.exceptions import NoShapeError
+from smks_core.src.exceptions import NoShapeError, ReferencedShadingError
 
 # ─────────────────────────────────────────────────────────────
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.naming_conventions import compute_shape_name
 
 # ─────────────────────────────────────────────────────────────
 # Local Relative Imports
 from .attributes import (XFORM_ATTRIBUTES, lock_attributes,
                          connect_transform_attributes)
+from .attributes.connection_utils import get_connections
+from .attributes.constants import RO_ATTR
 from .attributes.lock_utils import (ensure_attrs_are_unlocked,
                                     restore_attrs_lock_state)
 from .attributes.validator_utils import is_connectable_attribute
@@ -38,9 +39,8 @@ from .dag.shapes.utils import get_transform_shapes
 from .exceptions import MayaNodeTypeError
 from .node_types import get_maya_type
 from .selection_utils import get_selected_transforms
-from .xforms.utils import set_world_matrix, get_world_matrix
-from .attributes.constants import RO_ATTR
 from .transform_utils import set_rotate_orders_display
+from .xforms.utils import set_world_matrix, get_world_matrix
 
 
 def lock_rig(self):
@@ -353,7 +353,7 @@ def delete_object_from_pattern(prefix: str, suffix: str):
     pattern = f'{prefix}*{suffix}'
 
     logger.info(f"Searching for items from pattern: \"{pattern}\"...")
-    items_from_pattern = maya.cmds.ls(pattern)
+    items_from_pattern = cmds.ls(pattern)
 
     if not items_from_pattern:
         logger.warning(f"{SPACE}No item could be found from pattern "
@@ -365,7 +365,7 @@ def delete_object_from_pattern(prefix: str, suffix: str):
     for item in items_from_pattern:
         logger.info(f'{get_(2)}- {item}')
     logger.info(f'{SPACE}Deleting objects...')
-    maya.cmds.delete(items_from_pattern)
+    cmds.delete(items_from_pattern)
     logger.info(f"{SPACE}Deleted {amount} objects from pattern '{pattern}'.")
     return
 
@@ -378,7 +378,7 @@ def lock_object_from_pattern(name_pattern: str):
     """
     logger = LOGGER.getLogger("smks_core.maya")
 
-    objects_to_lock = maya.cmds.ls(name_pattern, sn=True)
+    objects_to_lock = cmds.ls(name_pattern, sn=True)
 
     if not objects_to_lock:
         logger.info(f"No item called '{name_pattern}' could be found, to be "
@@ -388,7 +388,7 @@ def lock_object_from_pattern(name_pattern: str):
     for null in objects_to_lock:
         for attribute in XFORM_ATTRIBUTES:
             null_attribute = '.'.join(null, attribute)
-            maya.cmds.setAttr(null_attribute, lock=True)
+            cmds.setAttr(null_attribute, lock=True)
     logger.info(f"Successfully locked every item from pattern "
                 f"'{name_pattern}' in the scene.")
 
@@ -415,3 +415,26 @@ def conform_shape_names(transform: str, shapes: list[str]=None):
         increment = f"{i + 1}" if multiple_shapes else ""
         shape_name = compute_shape_name(f"{transform}{increment}")
         cmds.rename(shape, shape_name)
+
+
+def _check_shapes(shapes: list[str]):
+    """
+    Prevent the assignation of a dead referenced shader
+    Args:
+        shapes: list of shape names
+
+    Raises:
+        ReferencedShadingError: if any shape is connected to a reference node.
+    """
+    for shape in shapes:
+        for connection in get_connections(f'{shape}.instObjGroups'):
+            LOGGER.info(f'{get_(1)}- {connection} ('
+                        f'{cmds.objectType(connection)})')
+            if cmds.objectType(connection) == 'reference':
+                LOGGER.info(shape)
+                raise ReferencedShadingError(
+                        f'shape "{shape}" is connected to a referenced '
+                        f'shader that seem to no longer exist.\nPlease remove '
+                        f'"failed connectAttr" reference edits concerning '
+                        f'that shape from the Reference Editor.',
+                        reference=connection, shape=shape)

@@ -2,7 +2,7 @@ import traceback
 
 from maya import cmds
 
-from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.dag.shapes.utils import display_shapes
 
 

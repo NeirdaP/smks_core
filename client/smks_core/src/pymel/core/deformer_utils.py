@@ -1,7 +1,7 @@
 from pymel import core as pm
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable
+from ...maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes import (CustomMayaAttributeType)
 from .nodes.attributes.utils import add_attr
 from .attributes_utils import report_attributes

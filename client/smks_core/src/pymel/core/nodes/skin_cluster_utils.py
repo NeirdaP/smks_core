@@ -1,4 +1,8 @@
 # Maya
+from __future__ import annotations
+
+import pprint
+
 from maya import cmds
 
 # Pymel
@@ -165,3 +169,29 @@ def get_influence_dict(skinned_geo):
 
 def skin_geometry(geometry: Transform, joints: list[Joint]):
     return pm.skinCluster(geometry, joints, tsb=True)
+
+
+def fix_skinnable_geometries(transforms):
+    successes = []
+    fails = []
+    fail_messages = {}
+    for transform in transforms:
+        messages = []
+        shapes = pm.listRelatives(transform, s=True)
+        no_intermediate_shapes = pm.listRelatives(transform, s=True, ni=True)
+        if not no_intermediate_shapes and len(shapes) == 1:
+            shapes[0].intermediateObject.set(False)
+            successes.append(transform)
+            continue
+        if len(shapes) != 1:
+            messages.append(f'Expected 1 intermediate shape for transform '
+                            f'{transform}, got: {shapes}')
+        if not no_intermediate_shapes:
+            messages.append(f'Expected noIntermediate shapes for '
+                            f'transform {transform}, got: '
+                            f'{no_intermediate_shapes}')
+
+        fails.append(transform)
+        fail_messages[transform] = messages
+
+    pprint.pprint(fail_messages)
