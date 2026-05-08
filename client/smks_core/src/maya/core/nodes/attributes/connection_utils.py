@@ -72,6 +72,7 @@ def connect_attributes(source_attribute: str,
 
     for src_at, dest_at in zip(source_split_attr, dest_split_attr):
         ensure_not_already_connected(src_at, dest_at)
+        LOGGER.info(f"Connecting: {src_at} -> {dest_at}")
         cmds.connectAttr(src_at, dest_at, force=force)
 
     if lock is True:

@@ -3,12 +3,15 @@ from __future__ import annotations
 # Maya
 from maya import cmds
 
+from smks_core.src.exceptions import NoShapeError, TooManyShapesError
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, print_list
+from smks_core.src.smks_utils.maths import AXES
 
 # Local Relative Imports
 from .constants import DEFORMABLE_TYPES
 from .enums import MayaShapeType
+
 
 
 def display_shape(item: str, state=False) -> bool:
@@ -81,10 +84,44 @@ def is_intermediate(shape: str) -> bool:
     return cmds.getAttr(f"{shape}.intermediateObject")
 
 
+def get_shapes(transform: str, shape_type = None) -> list[str]:
+    """
+
+    Args:
+        transform:
+        shape_type:
+
+    Returns:
+        List of shapes.
+    """
+    return cmds.listRelatives(transform, c=True, s=True, fullPath=True,
+                              type=shape_type)
+
+
+def get_shape(transform: str, shape_type=None) -> str | None:
+    """
+
+    Args:
+        transform:
+        shape_type:
+
+    Returns:
+        List of shapes.
+    """
+    shapes = get_shapes(transform, shape_type=shape_type)
+    amount = len(shapes)
+    if not shapes:
+        return None
+    elif amount > 1:
+        raise TooManyShapesError(f"Expected only one shape, got {amount}: "
+                                 f"{shapes}", shapes)
+    return shapes[0]
+
+
 def get_ghost_shapes(item: str) -> list[str]:
     """Get Ghost Shapes."""
     assert not isinstance(item, (list, tuple))
-    shapes = cmds.listRelatives(item, c=True, s=True, fullPath=True)
+    shapes = get_shapes(item)
     if cmds.objectType(item) in DEFORMABLE_TYPES:
         shapes = [item]
 
@@ -232,3 +269,13 @@ def get_line_width(node: str) -> float:
     except ValueError as e:
         LOGGER.warning(f'Unable to get lineWidth from {node=}: {e}')
         return -1
+
+
+def get_locator_scale_attributes(shape: str) -> list[str]:
+    locator_scale_attributes = []
+    for axis in AXES:
+        scale_attribute = f'{shape}.localScale{axis.upper()}'
+        if cmds.objExists(scale_attribute):
+            if cmds.getAttr(scale_attribute) > 0:
+                locator_scale_attributes.append(scale_attribute)
+    return locator_scale_attributes

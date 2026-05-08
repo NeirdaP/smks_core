@@ -1,18 +1,30 @@
 # Maya
+from __future__ import annotations
+
 from maya import cmds
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
+from smks_core.src.smks_utils.maths import AXES
+
 
 # Core - Maya
-from ..decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 
 # Local Relative Imports
+from .attributes.add import add_attr
+from .attributes.connection_utils import connect_attributes
+from .attributes.enums import MayaAttributeType
+from .attributes.utils import set_attribute
+from .dag.utils import break_connections
+from .dg.utils import dg_node
 from .builder_utils import create_controller
 from .dg import MayaDgType
 from .xforms import MAYA_IDENTITY
 from .xforms.utils import update_matrix_position, get_world_matrix
 
+
+MAYA_IDENTITY = tuple(MAYA_IDENTITY)
 
 def get_evenly_spaced_matrices_along_curve(
         amount: int,
@@ -165,12 +177,39 @@ def create_motion_path_loft(locators, n=30):
             md = cmds.createNode(MayaDgType.MULT_DOUBLE_LINEAR.value,
                                  name=md_name)
             LOGGER.info(f'{SPACE * 3}md: {md}')
-            cmds.connectAttr(f"{mo_path}.uValue", f"{md}.input1")
-            cmds.setAttr(f"{md}.input2", i * 1.0 / n)
-            cmds.connectAttr(f"{md}.output",
-                             f"{loft_mo_path}.uValue")
+            connect_attributes(f"{mo_path}.uValue", f"{md}.input1")
+            set_attribute(md, "input2", i * 1.0 / n)
+            connect_attributes(f"{md}.output", f"{loft_mo_path}.uValue")
 
         cmds.skinCluster(loft_curve, loft_joints, maximumInfluences=1,
                          name=skin_cluster_name)
-
     return True
+
+
+def add_shape_scale_factor_attribute(shape: str) -> str:
+    """
+    Add a scale_factor attribute on given shape that will multiply the
+    coordinates of every shape points
+    Args:
+        shape: nurbsCurve shape to be multiplied
+
+    Returns:
+        new shape scale_factor attribute
+    """
+    attr = 'scale'
+    children_attrs = [f'{attr}{axis.upper()}' for axis in AXES]
+    scale_factor_attr = add_attr(shape, MayaAttributeType.DOUBLE3, attr,
+                                 children=children_attrs, dv=1)
+
+    control_points_attr = f"{shape}.controlPoints"
+    all_points = list(cmds.getAttr(control_points_attr))
+    for i, point_coordinates in enumerate(all_points):
+
+        # Naming (use Naming Convention?)
+        name = f'{shape}_pt{i}_scale_md'
+
+        md = dg_node(MayaDgType.MULTIPLY_DIVIDE, name)
+        set_attribute(md, "input1", point_coordinates)
+        connect_attributes(scale_factor_attr, f"{md}.input2")
+        connect_attributes(f"{md}.output",f"{control_points_attr}[{i}]")
+    return scale_factor_attr

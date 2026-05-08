@@ -277,27 +277,36 @@ def delete_attributes(maya_node: str,
     return deleted_attributes
 
 
-def set_potentially_locked_attribute(attribute: str, value: Any):
+def set_potentially_locked_attribute(node: str, attribute: str, value: Any):
     """
     Allows to set an attribute's value, whether it is locked, or not,
     by unlocking them then sets their lock state back the way they were.
     Args:
+        node:
         attribute:
         value:
 
     Returns:
 
     """
-    lock = unlock_attr(attribute)
-    cmds.setAttr(attribute, value)
-    lock_attr(attribute, lock)
+    full_attr = f"{node}.{attribute}"
+    lock = unlock_attr(full_attr)
+    set_attribute(node, attribute, value)
+    lock_attr(full_attr, lock)
 
 
 def set_attribute(node: str, attribute: str, value: Any):
+    attr = f"{node}.{attribute}"
+
+    attr_type = cmds.getAttr(attr, type=True)
+    kwargs = {}
+    if attr_type == MayaAttributeType.STRING.value:
+        kwargs = {"type": MayaAttributeType.STRING.value}
+
     try:
-        cmds.setAttr(f"{node}.{attribute}", value)
+        cmds.setAttr(attr, value, **kwargs)
     except RuntimeError:
-        cmds.setAttr(f"{node}.{attribute}", *value)
+        cmds.setAttr(attr, *value, **kwargs)
 
 
 def get_node_notes(node: str, attr: str="notes") -> str:
@@ -474,13 +483,14 @@ def set_attribute_value(node_attribute_name: str, value: Any):
         cmds.setAttr(node_attribute_name, *value, **kwargs)
 
 
-def set_joint_radius(maya_joint: str, radius_value):
-    cmds.setAttr(f'{maya_joint}.radius', radius_value)
+def set_joint_radius(maya_joint: str, radius_value: float):
+    set_attribute(maya_joint, "radius", radius_value)
 
 
 def set_attr_value_and_dv(attr_name: str, value: float):
     """
-    Set both the attribute's value and its default value
+    Set both the attribute's value and its default value. Warning: Only
+    works for user defined attributes.
     Args:
         attr_name:
         value:

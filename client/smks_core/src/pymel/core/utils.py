@@ -47,7 +47,7 @@ from .built_shader import BuiltShader
 from ...maya.core.decorators import undoable
 
 # Core - Maya - Nodes
-from smks_core.src.maya.core.nodes.attributes.utils import set_joint_radius
+from smks_core.src.maya.core.nodes.attributes.utils import (set_joint_radius)
 from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
                                                             RotateOrder)
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
@@ -86,9 +86,11 @@ from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import (
 from smks_core.src.maya.core.nodes.dg.deformers.weights_data import (
     DeformerData, DeformerWeightsData)
 from smks_core.src.maya.core.nodes import NoSkinClusterError
-from smks_core.src.maya.core.nodes.dag.shapes.utils import (
-    get_shape_scale, delete_shapes_from_transform, get_shape_color,
-    get_line_width)
+from smks_core.src.maya.core.nodes.dag.shapes.utils import (get_shape_scale,
+                                                            delete_shapes_from_transform,
+                                                            get_shape_color,
+                                                            get_line_width,
+                                                            get_locator_scale_attributes)
 from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.core.nodes.utils import (connect_items, set_color,
                                                  conform_shape_names)
@@ -147,6 +149,7 @@ from smks_core.src.maya.core.defaults import (DEFAULT_CONTROLLER,
 from smks_core.src.maya.selection.cmds import (
     get_controllers_from_namespaces_seq, get_selected_joints)
 from .nodes.dg.utils import assign_shader
+from ...maya.core.nodes.attributes.connection_utils import connect_attributes
 from ...maya.core.nodes.dg.enums import ShaderType
 from ...maya.core.nodes.dg.shader_utils import get_shading_group
 from smks_core.src.maya.core.nodes.type_utils import get_transform_type
@@ -203,7 +206,7 @@ from .nodes.utils import (get_connected_make_nurb_sphere_nodes,
 from .nodes.shader_utils import get_shader_connections
 
 from .virtual_instances.utils import get_pymel_item
-
+from ...maya.core.nodes.shapes_utils import add_shape_scale_factor_attribute
 
 MAYA_IDENTITY = tuple(MAYA_IDENTITY)
 
@@ -1628,27 +1631,20 @@ def create_guide(
 
     # Connect new leader radius attribute in the shapes size attributes
     if not dry:
-        expected = dag_node_result.make_nurbs_nodes_names
         for _shape in dag_node_result.shape_names:
-
             mns = get_connected_make_nurb_sphere_nodes(_shape)
+            for make_nurbs_sphere_node in mns:
+                connect_attributes(radius_attr_str,
+                                   f'{make_nurbs_sphere_node}.radius')
 
-            if mns:
+            lss = get_locator_scale_attributes(_shape)
+            for scale_attribute in lss:
+                connect_attributes(radius_attr_str, scale_attribute)
 
-                for make_nurbs_sphere_node in mns:
+            if not mns and not lss:
+                add_shape_scale_factor_attribute(_shape)
 
-                    # TODO - Remove check <-------------------------------------
-                    assert make_nurbs_sphere_node in expected, (
-                        f"Expected {make_nurbs_sphere_node=} in {expected}.")
 
-                    cmds.connectAttr(radius_attr_str,
-                                     f'{make_nurbs_sphere_node}.radius')
-            else:
-                for axis in AXES:
-                    scale_attribute = f'{_shape}.localScale{axis.upper()}'
-                    if cmds.objExists(scale_attribute):
-                        if cmds.getAttr(scale_attribute) > 0:
-                            cmds.connectAttr(radius_attr_str, scale_attribute)
     return dag_node_result
 
 

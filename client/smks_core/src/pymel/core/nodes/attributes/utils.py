@@ -16,6 +16,7 @@ from pymel.core.nodetypes import Transform, NurbsCurve, Shape
 # Core
 from smks_core.src.exceptions import (AttributeNameError,
                                       MissingResetAttributeError)
+from smks_core.src.maya.core.nodes.constants import SCALE_FACTOR_DEFAULT_ATTR
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_, slog
@@ -27,7 +28,6 @@ from smks_core.src.maya.core.nodes.attributes.constants import (
     MULTI_ATTRIBUTE_TYPES, FORBIDDEN_ATTRIBUTE_TYPES, FORBIDDEN_DATA_TYPES)
 from smks_core.src.maya.core.nodes.attributes.lock_utils import (
     ensure_attribute_is_unlocked, restore_attribute_lock_state)
-from smks_core.src.maya.core.nodes.average_utils import AXES
 from smks_core.src.maya.rigging.matrix_switch import get_enum
 from smks_core.src.maya.rigging.naming import get_reset_attr_name
 from smks_core.src.maya.rigging.reset_attributes import (DV_TABLE)
@@ -224,7 +224,7 @@ def add_shape_scale_factor_attribute(shape: NurbsCurve) -> Attribute:
     Returns:
         new shape_factor attribute
     """
-    attr = 'scale'
+    attr = SCALE_FACTOR_DEFAULT_ATTR
     children_attrs = [f'{attr}{axis.upper()}' for axis in AXES]
     scale_factor_attr = add_attr(shape, MayaAttributeType.DOUBLE3, attr,
                                  children=children_attrs, dv=1)
@@ -309,7 +309,6 @@ def get_pymel_attribute_instance(
     return Attribute(f'{node}.{attribute_name}')
 
 
-AXES = ('X', 'Y', 'Z')
 COLORS = ('R', 'G', 'B')
 
 
@@ -522,7 +521,7 @@ def create_unswitch_attribute(master_item, attr_name, input_name, labels=None):
         index += 1
 
     # Create output attr
-    output_attrs = add_attr(master_item, 'double3',
+    output_attrs = add_attr(master_item, AttributeType.DOUBLE3,
                             f'{attr_name}_output', children=AXES)
     sub_attrs = list(output_attrs[1:])
     for attr, color in zip(sub_attrs, COLORS):
@@ -1172,7 +1171,6 @@ def transfer_connection(previous_attr, new_attr):
 def rig_aim_micro(connected_joint, center_item, up_item, base_name):
     LOGGER.info('Rigging connected_joint: {}.'.format(connected_joint))
     channels = 'tr'
-    axes = 'xyz'
     connected_null = connected_joint.getParent()
 
     center_loc = pm.spaceLocator(n='{}_center_loc'.format(connected_joint))
@@ -1190,7 +1188,7 @@ def rig_aim_micro(connected_joint, center_item, up_item, base_name):
         aim_loc_p_attr = pm.Attribute('{}.{}'.format(aim_loc, channel))
         transfer_connection(parent_attr, aim_loc_p_attr)
 
-        for axis in axes:
+        for axis in AXES:
             attr = pm.Attribute(
                 '{}.{}{}'.format(connected_joint, channel, axis))
             aim_loc_attr = pm.Attribute(
