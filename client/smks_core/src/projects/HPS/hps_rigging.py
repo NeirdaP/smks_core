@@ -53,7 +53,8 @@ def create_fk_pv(jnts, base_name):
         raise ValueError('side is {}'.format(side))
     middle_loc = create_locator(core_name='{}_fk_middle'.format(base_name),
                                 side=side)
-    fk_pv = create_pole_vector(core_name='{}_fk'.format(base_name), side=side)
+    result = create_pole_vector(core_name='{}_fk'.format(base_name), side=side)
+    fk_pv = result.transform
     pm.parent(fk_pv, middle_loc)
     hps_tools.place_like_jnt(middle_loc, jnts[0])
     pt_const = pm.pointConstraint(jnts[0], jnts[2], middle_loc)

@@ -16,6 +16,7 @@ from .attributes.add import add_attr
 from .attributes.connection_utils import connect_attributes
 from .attributes.enums import MayaAttributeType
 from .attributes.utils import set_attribute
+from .constants import SCALE_FACTOR_DEFAULT_ATTR
 from .dag.utils import break_connections
 from .dg.utils import dg_node
 from .builder_utils import create_controller
@@ -196,15 +197,15 @@ def add_shape_scale_factor_attribute(shape: str) -> str:
     Returns:
         new shape scale_factor attribute
     """
-    attr = 'scale'
+    attr = SCALE_FACTOR_DEFAULT_ATTR
     children_attrs = [f'{attr}{axis.upper()}' for axis in AXES]
     scale_factor_attr = add_attr(shape, MayaAttributeType.DOUBLE3, attr,
                                  children=children_attrs, dv=1)
 
     control_points_attr = f"{shape}.controlPoints"
-    all_points = list(cmds.getAttr(control_points_attr))
-    for i, point_coordinates in enumerate(all_points):
-
+    num_cvs = cmds.getAttr(control_points_attr, size=True)
+    for i in range(num_cvs):
+        point_coordinates = cmds.getAttr(f"{shape}.controlPoints[{i}]")[0]
         # Naming (use Naming Convention?)
         name = f'{shape}_pt{i}_scale_md'
 

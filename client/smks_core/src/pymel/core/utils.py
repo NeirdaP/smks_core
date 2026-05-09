@@ -28,7 +28,7 @@ from smks_core.src.smks_utils.files import (get_json_content,
 from smks_core.src.smks_utils.logging import (LOGGER, print_list, get_, SPACE,
                                               Indent)
 from smks_core.src.smks_utils.maths import (get_scaled_positions, Vector3,
-                                            BoundingBox3, Dimensions3, AXES)
+                                            BoundingBox3, Dimensions3)
 from smks_core.src.smks_utils.python import (check_type, measure_elapsed_time,
                                              print_dict, check_types)
 from smks_core.src.smks_utils.colors import PrefColor
@@ -43,8 +43,7 @@ from smks_core.src.maya.core.constants import DEFAULT_SIZE
 from smks_core.src.maya.core.enums import RigModeName
 from smks_core.src.maya.core.file_utils import (get_maya_path)
 from smks_core.src.maya.core.utils import set_items_display_type
-from .built_shader import BuiltShader
-from ...maya.core.decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.attributes.utils import (set_joint_radius)
@@ -86,11 +85,9 @@ from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import (
 from smks_core.src.maya.core.nodes.dg.deformers.weights_data import (
     DeformerData, DeformerWeightsData)
 from smks_core.src.maya.core.nodes import NoSkinClusterError
-from smks_core.src.maya.core.nodes.dag.shapes.utils import (get_shape_scale,
-                                                            delete_shapes_from_transform,
-                                                            get_shape_color,
-                                                            get_line_width,
-                                                            get_locator_scale_attributes)
+from smks_core.src.maya.core.nodes.dag.shapes.utils import (
+    get_shape_scale, delete_shapes_from_transform, get_shape_color,
+    get_line_width, get_locator_scale_attributes)
 from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.core.nodes.utils import (connect_items, set_color,
                                                  conform_shape_names)
@@ -107,7 +104,6 @@ from smks_core.src.maya.core.nodes.dag.bounding_boxes import (
     get_bounding_box_center, get_max_bounding_size)
 from smks_core.src.maya.core.nodes.dag.create_items import (
     create_snapped_locators)
-
 
 from smks_core.src.maya.core.nodes.naming.utils import (
     get_namespaces_from_items)
@@ -148,22 +144,28 @@ from smks_core.src.maya.core.defaults import (DEFAULT_CONTROLLER,
 
 from smks_core.src.maya.selection.cmds import (
     get_controllers_from_namespaces_seq, get_selected_joints)
-from .nodes.dg.utils import assign_shader
-from ...maya.core.nodes.attributes.connection_utils import connect_attributes
-from ...maya.core.nodes.dg.enums import ShaderType
-from ...maya.core.nodes.dg.shader_utils import get_shading_group
+from smks_core.src.maya.core.nodes.attributes.connection_utils import (
+    connect_attributes)
+from smks_core.src.maya.core.nodes.dg.enums import ShaderType
+from smks_core.src.maya.core.nodes.dg.shader_utils import get_shading_group
 from smks_core.src.maya.core.nodes.type_utils import get_transform_type
 from smks_core.src.maya.core.nodes.dag.transforms.joint_utils import (
     set_joint_draw_style, set_joints_orient_attribute_display_state)
-from .nodes.constraint_utils import get_weight_alias_list
-from ...maya.core.nodes.constraints.utils import check_constraint_types
+from smks_core.src.maya.core.nodes.constraints.utils import (
+    check_constraint_types)
+from smks_core.src.maya.core.nodes.shapes_utils import (
+    add_shape_scale_factor_attribute)
 
+# Core - Maya - Ui
 from smks_core.src.maya.ui.messages import display_hud_message
 
 # Local Relative Imports
+from .nodes.dg.utils import assign_shader
 from .attributes_utils import is_connectable_attribute
+from .built_shader import BuiltShader
 from .build_pymel_dag_node import BuiltPymelDagNode
 from .export_utils import export_item
+from .nodes.constraint_utils import get_weight_alias_list
 from .nodes.blendshape_utils import (get_static_blendshapes,
                                      delete_static_blendshapes)
 from .constants import PM_SHADER_TYPES
@@ -206,7 +208,7 @@ from .nodes.utils import (get_connected_make_nurb_sphere_nodes,
 from .nodes.shader_utils import get_shader_connections
 
 from .virtual_instances.utils import get_pymel_item
-from ...maya.core.nodes.shapes_utils import add_shape_scale_factor_attribute
+from ...maya.core.nodes.constants import SCALE_FACTOR_DEFAULT_ATTR
 
 MAYA_IDENTITY = tuple(MAYA_IDENTITY)
 
@@ -1387,7 +1389,7 @@ def select_controllers(
     if not namespace_seqs:
         LOGGER.warning('No namespace found from selection.')
 
-    # Add Optionnal Facial Namespace
+    # Add Optional Facial Namespace
     LOGGER.debug('Adding facial_namespace if necessary...')
     body_namespace_seqs = []
     facial_namespace_seqs = []
@@ -1644,6 +1646,10 @@ def create_guide(
             if not mns and not lss:
                 add_shape_scale_factor_attribute(_shape)
 
+                children = cmds.attributeQuery(SCALE_FACTOR_DEFAULT_ATTR,
+                                               node=_shape, listChildren=True)
+                for child in children:  # ['scaleX', 'scaleY', 'scaleZ']
+                    connect_attributes(radius_attr_str,f"{_shape}.{child}")
 
     return dag_node_result
 
@@ -1656,7 +1662,7 @@ def create_pole_vector(core_name='new_pole_vector#',
                        extra_part=None,
                        scale=DEFAULT_SCALE,
                        side=None,
-                       transform_type=None) -> Transform:
+                       transform_type=None) -> BuiltPymelDagNode:
     """
     Return a new locator item
     """
