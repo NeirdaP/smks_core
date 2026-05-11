@@ -3,6 +3,7 @@ from __future__ import annotations
 # ─────────────────────────────────────────────────────────────
 # Standard Libraries
 import logging
+import os
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -70,7 +71,19 @@ def _add_file_handler(logger: logging.Logger, console_format, log_file):
 
 def _add_handlers(logger, log_file: Path | None=None):
     amount = len(logger.handlers)
-    if not amount:
+    if amount:
+        plural = len(logger.handlers)
+        print(f"Logger already has a {amount} handler{plural}.")
+        return
+
+
+    # Check if an AYON environment variable exists
+    if os.getenv("AYON_VERSION") or os.getenv("AYON_BUNDLE_NAME"):
+        # We are in Ayon. Let Ayon format it, don't add handlers.
+        logger.propagate = True
+    else:
+        # Vanilla Maya. Add your own stream handler.
+        logger.propagate = False
         # Console handler
         # console_format = ('%(asctime)s - '
         #                '%(filename)s line %(lineno)s %(funcName)s() - '
@@ -83,9 +96,4 @@ def _add_handlers(logger, log_file: Path | None=None):
 
         if log_file:
             _add_file_handler(logger, console_format, log_file)
-
-        logger.propagate = 0
-    else:
-        plural = len(logger.handlers)
-        print(f"Logger already has a {amount} handler{plural}.")
 # endregion

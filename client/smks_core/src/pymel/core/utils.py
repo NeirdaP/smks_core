@@ -1789,7 +1789,7 @@ def create_guide_lock(core_name='new_guide_lock#',
     name = naming_convention.compute_name(core_name=core_name,
                                           item_type=rig_dag_type, side=side,
                                           extra_part=extra_part)
-    new_controller = dag_node(name=name,
+    result = dag_node(name=name,
                               parent=parent,
                               matrix=matrix,
                               scale=scale,
@@ -1798,6 +1798,7 @@ def create_guide_lock(core_name='new_guide_lock#',
                               shape_preset=shape_preset,
                               shape_direction=shape_direction,
                               line_width=line_width)
+    new_controller = result.transform
     shapes = new_controller.getShapes()
     if not shapes:
         raise NoShapeError(f'Expected a guide_lock with shapes, got: {shapes}')

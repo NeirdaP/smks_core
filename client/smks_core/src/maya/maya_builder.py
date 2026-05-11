@@ -14,6 +14,7 @@ from .core.nodes.attributes_utils import get_vector3_scale_from_joint_radius
 from .core.nodes.constraints.utils import (aim_constraint, point_constraint,
                                            parent_constraint)
 from .core.nodes.dag.shapes.utils import get_shapes
+from .core.nodes.dag.transforms.joint_utils import get_joint_radius
 from .core.nodes.dg.deformers.skin_clusters.utils import (
     set_curve_skin_weights_by_index)
 from .core.nodes.scene_utils import ensure_node_exists, ensure_no_cycles
@@ -45,6 +46,7 @@ __all__ = ["add_model_attribute",
            "get_closest_axis",
            "get_curve_dict_from_transforms",
            "get_distance_between_items",
+           "get_joint_radius",
            "get_lines_intersection_point",
            "get_matrix_from_position",
            "get_shapes",

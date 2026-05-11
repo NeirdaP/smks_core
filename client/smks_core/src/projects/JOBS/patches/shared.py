@@ -10,7 +10,8 @@ from smks_core.src.pymel.core.nodes.constraint_utils import \
 from smks_core.src.maya.core.nodes.xforms.utils import (set_world_matrix,
                                                         get_world_matrix)
 
-from smks_core.src.maya.core.nodes.blendshape_utils import add_input_blendshape
+from smks_core.src.pymel.core.nodes.dag.blendshape_utils import \
+    add_input_blendshape
 
 
 def connect_blendshapes():

@@ -17,12 +17,9 @@ from smks_core.src.smks_utils.maths.scalars.utils import (
     validate_or_initialize_weight_values)
 
 # Core - Maya
-from ..decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 
 # Core - Maya - Naming
-from smks_core.src.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.utils import check_convention
 
 # Local Relative Imports
 from .dag.shapes.utils import get_items_ghost_shapes
@@ -32,7 +29,6 @@ from .dg.deformers.blendshape_utils import (
     get_weight_names_from_blendshape_node, _initialize_bs_node,
     get_value_duplicate, get_blendshapes_nodes_from_item)
 from .dg.deformers.constants import BLENDSHAPE_TYPES
-from .dg.enums import MayaDgType
 from .naming.utils import get_base_name
 
 
@@ -162,62 +158,6 @@ def set_blendshape_weight(bs_node, blendshape_weight):
         bs = pm.PyNode(f'{str(bs_node)}.{weight}')
         # pm.setAttr(bs, 1)
         bs.set(blendshape_weight)
-
-
-def add_input_blendshape(target_geo, base_geo, front_of_chain=True, prefix='',
-                         topology_check=False, naming_convention=None,
-                         blendshape_weight=1):
-    """
-    Add last selected item as blendshape target of every other selected item.
-    """
-
-    if naming_convention is None:
-        naming_convention = DEFAULT_NAMING_CONVENTION
-    check_convention(naming_convention)
-
-    # target_geo = pm.PyNode(target_geo)
-    if not pm.objExists(target_geo):
-        raise RuntimeError(f'Expected a target_geo, got: {target_geo}.')
-
-    # base_geo = pm.PyNode(base_geo)
-    if not pm.objExists(base_geo):
-        raise RuntimeError(f'Expected a base_geo, got: {base_geo}.')
-
-    if type(target_geo) != type(base_geo):
-        raise TypeError(
-            f'Unable to connect items of different types:\n'
-            f'{SPACE}target_shape: \'{target_geo}\' ({target_geo.type()})\n'
-            f'{SPACE}initial_base_shape: \'{base_geo}\' ({base_geo.type()})')
-
-    LOGGER.debug(f'prefix: {prefix}')
-    LOGGER.debug(f'base_geo.nodeName: {base_geo.nodeName(stripNamespace=True)}')
-
-    bs_node_name = naming_convention.compute_name(
-        f'{prefix}{base_geo.nodeName(stripNamespace=True)}',
-            MayaDgType.BLENDSHAPE)
-    LOGGER.debug(f'bs_node_name: {bs_node_name}')
-    if pm.objExists(bs_node_name):
-        LOGGER.warning(f'Name {bs_node_name} already exists')
-        bs_node = pm.PyNode(bs_node_name)
-        pm.blendShape(bs_node, e=True, t=(base_geo, 1, target_geo, 1.0))
-        LOGGER.info(f'bs_node: {bs_node}')
-    else:
-        pm.select(clear=True)
-        LOGGER.debug(f'target_geo: {target_geo}')
-        LOGGER.debug(f'base_geo: {base_geo}')
-        LOGGER.debug(f'pm.blendShape({target_geo}, {base_geo}, '
-                     f'frontOfChain={front_of_chain}, '
-                     f'topologyCheck={topology_check}, name={bs_node_name})')
-        bs_node = pm.blendShape(target_geo, base_geo,
-                                frontOfChain=front_of_chain,
-                                topologyCheck=topology_check,
-                                name=bs_node_name)[0]
-        LOGGER.info(f'bs_node: {bs_node}')
-
-    if blendshape_weight:
-        set_blendshape_weight(bs_node, blendshape_weight)
-
-    return bs_node
 
 
 def get_scene_bs_nodes(indent=0):

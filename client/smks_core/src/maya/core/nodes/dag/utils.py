@@ -149,7 +149,6 @@ def scale_shapes(transform: str, scale: Vector3):
         raise RuntimeError(f"Given item {transform} doesn't exist")
     components = get_atomic_components([transform])
     cmds.select(clear=True)
-    LOGGER.info(f"cmds.scale({components}, *{scale})")
     # cmds.scale(components, *scale)
     cmds.xform(components, scale=scale)
 

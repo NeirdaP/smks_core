@@ -9,8 +9,11 @@ from pymel.core import PyNode, Attribute
 from pymel.core.datatypes import Vector
 from pymel.core.nodetypes import MultiplyDivide
 
+from smks_core.src.maya.core.nodes.attributes import XFORM_ATTRIBUTES
 # Core - Utils
 from smks_core.src.smks_utils.linguistics import plural
+from smks_core.src.smks_utils.linguistics.naming_utils import (
+    get_matching_item_to_snap, get_matching_target_item)
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.smks_utils.python.lists import (get_matching_items,
@@ -43,7 +46,9 @@ from smks_core.src.maya.rigging.attributes import (
 from .attributes.utils import (add_control_attr, get_incoming_connections,
                                get_in_msh, set_dest_attrs_from_source_attrs,
                                get_node_attrs)
+from .constraint_utils import constraint_snap
 from .dag.dag_node_utils import dag_node
+from .dag.utils import snap_items
 from .dg.utils import dg_node, create_matrix_nodes
 from .dag.xforms.joints import set_draw_style
 from .selection import get_selected_transforms, select_items
@@ -415,88 +420,6 @@ def get_delta_vector(ws_pos_a_attr, ws_pos_b_attr, core_name, extra_part='',
     return delta_pma.output3D
 
 
-def blend_vector(delta_vector, core_name,
-                 scalar_factor=0.5, vector_blend_attr=None,
-                 naming_convention=DEFAULT_NAMING_CONVENTION):
-    """
-    Blend a delta vector with a given core vector using a Multiply/Divide node.
-
-    Args:
-        delta_vector (str): The input vector to be blended.
-        core_name (str): The core vector's name used for naming conventions.
-        scalar_factor (float, optional): The scalar factor for blending.
-        Defaults to 0.5.
-        vector_blend_attr (str, optional): The vector attribute for blending.
-        Defaults to None.
-        naming_convention (NamingConvention, optional): The naming convention
-        for creating node names. Defaults to DEFAULT_NAMING_CONVENTION.
-
-    Returns:
-        str: The name of the output vector attribute from the Multiply/Divide
-        node.
-    """
-    node_type = MayaDgType.MULTIPLY_DIVIDE
-    node_name = naming_convention.compute_name(f'{core_name}_blend_vector',
-                                               item_type=node_type)
-    blend_md = pm.createNode(node_type, n=node_name)
-    pm.connectAttr(delta_vector, blend_md.input1)
-    if vector_blend_attr:
-        pm.connectAttr(vector_blend_attr, blend_md.input2X)
-        pm.connectAttr(vector_blend_attr, blend_md.input2Y)
-        pm.connectAttr(vector_blend_attr, blend_md.input2Z)
-    else:
-        blend_md.input2.set(*(scalar_factor, ) * 3)
-
-    return blend_md.output
-
-
-def constraint_snap(item_to_snap, target_item, delete_const=True):
-    p_const = pm.parentConstraint(target_item, item_to_snap)
-    if delete_const:
-        pm.delete(p_const)
-
-
-def get_offset_vector(vector_a, vector_b, core_name,
-                      naming_convention = DEFAULT_NAMING_CONVENTION):
-    """
-    Calculate the offset vector between two input vectors.
-
-    This function creates a PlusMinusAverage (PMA) node to calculate the offset
-    vector between two input vectors (`vector_a` and `vector_b`). The result
-    represents the difference between the world space positions of the vectors.
-
-    Args:
-        vector_a (str): The first input vector attribute.
-        vector_b (str): The second input vector attribute.
-        core_name (str): The core name used for naming conventions.
-        naming_convention (NamingConvention, optional): The naming convention
-            for creating node names. Defaults to DEFAULT_NAMING_CONVENTION.
-
-    Returns:
-        str: The name of the output 3D vector attribute representing the offset
-            vector.
-
-    Example:
-        get_offset_vector('transformA.worldPosition',
-                          'transformB.worldPosition', 'offsetAB')
-        # Returns the name of the output 3D vector attribute representing the
-            offset
-        # between the world positions of transformA and transformB.
-    """
-
-    node_type = MayaDgType.PLUS_MINUS_AVERAGE
-    node_name = naming_convention.compute_name(f'{core_name}_origin_offset',
-                                               item_type = node_type)
-    sum_pma = pm.createNode(node_type, n=node_name)
-    sum_pma.operation.set(1)  # set to sum
-
-    # subtract world space position a vector, from ws position b
-    pm.connectAttr(vector_a, sum_pma.input3D[0])
-    pm.connectAttr(vector_b, sum_pma.input3D[1])
-
-    return sum_pma.output3D
-
-
 def build_node(
         item_type: MayaDgType | MayaShapeType | RigDagType | RigDgType,
         name: str,
@@ -546,3 +469,68 @@ def build_multiply_divide_node(
 
     assert isinstance(md, MultiplyDivide)
     return md
+
+
+@undoable
+def snap_by_name_pattern(
+        target_suffix='_new_loc',
+        selected_targets=True,
+        constraint=False,
+        force_unlock=False,
+        delete_const=True):
+
+    selected_items = pm.ls(sl=True)
+
+    snapped_couples = []
+    attrs_to_relock = []
+    for item in selected_items:
+        if selected_targets:
+            target_item = str(item)
+            item_to_snap = get_matching_item_to_snap(
+                target_item, target_suffix=target_suffix)
+        else:
+            item_to_snap = str(item)
+            target_item = get_matching_target_item(
+                item_to_snap, target_suffix=target_suffix)
+
+        if not pm.objExists(item_to_snap):
+            LOGGER.warning("item_to_snap '{}'' does not exist.")
+        if not pm.objExists(target_item):
+            LOGGER.warning("target_item '{}'' does not exist.")
+
+        locked = False
+        for attr in XFORM_ATTRIBUTES:
+            attribute = '.'.join([item_to_snap, attr])
+            if pm.getAttr(attribute, lock=True):
+                if not force_unlock:
+                    locked = True
+                else:
+                    pm.setAttr(attribute, lock=False)
+                    attrs_to_relock.append(attribute)
+
+        if locked:
+            LOGGER.warning(
+                'Item {} has locked xform attributes and will be skipped. '
+                'Use flag force_unlock if you want to snap locked items.')
+            continue
+        else:
+            if constraint:
+                constraint_snap(
+                    item_to_snap, target_item, delete_const=delete_const)
+            else:
+                snap_items(
+                    items_to_snap=[item_to_snap],
+                    target_items=[target_item])
+            snapped_couples.append([item_to_snap, target_item])
+
+    for item_to_snap, target_item in snapped_couples:
+        m1 = pm.xform(item_to_snap, q=True, ws=True, matrix=True)
+        m2 = pm.xform(target_item, q=True, ws=True, matrix=True)
+        for i, (a, b) in enumerate(zip(m1, m2)):
+            tolerance = 0.0001
+            if not -tolerance < a - b < tolerance:
+                LOGGER.debug('Snap failed on couple: {1}.{0} - {2}.{0}'.format(
+                    i, item_to_snap, target_item))
+
+    for attr in attrs_to_relock:
+        pm.setAttr(attr, lock=True)

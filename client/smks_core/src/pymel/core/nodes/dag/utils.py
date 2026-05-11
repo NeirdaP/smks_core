@@ -1,24 +1,22 @@
+# Standard Libraries
 from typing import Any
 
+# Pymel
 from pymel import core as pm
 from pymel.core import MeshVertex, MeshEdge, MeshFace
 from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.linguistics.naming_utils import (
-    get_matching_target_item, get_matching_item_to_snap)
+# Core - Utils
 
+# Core - Maya
 from smks_core.src.maya.core.decorators import undoable
-from smks_core.src.maya.core.nodes.attributes import XFORM_ATTRIBUTES
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
-
 from smks_core.src.maya.rigging.smart_create import Mode, DEFAULT_MATRICES
 
 # Pymel
-from smks_core.src.pymel.core.nodes.utils import constraint_snap
 
 # Local Relative Imports
 from .constants import MODE_TO_MATRICES_FUNCTION
@@ -80,71 +78,6 @@ def snap_items(
     # Snap items
     for item in items_to_snap:
         pm.xform(item, **settings)
-
-
-@undoable
-def snap_by_name_pattern(
-        target_suffix='_new_loc',
-        selected_targets=True,
-        constraint=False,
-        force_unlock=False,
-        delete_const=True):
-
-    selected_items = pm.ls(sl=True)
-
-    snapped_couples = []
-    attrs_to_relock = []
-    for item in selected_items:
-        if selected_targets:
-            target_item = str(item)
-            item_to_snap = get_matching_item_to_snap(
-                target_item, target_suffix=target_suffix)
-        else:
-            item_to_snap = str(item)
-            target_item = get_matching_target_item(
-                item_to_snap, target_suffix=target_suffix)
-
-        if not pm.objExists(item_to_snap):
-            LOGGER.warning("item_to_snap '{}'' does not exist.")
-        if not pm.objExists(target_item):
-            LOGGER.warning("target_item '{}'' does not exist.")
-
-        locked = False
-        for attr in XFORM_ATTRIBUTES:
-            attribute = '.'.join([item_to_snap, attr])
-            if pm.getAttr(attribute, lock=True):
-                if not force_unlock:
-                    locked = True
-                else:
-                    pm.setAttr(attribute, lock=False)
-                    attrs_to_relock.append(attribute)
-
-        if locked:
-            LOGGER.warning(
-                'Item {} has locked xform attributes and will be skipped. '
-                'Use flag force_unlock if you want to snap locked items.')
-            continue
-        else:
-            if constraint:
-                constraint_snap(
-                    item_to_snap, target_item, delete_const=delete_const)
-            else:
-                snap_items(
-                    items_to_snap=[item_to_snap],
-                    target_items=[target_item])
-            snapped_couples.append([item_to_snap, target_item])
-
-    for item_to_snap, target_item in snapped_couples:
-        m1 = pm.xform(item_to_snap, q=True, ws=True, matrix=True)
-        m2 = pm.xform(target_item, q=True, ws=True, matrix=True)
-        for i, (a, b) in enumerate(zip(m1, m2)):
-            tolerance = 0.0001
-            if not -tolerance < a - b < tolerance:
-                LOGGER.debug('Snap failed on couple: {1}.{0} - {2}.{0}'.format(
-                    i, item_to_snap, target_item))
-
-    for attr in attrs_to_relock:
-        pm.setAttr(attr, lock=True)
 
 
 def get_matrices_and_ref_transforms(

@@ -3,9 +3,9 @@ from pymel import core as pm
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.pymel.core.nodes.utils import (get_world_position_attr,
-                                                  get_delta_vector,
-                                                  blend_vector,
-                                                  get_offset_vector)
+                                                  get_delta_vector)
+from smks_core.src.pymel.core.nodes.dg.utils import (get_offset_vector,
+                                                     blend_vector)
 from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
 
 

@@ -22,6 +22,7 @@ from .core.nodes.dag.dag_node_utils import (create_joint,
                                             build_group,
                                             dag_node)
 from .core.nodes.dag.xforms.joints import get_radius
+from .core.nodes.dag.xforms.utils import get_projected_position
 from .core.nodes.skin_cluster_utils import skin_geometry
 from .core.nodes.utils import build_multiply_divide_node, build_node
 from .core.utils import (create_guide, create_controller,
@@ -56,6 +57,7 @@ __all__ = ["add_attr",
            "get_height_and_size_from_items",
            "get_items_bounding_box",
            "get_parent_anim",
+           "get_projected_position",
            "hide_item",
            "parent_constraint",
            "revolve_around_curve",

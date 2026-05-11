@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout
 from smks_core.src.pymel.core.create_placed_item import (
     create_replace_locators)
 from smks_core.src.maya.rigging.scale_tools import get_scale_from_frames
-from smks_core.src.pymel.core.nodes.dag.utils import snap_by_name_pattern
+from smks_core.src.pymel.core.nodes.utils import snap_by_name_pattern
 from smks_core.src.smks_utils.python.properties import ctrl_property
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton

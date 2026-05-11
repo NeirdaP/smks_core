@@ -1,13 +1,19 @@
 from __future__ import annotations
 
+# Pymel
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, Constraint
 
-from smks_core.src.maya.core.nodes.constraints.constants import \
-    CONSTRAINT_TYPES
-from smks_core.src.maya.core.nodes.constraints.enums import ConstraintType
-from smks_core.src.pymel.core.nodes.dg.utils import create_matrix_nodes
+# Core -Utils
 from smks_core.src.smks_utils.python import as_list
+
+# Core - Maya
+from smks_core.src.maya.core.nodes.constraints.constants import (
+    CONSTRAINT_TYPES)
+from smks_core.src.maya.core.nodes.constraints.enums import ConstraintType
+
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.dg.utils import create_matrix_nodes
 
 
 def matrix_constraint(leader, followers, chn=(1, 1, 1, 1), mo=True,
@@ -86,3 +92,9 @@ def get_weight_alias_list(constraint):
 
     maya_constraint_func = get_maya_constraint(constraint_type)
     return maya_constraint_func(constraint, query=True, weightAliasList=True)
+
+
+def constraint_snap(item_to_snap, target_item, delete_const=True):
+    p_const = pm.parentConstraint(target_item, item_to_snap)
+    if delete_const:
+        pm.delete(p_const)

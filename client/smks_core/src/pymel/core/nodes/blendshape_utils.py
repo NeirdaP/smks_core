@@ -15,8 +15,8 @@ from smks_core.src.maya.rigging.add_grouped_blendshapes import (
 from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
-from smks_core.src.maya.core.nodes.blendshape_utils import (
-    add_input_blendshape, get_history)
+from smks_core.src.maya.core.nodes.blendshape_utils import (get_history)
+from .dag.blendshape_utils import add_input_blendshape
 
 # Local Relative Imports
 from .attributes.utils import add_grouped_attrs

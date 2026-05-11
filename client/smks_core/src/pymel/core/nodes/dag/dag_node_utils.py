@@ -28,15 +28,14 @@ from smks_core.src.maya.core.nodes.dag.hierarchy import ensure_node_is_parented
 from smks_core.src.maya.core.nodes.dag.shapes.convert_geometries import (
     convert_nurbs_to_poly)
 from smks_core.src.maya.core.nodes.exceptions import MayaNodeNameError
-from smks_core.src.maya.core.nodes.type_utils import (get_shape_type,
-                                                      get_transform_type)
+from smks_core.src.maya.core.nodes.type_utils import (get_shape_type)
 from smks_core.src.maya.core.nodes.utils import set_color
 
 from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
 from smks_core.src.maya.core.nodes.attributes.utils import set_joint_radius
 from smks_core.src.maya.core.nodes.dag.utils import (validate_inputs,
                                                      create_curve_shape)
-from smks_core.src.maya.core.nodes.dg import MayaDgType, RigDgType
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     DEFAULT_LINE_WIDTH)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
@@ -55,7 +54,7 @@ from smks_core.src.maya.core.nodes.dag.constants import (MAYA_IDENTITY,
                                                          TRANSFORM_TYPES)
 from smks_core.src.maya.core.nodes.transform_utils import (
     set_transform_rotate_order)
-from smks_core.src.maya.naming_conventions import DefaultNames
+from smks_core.src.maya.naming_conventions import (DefaultNames)
 from smks_core.src.maya.rigging.constants import (DEFAULT_FK_SHAPE_PRESET,
                                                   ALWAYS_DRAW_ON_TOP,
                                                   CONTROLLER_WIDTH,
