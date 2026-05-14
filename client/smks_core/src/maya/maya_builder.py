@@ -16,6 +16,7 @@ from .core.nodes.constraints.utils import (aim_constraint, point_constraint,
 from .core.nodes.dag.hierarchy import parent_dag_nodes
 from .core.nodes.dg.deformers.skin_clusters.utils import (
     set_curve_skin_weights_by_index)
+from .core.nodes.hierarchy_utils import parent_locked_transforms
 from .core.nodes.naming.utils import resolve_shape_name
 from .core.nodes.scene_utils import ensure_node_exists, ensure_no_cycles
 from .core.nodes.transform_utils import (set_transform_rotate_orders_display,
@@ -40,6 +41,7 @@ __all__ = ["add_model_attribute",
            "lock_xform_attributes",
            "normalize_attribute",
            "parent_dag_nodes",
+           "parent_locked_transforms",
            "restore_attribute_lock_state",
            "resolve_shape_name",
            "set_anim_color",

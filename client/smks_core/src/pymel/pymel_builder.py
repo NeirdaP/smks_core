@@ -27,13 +27,15 @@ from .core.nodes.dag.dag_node_utils import (create_joint,
                                             dag_node)
 from .core.nodes.dag.xforms.joints import get_radius
 from .core.nodes.dag.xforms.utils import get_projected_position
+from .core.nodes.dg.skin_clusters import update_dest_skin_cluster
 from .core.nodes.skin_cluster_utils import skin_geometry
 from .core.nodes.utils import build_multiply_divide_node, build_node
 from .core.utils import (create_guide, create_controller,
                          get_height_and_size_from_items, create_locator,
                          get_items_bounding_box, add_constraint_switch,
                          assign_lambert, copy_skin,
-                         create_plane_from_items_bounding_box)
+                         create_plane_from_items_bounding_box,
+                         create_skin_cluster)
 
 __all__ = ["add_attr",
            "add_input_blendshape",
@@ -60,6 +62,7 @@ __all__ = ["add_attr",
            "create_guide",
            "create_plane_from_items_bounding_box",
            "create_shape",
+           "create_skin_cluster",
            "create_switch_attribute",
            "create_controller_shape",
            "dag_node",
@@ -78,4 +81,5 @@ __all__ = ["add_attr",
            "scale_constraint",
            "set_default_value",
            "skin_geometry",
+           "update_dest_skin_cluster",
            ]
