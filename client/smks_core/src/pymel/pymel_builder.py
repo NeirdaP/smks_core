@@ -1,14 +1,18 @@
 # Local Imports
 from .core.animation_utils import get_parent_anim
 from .core.attributes_utils import duplicate_attribute
+from .core.build_pymel_dag_node import BuiltPymelDagNode
 from .core.nodes.attributes.utils import (add_model_attribute, hide_item,
                                           add_attr, create_switch_attribute,
                                           connect_attributes,
-                                          set_default_value)
+                                          set_default_value, add_separator)
+from .core.nodes.constraint_utils import matrix_constraint
+from .core.nodes.dag.blendshape_utils import add_input_blendshape
 from .core.nodes.dag.constraint_utils import (aim_constraint,
                                               parent_constraint,
                                               scale_constraint,
                                               geometry_constraint)
+from .core.nodes.dag.create import create_axes_locator_shape
 from .core.nodes.dag.dag_node_utils import (create_joint,
                                             create_shape,
                                             ensure_group_exists,
@@ -27,12 +31,17 @@ from .core.nodes.skin_cluster_utils import skin_geometry
 from .core.nodes.utils import build_multiply_divide_node, build_node
 from .core.utils import (create_guide, create_controller,
                          get_height_and_size_from_items, create_locator,
-                         get_items_bounding_box, add_constraint_switch)
+                         get_items_bounding_box, add_constraint_switch,
+                         assign_lambert, copy_skin,
+                         create_plane_from_items_bounding_box)
 
 __all__ = ["add_attr",
+           "add_input_blendshape",
            "add_model_attribute",
            "aim_constraint",
            "add_constraint_switch",
+           "add_separator",
+           "assign_lambert",
            "build_circle",
            "build_curve",
            "build_group",
@@ -41,11 +50,15 @@ __all__ = ["add_attr",
            "build_joint_shape",
            "build_multiply_divide_node",
            "build_poly_msh_from_surface",
+           "BuiltPymelDagNode",
            "connect_attributes",
+           "copy_skin",
+           "create_axes_locator_shape",
            "create_controller",
            "create_locator",
            "create_joint",
            "create_guide",
+           "create_plane_from_items_bounding_box",
            "create_shape",
            "create_switch_attribute",
            "create_controller_shape",
@@ -59,6 +72,7 @@ __all__ = ["add_attr",
            "get_parent_anim",
            "get_projected_position",
            "hide_item",
+           "matrix_constraint",
            "parent_constraint",
            "revolve_around_curve",
            "scale_constraint",
