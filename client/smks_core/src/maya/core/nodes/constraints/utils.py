@@ -1,16 +1,14 @@
 from maya import cmds
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3
-from smks_core.src.smks_utils.python import as_list
+
+# core - Maya
 
 # Local Imports
 from .constants import CONSTRAINT_TYPES
 from .enums import WorldUpType
-from ..attributes.connection_utils import connect_attributes
-from ..attributes.utils import set_attribute
-from ..dag.transforms.enums import MayaXform
-from ..dg.matrix_nodes import create_matrix_nodes
 
 
 def aim_constrain_with_object_rotation(leader_transform, follower_transform,
@@ -96,37 +94,6 @@ def check_constraint_types(constraint_types):
             raise TypeError(f"Expected constraint type '{CONSTRAINT_TYPES}', "
                             f"got '{constraint_type}'.")
     return True
-
-
-def matrix_constraint(leader, followers, chn=(1, 1, 1, 1), mo=True,
-                      suffix='mx_const'):
-    """
-    Perform a MatrixConstraint applied by given leader, on each provided
-    followers.
-    """
-    if not cmds.objectType(leader) in (MayaXform.TRANSFORM.value,
-                                       MayaXform.JOINT.value):
-        raise TypeError(f"Expected transform or joint, got: {leader=} of "
-                        f"type: {type(leader)}")
-
-    rv = []
-    for follower in as_list(followers):
-        if not cmds.objectType(follower) in (
-            MayaXform.TRANSFORM.value, MayaXform.JOINT.value):
-            raise TypeError(f"Expected transform or joint, got: {follower=} "
-                            f"of type: {type(follower)}")
-
-        mm, dm = create_matrix_nodes(leader, follower, mo, suffix)
-
-        for i, _ in enumerate(['t', 'r', 's', 'sh']):
-            if chn[i] == 1:
-                connect_attributes(f'{dm}.o{_}', f'{follower}.{_}', force=True)
-
-        if '.jo' in follower.listAttr():
-            set_attribute(follower, "jo", Vector3(0, 0, 0))
-        rv.append([mm, dm])
-
-    return rv
 
 
 def select_constraint_leaders(constraints: list=None):

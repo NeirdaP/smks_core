@@ -845,11 +845,13 @@ def copy_skin(
         if isinstance(destination_items, (list, tuple)):
             destination_item_names = [str(_) for _ in destination_items]
         else:
-            destination_item_names = str(destination_items)
+            destination_item_names = [str(destination_items)]
         LOGGER.debug(f'{destination_item_names=}')
-        # args = cmds.ls(source_geo_name, destination_item_names)
+        cmds.select(source_geo_name, replace=True)
+        cmds.select(destination_item_names, add=True)
         kwargs['ss'] = str(source_skin_cluster)
         kwargs['ds'] = str(destination_skin_cluster)
+        kwargs['selectedComponents'] = True
     else:
         destination_geo_name = str(destination_geo)
         # args = cmds.ls(source_geo_name, destination_geo_name)
@@ -857,12 +859,6 @@ def copy_skin(
         kwargs['ds'] = str(destination_skin_cluster)
 
     LOGGER.info(f"""cmds.copySkinWeights(**{kwargs})""")
-    LOGGER.info("""copySkinWeights - ss
-    upperlip_skin_proxy_crv_skinCluster - ds
-    upperlip_out_linear_crv_skinCluster - noMirror - surfaceAssociation
-    closestComponent - influenceAssociation
-    label - influenceAssociation
-    oneToOne;""")
     # cmds.copySkinWeights(*args, **kwargs)
     cmds.copySkinWeights(**kwargs)
     if stored_selection:

@@ -57,6 +57,7 @@ class MayaDgType(MayaNode):
     COMPOSE_MATRIX = 'composeMatrix'
     DECOMPOSE_MATRIX = 'decomposeMatrix'
     BLEND_MATRIX = 'blendMatrix'
+    PICK_MATRIX = 'pickMatrix'
     OBJECT_SET = 'objectSet'
     NURBS_TESSELATE = 'nurbsTessellate'
     REFERENCE = 'reference'

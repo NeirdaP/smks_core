@@ -11,6 +11,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import AXES
 from smks_core.src.smks_utils.python import check_type
+from ..attributes.utils import set_attribute
 
 # Core - Maya
 from ...decorators import undoable
@@ -82,10 +83,15 @@ def parent_dag_nodes(child: str, parent: str):
         LOGGER.info(f'Resetting {full_attr} attribute...')
         for axis in AXES:
             try:
-                cmds.setAttr(f'{full_attr}{axis}', 0)
+                set_attribute(child, f"{attr}{axis}", 0)
             except Exception as e:
                 traceback.print_exc()
                 raise
+
+
+def parent_maya_nodes(child: str, parent: str):
+    """parent given child to given parent en return new child name."""
+    return cmds.parent(child, parent)[0]
 
 
 def get_hierarchy_depth(transform: str) -> int:
@@ -217,11 +223,6 @@ def get_transforms_recursive(items, maya_type='transform'):
     items_recursive += pm.listRelatives(items_recursive, ad=True,
                                         type=maya_type)
     return items_recursive
-
-
-def parent_maya_nodes(child: str, parent: str):
-    """parent given child to given parent en return new child name."""
-    return cmds.parent(child, parent)[0]
 
 
 def check_root_joint(joint):

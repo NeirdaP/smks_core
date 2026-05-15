@@ -1,4 +1,4 @@
 name = "smks_core"
 title = "SmksCore"
-version = "20.12.2"
+version = "20.13.0"
 client_dir = "smks_core"

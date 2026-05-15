@@ -54,7 +54,9 @@ def dg_node(node_type: MayaDgType,
 
 def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
     """
-    Set mo=True if you want to maintain offset default if True
+    Builds a multMatrix node wired for a matrix constraint.
+    The caller is responsible for connecting the output (.matrixSum) to the
+    desired destination (offsetParentMatrix or a decomposeMatrix).
     """
     load_plugin('matrixNodes')
 
@@ -62,16 +64,11 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
         leader = PyNode(leader)
     if type(follower) is not pm.nodetypes.Transform:
         follower = PyNode(follower)
-    # master_wim = cmds.getAttr(leader + '.wim')
 
-    basename = '_'.join([_f for _f in [follower.name(), leader.name(),
-                                       suffix] if _f])
+    basename = f"{follower.nodeName()}_{leader.nodeName()}_{suffix}"
     mm = pm.createNode('multMatrix', n=f'{basename}_mm')
 
     if mo:
-        # follower_m = cmds.getAttr(follower + '.wm')
-        # rp = list(cmds.getAttr(follower + '.rp')[0])
-        # rpt = list(cmds.getAttr(follower + '.rpt')[0])
         rp = list(follower.rp.get())
         rpt = list(follower.rpt.get())
         rp_ofs = [-p - t for p, t in zip(rp, rpt)]
@@ -87,23 +84,13 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
                    * om.MMatrix(follower.wm.get())
                    * om.MMatrix(leader.wim.get()))
 
-        # Apply compound offset
         mm.i[0].set(mat)
-
-        # Remove pivot offsets
         mm.i[3].set(rp_imat)
 
-    # Connect leader world
     pm.connectAttr(leader.wm, mm.i[int(mo)], f=True)
-
-    # Connect follower parent inverse
     pm.connectAttr(follower.pim, mm.i[int(mo) + 1], f=True)
 
-    dm = pm.createNode(f'decomposeMatrix', n='{basename}_dm')
-
-    # cmds.connectAttr(mm + '.o', dm + '.imat', f=1)
-    pm.connectAttr(mm.o, dm.imat, f=True)
-    return [mm, dm]
+    return mm
 
 
 def assign_shader(meshes: list[str],

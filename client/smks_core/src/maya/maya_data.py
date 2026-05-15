@@ -1,4 +1,4 @@
-from .core.enums import MayaColorName
+from .core.enums import MayaColorName, RigMode
 from .core.nodes.attributes import NewAttributeSettings
 from .core.nodes.attributes.enums import RotateOrder, MayaAttributeType
 from .core.nodes.constraints.enums import WorldUpType
@@ -35,6 +35,7 @@ __all__ = [
     "OPTIONAL_INFLUENCE_ASSOCIATIONS",
     "RigDagType",
     "RigDgType",
+    "RigMode",
     "RotateOrder",
     "ShapePreset",
     "SkinClusterArg",

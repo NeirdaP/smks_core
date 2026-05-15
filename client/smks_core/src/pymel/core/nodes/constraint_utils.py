@@ -4,6 +4,10 @@ from __future__ import annotations
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, Constraint
 
+# Core - Maya
+from smks_core.src.maya.core.nodes.dag.transforms.utils import (
+    reset_local_transform)
+
 # Core -Utils
 from smks_core.src.smks_utils.python import as_list
 
@@ -30,15 +34,24 @@ def matrix_constraint(leader, followers, chn=(1, 1, 1, 1), mo=True,
         if type(follower) is not pm.nodetypes.Transform:
             follower = pm.PyNode(follower)
 
-        mm, dm = create_matrix_nodes(leader, follower, mo, suffix)
+        mm = create_matrix_nodes(leader, follower, mo, suffix)
 
-        for i, _ in enumerate(['t', 'r', 's', 'sh']):
-            if chn[i] == 1:
-                pm.connectAttr(f'{dm}.o{_}', f'{follower}.{_}', f=1)
-
-        if '.JointOrient' in follower.listAttr():
-            follower.jo.set([0, 0, 0])
-        rv.append([mm, dm])
+        if chn == (1, 1, 1, 1):
+            pm.connectAttr(mm.matrixSum, follower.offsetParentMatrix, f=True)
+            reset_local_transform(follower.fullPathName())
+            rv.append([mm])
+        else:
+            basename = f"{follower.nodeName()}_{leader.nodeName()}_{suffix}"
+            pm_node = pm.createNode('pickMatrix', n=f'{basename}_pm')
+            pm.connectAttr(mm.matrixSum, pm_node.inputMatrix, f=True)
+            pm_node.useTranslate.set(chn[0])
+            pm_node.useRotate.set(chn[1])
+            pm_node.useScale.set(chn[2])
+            pm_node.useShear.set(chn[3])
+            pm.connectAttr(pm_node.outputMatrix, follower.offsetParentMatrix,
+                           f=True)
+            reset_local_transform(follower.fullPathName())
+            rv.append([mm, pm_node])
 
     return rv
 

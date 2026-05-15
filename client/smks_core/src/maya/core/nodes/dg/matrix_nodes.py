@@ -17,30 +17,22 @@ from smks_core.src.maya.core.plugins import load_plugin
 def create_matrix_nodes(leader: str,
                         follower: str,
                         maintain_offset: bool=True,
-                        suffix: str='mx_const') -> tuple[str, str]:
+                        suffix: str='mx_const') -> str:
     """
-    Builds a matrix-constraint network.
-    Args:
-        leader: leader transform node
-        follower: follower transform node
-        maintain_offset: True if you want to maintain offset. defaults to True.
-        suffix: optional name suffix. Defaults to 'mx_const'.
-
-    Returns:
-        A tuple with a multMatrix and a decomposeMatrix nodes.
+    Builds a multMatrix node wired for a matrix constraint.
+    The caller is responsible for connecting the output (.matrixSum) to the
+    desired destination (offsetParentMatrix or a decomposeMatrix).
     """
     load_plugin('matrixNodes')
 
-    basename = f"{follower}_{leader}_{suffix}"
+    leader_sn = leader.split('|')[-1]
+    follower_sn = follower.split('|')[-1]
+    basename = f"{follower_sn}_{leader_sn}_{suffix}"
     mm = cmds.createNode(MayaDgType.MULT_MATRIX.value, n=f'{basename}_mm')
 
     if maintain_offset:
-        # follower_m = cmds.getAttr(follower + '.wm')
-        # rp = list(cmds.getAttr(follower + '.rp')[0])
-        # rpt = list(cmds.getAttr(follower + '.rpt')[0])
         rp = Vector3(cmds.getAttr(f"{follower}.rp"))
         rpt = Vector3(cmds.getAttr(f"{follower}.rpt"))
-        # rp_ofs = [-p - t for p, t in zip(rp, rpt)]
         rp_ofs = -rp - rpt
 
         rp_mat = [1.0, 0.0, 0.0, 0.0,
@@ -71,7 +63,4 @@ def create_matrix_nodes(leader: str,
     connect_attributes(f"{follower}.pim",
                        f"{mm}.i[{int(maintain_offset) + 1}]", force=True)
 
-    dm = cmds.createNode(MayaDgType.DECOMPOSE_MATRIX.value, n=f'{basename}_dm')
-
-    connect_attributes(f"{mm}.o", f"{dm}.imat", force=True)
-    return mm, dm
+    return mm

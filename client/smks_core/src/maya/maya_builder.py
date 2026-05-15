@@ -13,7 +13,8 @@ from .core.nodes.attributes.utils import (copy_attributes_values,
                                           store_reset_data_for_all_attributes)
 from .core.nodes.constraints.utils import (aim_constraint, point_constraint,
                                            parent_constraint)
-from .core.nodes.dag.hierarchy import parent_dag_nodes
+from .core.nodes.constraint_utils import matrix_constraint
+from .core.nodes.dag.hierarchy import parent_dag_nodes, parent_maya_nodes
 from .core.nodes.dg.deformers.skin_clusters.utils import (
     set_curve_skin_weights_by_index)
 from .core.nodes.hierarchy_utils import parent_locked_transforms
@@ -38,10 +39,10 @@ __all__ = ["add_model_attribute",
            "ensure_attribute_exists",
            "ensure_attribute_is_unlocked",
            "ensure_node_exists",
-           "lock_xform_attributes",
-           "normalize_attribute",
+           "lock_xform_attributes", "normalize_attribute",
            "parent_dag_nodes",
            "parent_locked_transforms",
+           "parent_maya_nodes",
            "restore_attribute_lock_state",
            "resolve_shape_name",
            "set_anim_color",

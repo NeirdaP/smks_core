@@ -11,14 +11,15 @@ import maya.api.OpenMaya as om
 from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector2, Vector3
-from smks_core.src.smks_utils.python import serialize_dict, extract_digits
+from smks_core.src.smks_utils.python import (serialize_dict, extract_digits,
+                                             measure_elapsed_time)
+from smks_core.src.exceptions import MissingResetAttributeError
+
 
 # Core - Maya
 from smks_core.src.maya.core.maths_utils import filter_fake_list_value
 from smks_core.src.maya.core.nodes.lock_utils import (restore_node_lock_state,
                                                       ensure_node_is_unlocked)
-from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.rigging.naming import get_reset_attr_name
 from smks_core.src.maya.rigging.reset_attributes import DV_TABLE
 
 # Local
@@ -30,7 +31,6 @@ from .lock_utils import (unlock_attr, lock_attr, ensure_attribute_is_unlocked,
 from .new_attribute_settings import NewAttributeSettings
 from .attribute_types import StringAttr
 from .reset_utils import get_stored_reset_attr_data
-from smks_core.src.exceptions import MissingResetAttributeError
 from .validator_utils import check_attribute, is_attribute
 
 
@@ -188,21 +188,33 @@ def store_reset_data_for_all_attributes(item: str, reset_attr_name: str):
     return store_reset_data(item, reset_attr_name, data)
 
 
-def attribute_exists(plug_string: str):
-    """
-    Fast attribute existence check using Maya API 2.0
-    Supports full plug paths like:
-        pCube1.translateX
-        pCube1.attr[0]
-        pCube1.compound.child
-    """
-    LOGGER.info(f"{plug_string=}, type: {type(plug_string)}")
+@measure_elapsed_time
+def attribute_exists(plug_string: str) -> bool:
+    node, _, attr_path = plug_string.partition('.')
+    if not attr_path:
+        return False
+
+    sel = om.MSelectionList()
     try:
-        selection = om.MSelectionList()
-        selection.add(plug_string)
-        selection.getPlug(0)
+        sel.add(node)
+    except RuntimeError:
+        return False
+
+    fn = om.MFnDependencyNode(sel.getDependNode(0))
+    root_attr = attr_path.split('[')[0].split('.')[0]
+
+    if not fn.hasAttribute(root_attr):
+        return False
+
+    if '[' not in attr_path and '.' not in attr_path:
         return True
-    except (RuntimeError, TypeError):
+
+    # Complex plug (indexed or nested) — resolve the full path
+    try:
+        sel.add(plug_string)
+        sel.getPlug(1)
+        return True
+    except RuntimeError:
         return False
 
 
