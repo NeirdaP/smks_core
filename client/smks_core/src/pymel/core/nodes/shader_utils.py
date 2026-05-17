@@ -1,15 +1,36 @@
 from __future__ import annotations
 
+# Pymel
 from pymel import core as pm
 
+# Core - Utils
+from smks_core.src.smks_utils.python import check_type
+from smks_core.src.smks_utils.logging import LOGGER, SPACE
+
+# Core - Maya
 from smks_core.src.maya.core.nodes.attributes.utils import get_new_dest_attr
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.dg.enums import ShaderType
 from smks_core.src.maya.core.nodes.dg.shader_utils import (
     assign_shader_to_items, get_shading_group)
+
+# core - Pymel
 from smks_core.src.pymel.core.built_shader import BuiltShader
-from smks_core.src.smks_utils.logging import LOGGER, SPACE
-from smks_core.src.smks_utils.python import check_type
+
+# Local Imports
+from .constants import PM_SHADER_TYPES
+
+
+def get_assigned_shaders(shape):
+    shaders = []
+    for src, dest in get_shader_connections(shape):
+        connections = pm.listConnections(dest, p=False, c=True)
+        for sub_src, sub_dest in connections:
+            if type(sub_src) in PM_SHADER_TYPES:
+                shaders.append(sub_src)
+            if type(sub_dest) in PM_SHADER_TYPES:
+                shaders.append(sub_dest)
+    return shaders
 
 
 def get_shader_connections(shape):

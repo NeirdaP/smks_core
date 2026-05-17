@@ -11,7 +11,7 @@ from smks_core.src.smks_utils.maths import Vector3
 # Core - Maya
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
-from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
+from smks_core.src.maya.core.nodes.dag.transforms.local_rotation_axes import (
     hide_items_local_axes)
 
 from smks_core.src.maya.core.nodes.dag.transforms.enums import (

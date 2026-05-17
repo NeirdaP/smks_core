@@ -24,7 +24,7 @@ from smks_core.api._services import _exported_names
 from smks_core.src.smks_utils.maths import ALL_AXES
 
 # Core - Maya
-from smks_core.src.maya.animation.utils import remove_all_anim_curves
+from smks_core.src.maya.core.animation.utils import remove_all_anim_curves
 from smks_core.src.maya.core.nodes.dag.bounding_boxes import get_node_dimensions
 
 # Core - Maya - Nodes

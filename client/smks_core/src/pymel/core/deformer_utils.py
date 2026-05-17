@@ -7,7 +7,7 @@ from .nodes.attributes.utils import add_attr
 from .attributes_utils import report_attributes
 
 # Local Relative Imports
-from .constants import PM_DEFORMER_TYPES
+from .nodes.constants import PM_DEFORMER_TYPES
 from smks_core.src.maya.core.nodes.dg.enums import MayaDgType
 from smks_core.src.smks_utils.logging import LOGGER
 

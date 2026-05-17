@@ -19,7 +19,7 @@ from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 from smks_core.src.maya.core.defaults import DEFAULT_AIM_AXIS
 
 # Local Relative Imports
-from .xform_utils import add_cancel_null
+from .nodes.utils import add_cancel_null
 from .rivet_utils import create_rivet
 from .utils import create_controller
 

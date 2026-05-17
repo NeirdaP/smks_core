@@ -4,7 +4,7 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 import traceback
 
-from smks_core.src.maya.animation.utils import remove_all_anim_curves
+from smks_core.src.maya.core.animation.utils import remove_all_anim_curves
 from smks_core.src.maya.core.references_utils import import_references
 
 # import maya.cmds

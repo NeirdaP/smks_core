@@ -133,7 +133,7 @@ def extract_digits(input_str) -> list[str]:
     return [_ for _ in input_str if _.isdigit()]
 
 
-def as_list(obj):
+def as_list(obj) -> list:
     if type(obj) in (tuple, list):
         return list(obj)
     return [obj]

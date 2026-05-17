@@ -2,8 +2,7 @@ from maya import cmds
 
 from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.maya.core.nodes.transform_utils import (
-    set_transform_rotate_order, set_rotate_orders_display)
+from smks_core.src.maya.core.nodes.transform_utils import _set_rotate_orders
 from smks_core.src.pymel.core.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.core.nodes.builder_utils import (create_node,
                                                          multiply_double_attributes)
@@ -26,7 +25,7 @@ def patch_controllers():
                          'c_WALK': traj_anim_name})
 
     _set_rotate_orders({position_anim_name: RotateOrder.XZY,
-                        traj_anim_name: RotateOrder.XZY})
+                        traj_anim_name    : RotateOrder.XZY})
 
     global_scale_null = _create_global_scale_null(traj_anim_name)
     parent_dag_nodes(root_fly_name, global_scale_null)
@@ -42,12 +41,6 @@ def _rename_controllers(rename_dict: dict[str, str]):
         assert cmds.objExists(old_name)
         cmds.rename(old_name, new_name)
         assert cmds.objExists(new_name)
-
-
-def _set_rotate_orders(ro_table: dict[str, RotateOrder]):
-    for controller_name, rotate_order in ro_table.items():
-        set_transform_rotate_order(controller_name, rotate_order)
-    set_rotate_orders_display(tuple(ro_table.keys()))
 
 
 def _add_scale_factor_attr(position_anim_name, min_v) -> str:

@@ -13,7 +13,7 @@ from smks_core.src.projects.BrawlStars.patches import (lamp_patch,
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.animation.utils import remove_all_anim_curves
+from smks_core.src.maya.core.animation.utils import remove_all_anim_curves
 
 # Core - Pymel
 from smks_core.src.pymel.core.utils import create_controller

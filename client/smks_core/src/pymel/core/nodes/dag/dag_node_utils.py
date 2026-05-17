@@ -18,7 +18,6 @@ from smks_core.src.smks_utils.python import check_type
 
 
 # Core - Maya
-from smks_core.src.maya.core.decorators import undoable
 
 # Core - Maya - Core
 from smks_core.src.maya.core.maths_utils import check_matrix_is_valid
@@ -52,8 +51,8 @@ from smks_core.src.maya.core.nodes.xforms.utils import (
 from smks_core.src.maya.core.nodes.dag.constants import (MAYA_IDENTITY,
                                                          DEFAULT_SCALE,
                                                          TRANSFORM_TYPES)
-from smks_core.src.maya.core.nodes.transform_utils import (
-    set_transform_rotate_order)
+from smks_core.src.maya.core.nodes.dag.transforms.utils import \
+    set_transform_rotate_order
 from smks_core.src.maya.naming_conventions import (DefaultNames)
 from smks_core.src.maya.rigging.constants import (DEFAULT_FK_SHAPE_PRESET,
                                                   ALWAYS_DRAW_ON_TOP,
@@ -66,7 +65,6 @@ from smks_core.src.maya.core.defaults import (DEFAULT_CONTROLLER,
 # Core - Pymel (safe to import low-level package)
 from smks_core.src.pymel.core.build_pymel_dag_node import BuiltPymelDagNode
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
-from smks_core.src.pymel.core.xform_utils import add_cancel_null
 
 # Local Relative Imports
 from .xforms import PM_TRANSFORM_TYPES
@@ -324,18 +322,6 @@ def create_surface_shape(shape,
 
     return BuiltPymelDagNode(transform=None, shapes=[shape],
                              make_nurbs_nodes=make_nurbs_nodes)
-
-
-@undoable
-def add_cancel_nulls(items, cancel_attrs=('t',)):
-    """Add cancel nulls as parent of each given items."""
-    root_nulls = []
-    renamed_items = []
-    for item in items:
-        root_null = add_cancel_null(item, cancel_attrs=cancel_attrs)
-        root_nulls.append(root_null)
-        renamed_items.append(item)
-    return root_nulls, renamed_items
 
 
 def build_group(name: str,

@@ -160,3 +160,19 @@ def tab_workspace(workspace_control: str):
                       f"'{default_dock_space}'.")
     except Exception as e:
         print(f"⚠️ Deferred tabbing failed: {e}.")
+
+
+def toggle_manip_tool(mode='Move'):
+    """
+    Toggles given manip tool mode to change following this order:
+    Object, Local, World in Move mode
+    and Object, Local, Gimbal in Rotate mode
+    Default mode is 'Move'
+    """
+    cmd_dict = {'Move': (cmds.manipMoveContext, ('Objet', 'Local', 'World')),
+                'Rotate': (cmds.manipRotateContext, ('Objet', 'World', 'Gimbal'))}
+    manip_command, modes = cmd_dict.get(mode)
+    val = manip_command(mode, q=True, mode=True)
+    val = 0 if val == 2 else val + 1
+    display_hud_message(f'{mode} { modes[val]}')
+    manip_command(mode, e=True, mode=val)

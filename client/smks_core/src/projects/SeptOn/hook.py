@@ -5,6 +5,7 @@ import traceback
 # Maya
 from maya import cmds
 
+from smks_core.src.maya.core.nodes.transform_utils import _set_rotate_orders
 # Core - Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER, get_
@@ -15,7 +16,7 @@ from smks_core.src.pipe.kabaret.common import get_scene_info
 from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 # Core - Maya
-from smks_core.src.maya.animation import remove_items_anim_curves
+from smks_core.src.maya.core.animation import remove_items_anim_curves
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -32,7 +33,7 @@ logger.addHandler(handler)
 logger.setLevel(LOGGER.INFO)
 
 try:
-    from smks_core.src.maya.rigging.utils import set_rotate_orders
+    from smks_core.src.maya.rigging.utils import get_controllers
     from smks_core.src.pymel.core.nodes.utils import lock_rig
 
     # Animation Curves --------------------------------------------------------
@@ -63,7 +64,7 @@ try:
     # concrete.update_vray_attr_from_asset()  # Done when baking Anim
 
     lock_rig()
-    set_rotate_orders()
+    _set_rotate_orders(get_controllers())
 
 
 except Exception:

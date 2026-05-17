@@ -15,7 +15,7 @@ from smks_core.src.pipe.constants import MSH_GRP
 from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 # Core - Maya
-from smks_core.src.maya.animation.utils import remove_anim_curves
+from smks_core.src.maya.core.animation.utils import remove_anim_curves
 from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 from smks_core.src.maya.core.nodes.cameras import (get_scene_image_planes,
                                                    get_scene_cameras)

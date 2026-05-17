@@ -6,7 +6,7 @@ from maya import cmds
 
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.animation.utils import remove_all_anim_curves
+from smks_core.src.maya.core.animation.utils import remove_all_anim_curves
 from smks_core.src.pipe.kabaret.burrow.assets import (get_asset,
                                                       get_asset_name,
                                                       get_asset_type)

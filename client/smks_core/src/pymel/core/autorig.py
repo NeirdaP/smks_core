@@ -17,7 +17,7 @@ from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
 from smks_core.src.maya.core.nodes.dag.transforms.enums import (
     JointDisplayModes)
 from .nodes.dag.xforms.joints import set_draw_style
-from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
+from smks_core.src.maya.core.nodes.dag.transforms.local_rotation_axes import (
     hide_items_local_axes)
 from smks_core.src.maya.core.nodes.naming.namespaces import get_namespace
 

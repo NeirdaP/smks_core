@@ -74,3 +74,7 @@ def reset_items_attrs(items, attr_exceptions=()):
     LOGGER.info(message)
     cmds.headsUpMessage(message, time=3)
     return amount
+
+
+def reset_selected():
+    reset_items_attrs(cmds.ls(sl=True, type='transform'))

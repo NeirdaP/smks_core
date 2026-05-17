@@ -8,11 +8,11 @@ import maya.api.OpenMaya as om
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import AXES
-from smks_core.src.smks_utils.python import (check_type, list_to_tuples,
+from smks_core.src.smks_utils.python import (list_to_tuples,
                                              ensure_lists_cardinality)
 
 # Local
-from .constants import MULTI_ATTRIBUTE_TYPES
+from .constants import MULTI_ATTRIBUTE_TYPES, DECOMPOSED_MATRIX
 from .lock_utils import (ensure_attribute_is_unlocked,
                          restore_attribute_lock_state, unlock_attr, lock_attr)
 from .validator_utils import check_attribute
@@ -308,17 +308,17 @@ def connect_attr(src: str, dst: str):
     dg_mod.doIt()
 
 
-def connect_transform_attributes(leader: str, follower: str, channels: str):
-    check_type(channels, str, channels)
+def connect_transform_attributes(leader: str, follower: str,
+                                 channels: list[str]):
+    if not isinstance(channels, (list, tuple)):
+        raise TypeError(f"Expected list or tuple, got: {channels=}")
     for channel in channels:
-        if not channel in 'trs':
-            raise ValueError(f'Expected t, r or s, got: {channel}')
+        if not channel in DECOMPOSED_MATRIX:
+            raise ValueError(f'Expected {DECOMPOSED_MATRIX}, got: {channel}.')
         for axis in AXES:
             attr = f'{channel}{axis}'
-            source = f'{leader}.{attr}'
-            destination = f'{follower}.{attr}'
-            LOGGER.info(f'Connecting {source} -> {destination}')
-            cmds.connectAttr(source, destination)
+            connect_attributes(f'{leader}.{attr}',
+                               f'{follower}.{attr}')
 
 
 def connect_scales(pattern):

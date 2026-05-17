@@ -47,7 +47,7 @@ from smks_core.src.maya.core.nodes.attributes.new_attribute_settings import (
 from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
                                                             MayaAttrArg,
                                                             AttributeType)
-from smks_core.src.maya.animation import ANIM_CURVE_TYPES
+from smks_core.src.maya.core.animation import ANIM_CURVE_TYPES
 from smks_core.src.maya.core.nodes.attributes.connection_utils import (
     connect_attributes)
 from smks_core.src.maya.core.nodes.attributes.reset_utils import (

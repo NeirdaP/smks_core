@@ -5,7 +5,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 import traceback
 import maya.cmds
 
-from smks_core.src.maya.animation.utils import remove_anim_curves
+from smks_core.src.maya.core.animation.utils import remove_anim_curves
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES

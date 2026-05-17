@@ -73,7 +73,7 @@ logger.setLevel(LOGGER.INFO)
 try:
     from smks_studio.flow.organ.project.bank.asset import Prop, Char
 
-    from smks_core.src.maya.animation.utils import remove_anim_curves
+    from smks_core.src.maya.core.animation.utils import remove_anim_curves
     from smks_core.src.maya.core.references_utils import import_references
     from smks_core.src.pymel.core.nodes.attributes.utils import (
         add_scale_attributes)

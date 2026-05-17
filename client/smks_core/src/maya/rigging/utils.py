@@ -26,10 +26,7 @@ from smks_core.src.maya.core.nodes.dg import MayaDgType
 
 from smks_core.src.maya.core.nodes.xforms.utils import get_world_position
 
-from smks_core.src.maya.core.nodes.dag.transforms.enums import (MayaXform)
-
-# Projects
-from smks_core.src.projects.RRDC.patches import _set_rotate_orders
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 
 
 # def create_controller(shape_preset: ShapePreset,
@@ -153,20 +150,6 @@ def clean_rig():
 
 def get_controllers():
     return pm.ls('*anim', '*:*anim', type='transform')
-
-
-def set_rotate_orders(items=None):
-    """
-    Set items rotate order settable and visible in the channel box but
-    non-keyable.
-    """
-    if items is None:
-        items = get_controllers()
-    try:
-        _set_rotate_orders(items)
-    except Exception as e:
-        LOGGER.warning(f'The following exception occurred: {str(e)}')
-        pass
 
 
 def create_named_node(

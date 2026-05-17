@@ -1,6 +1,6 @@
 # Local Imports
 from .core.nodes.attributes.add import add_separator
-from .core.nodes.attributes.connection_utils import connect_attributes
+from .core.nodes.attributes.connection_utils import (connect_attributes)
 from .core.nodes.attributes.lock_utils import (lock_xform_attributes,
                                                ensure_attribute_is_unlocked,
                                                restore_attribute_lock_state)
@@ -13,7 +13,6 @@ from .core.nodes.attributes.utils import (copy_attributes_values,
                                           store_reset_data_for_all_attributes)
 from .core.nodes.constraints.utils import (aim_constraint, point_constraint,
                                            parent_constraint)
-from .core.nodes.constraint_utils import matrix_constraint
 from .core.nodes.dag.hierarchy import parent_dag_nodes, parent_maya_nodes
 from .core.nodes.dg.deformers.skin_clusters.utils import (
     set_curve_skin_weights_by_index)
@@ -23,15 +22,14 @@ from .core.nodes.scene_utils import ensure_node_exists, ensure_no_cycles
 from .core.nodes.transform_utils import (set_transform_rotate_orders_display,
                                          set_transform_visibility_display)
 from .core.nodes.utils import set_anim_color
-from .core.nodes.xforms.local_rotation_axes import show_local_axes
+from smks_core.src.maya.core.nodes.dag.transforms.local_rotation_axes import show_local_axes
 from .core.nodes.xforms.utils import (set_world_matrix,
                                       set_world_position)
 
 
 __all__ = ["add_model_attribute",
            "add_separator",
-           "aim_constraint",
-           "point_constraint",
+           "aim_constraint", "point_constraint",
            "parent_constraint",
            "connect_attributes",
            "copy_attributes_values",

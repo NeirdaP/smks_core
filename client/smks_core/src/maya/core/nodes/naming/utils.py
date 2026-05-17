@@ -1,12 +1,15 @@
-from __future__ import annotations
-
 """Names Module."""
+# Standard libraries
+from __future__ import annotations
 
 # Maya
 from maya import cmds, mel
 
 # Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type
+
+from smks_core.src.maya.core.nodes.exceptions import NodeNotFoundError
 
 # Local Relative Imports
 from .exceptions import HomonymsError
@@ -34,9 +37,18 @@ def get_short_name(item: str,
         kwargs['type'] = types
 
     homonyms = cmds.ls(item_short, **kwargs)
-    if ensure_unique and len(homonyms) > 1:
-        raise HomonymsError(f'More than one item matches item short name: '
-                            f'{item_short}')
+
+    if not homonyms:
+        raise NodeNotFoundError(f'Node does not exist in scene: {item_short}')
+
+    amount = len(homonyms)
+    if amount > 1:
+        if ensure_unique:
+            raise HomonymsError(f'Expected only one, got {amount} items '
+                                f'matching {item_short=}')
+        else:
+            LOGGER.warning(f"ambiguous '{item_short=}' — {len(homonyms)} "
+                           f"matches, returning first.")
     return homonyms[0].split('|')[-1]
 
 

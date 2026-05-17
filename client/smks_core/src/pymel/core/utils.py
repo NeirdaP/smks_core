@@ -95,7 +95,7 @@ from smks_core.src.maya.core.nodes.dg.deformers.blendshape_utils import (
     get_weight_names_from_blendshape_node,
     get_blendshapes_nodes_from_item)
 from smks_core.src.maya.core.nodes.export_utils import export_curve_scripts
-from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
+from smks_core.src.maya.core.nodes.dag.transforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
 
 from smks_core.src.maya.core.nodes.blendshape_utils import get_scene_bs_nodes
@@ -168,7 +168,7 @@ from .export_utils import export_item
 from .nodes.constraint_utils import get_weight_alias_list
 from .nodes.blendshape_utils import (get_static_blendshapes,
                                      delete_static_blendshapes)
-from .constants import PM_SHADER_TYPES
+from .nodes.constants import PM_SHADER_TYPES
 from .nodes.dag.shapes.constants import PM_DEFORMABLE_TYPES, PM_COMPONENT_TYPES
 from .constraint_utils import create_constraint
 from .naming_utils import get_item_side
@@ -181,7 +181,7 @@ from .nodes.dag.shapes.utils import (set_shape_nice_name, get_ring_centers,
                                      set_shape_scale, set_lib_curve_direction,
                                      set_shape_color_from_list, get_shapes,
                                      get_shape)
-from .nodes.dag.dag_node_utils import dag_node, add_cancel_nulls
+from .nodes.dag.dag_node_utils import dag_node
 from .nodes.dag.hierarchy import parent_items, parent_shape
 from .nodes.dag.utils import get_related_transform
 from .nodes.dag.xforms import PM_TRANSFORM_TYPES
@@ -204,8 +204,8 @@ from .nodes.dg.skin_clusters import (is_skin_cluster,
                                      check_influences_order)
 from .nodes.skin_cluster_utils import get_skin_clusters, get_skin_cluster
 from .nodes.utils import (get_connected_make_nurb_sphere_nodes,
-                          get_multiple_shaped_items)
-from .nodes.shader_utils import get_shader_connections
+                          get_multiple_shaped_items, add_cancel_nulls)
+from .nodes.shader_utils import get_shader_connections, get_assigned_shaders
 
 from .virtual_instances.utils import get_pymel_item
 from ...maya.core.nodes.constants import SCALE_FACTOR_DEFAULT_ATTR
@@ -1531,19 +1531,6 @@ def delete_all_static_blendshapes(indent=0):
     bs_nodes = get_scene_bs_nodes(indent=indent)
     for bs_node in bs_nodes:
         delete_static_blendshapes(bs_node)
-
-
-def get_assigned_shaders(shape):
-    shaders = []
-    for src, dest in get_shader_connections(shape):
-        connections = pm.listConnections(dest, p=False, c=True)
-        for sub_src, sub_dest in connections:
-            if type(sub_src) in PM_SHADER_TYPES:
-                shaders.append(sub_src)
-
-            if type(sub_dest) in PM_SHADER_TYPES:
-                shaders.append(sub_dest)
-    return shaders
 
 
 def unassign_shader(shape, shader=None):

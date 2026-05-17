@@ -2,7 +2,7 @@ from smks_core.src.smks_utils.maths import Vector3
 
 
 def test_get_facing_ratios():
-    from smks_core.src.maya.core.nodes.xforms.api.vectors import get_facing_ratios
+    from smks_core.src.maya.core.maths_utils import get_facing_ratios
 
     identity_matrix = [1.0, 0.0, 0.0, 0.0,
                        0.0, 1.0, 0.0, 0.0,

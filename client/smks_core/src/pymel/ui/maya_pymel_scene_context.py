@@ -10,7 +10,7 @@ from smks_core.src.exceptions import SelectionError, NoSelectedDeformableError
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.animation.utils import get_selected_time_range
+from smks_core.src.maya.core.animation import get_selected_time_range
 from smks_core.src.maya.get_type_objects import get_selected_curves
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.maya_scene_context import MayaSceneContext

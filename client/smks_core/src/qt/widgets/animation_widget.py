@@ -1,6 +1,6 @@
 from qtpy import QtWidgets
 
-from smks_core.src.maya.animation import select_anim_curves
+from smks_core.src.maya.core.animation import select_anim_curves
 from smks_core.src.maya.core.nodes.dag.create_items import create_snapped_locators
 from smks_core.src.pymel.core.utils import (create_snapped_controller,
                                             select_controllers)

@@ -14,7 +14,7 @@ from smks_core.src.pipe.constants import MSH_GRP
 from smks_core.src.pipe.kabaret.common import update_vray_attr_from_asset
 
 # Core - Maya
-from smks_core.src.maya.animation.utils import remove_anim_curves
+from smks_core.src.maya.core.animation.utils import remove_anim_curves
 from smks_core.src.maya.core.references_utils import import_references
 from smks_core.src.maya.naming_conventions.constants import (
     ANIMATION_CONTROLLERS_SET)

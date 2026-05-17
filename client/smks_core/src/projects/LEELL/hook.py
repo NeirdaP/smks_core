@@ -11,7 +11,7 @@ from smks_core.src.pipe.kabaret.common import get_scene_info
 from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 # Core - Maya
-from smks_core.src.maya.animation.utils import remove_anim_curves
+from smks_core.src.maya.core.animation.utils import remove_anim_curves
 from smks_core.src.maya.core.nodes.naming.utils import remove_all_namespaces
 from smks_core.src.maya.core.references_utils import import_references
 

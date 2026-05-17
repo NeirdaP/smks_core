@@ -1,33 +1,50 @@
+# Standard Libraries
 from __future__ import annotations
-
 import re
 
+# Maya
 from maya import cmds, mel
+
+# Pymel
 from pymel import core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Shape, Transform, Joint
 
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import Vector3
+from smks_core.src.smks_utils.python import check_type
+
 from smks_core.src.exceptions import (NoComponentsShapeError, NoShapeError,
                                       TooManyShapesError)
 
-from smks_core.src.maya.core.nodes.dag.shapes.color_utils import (set_color_index)
+# Core - Maya
+from smks_core.src.maya.core.decorators import undoable
+from smks_core.src.maya.core.file_utils import export_item
+from smks_core.src.maya.core.nodes.dag.shapes.color_utils import (
+    set_color_index)
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     DEFORMABLE_TYPES,
     COMPONENT_NAMES,
     SHAPE_TYPES)
 from smks_core.src.maya.core.nodes.dag.shapes.convert_geometries import (
     convert_poly_to_nurbs)
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.constants import(
-    AXIS_TO_ROTATION_DICT, DEFAULT_ORIENTATION)
-from smks_core.src.maya.core.nodes.dag.shapes.uvs import get_destination_shapes_dict
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.constants\
+    import AXIS_TO_ROTATION_DICT, DEFAULT_ORIENTATION
+from smks_core.src.maya.core.nodes.dag.shapes.uvs import (
+    get_destination_shapes_dict)
 from smks_core.src.maya.core.nodes.exceptions import MayaNodeTypeError
 from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.core.nodes.type_utils import get_node_type
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
+
+# Core - Pipe
+from smks_core.src.pipe import CLEAN_BACKUP_GRP
+
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.dg.utils import assign_shader
+from smks_core.src.pymel.core.nodes.shader_utils import get_assigned_shaders
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.maths import Vector3
-from smks_core.src.smks_utils.python import check_type
 
 
 def set_shape_color_from_list(ref_shape: Shape, i: int,
@@ -411,3 +428,45 @@ def get_children_shapes(items=None) -> list[Shape]:
 def scale_items_shapes(items, scale: Vector3):
     for item in items:
         scale_shapes(item, scale=scale)
+
+
+@undoable
+def clean_item(item: str, obj_export=True, backup_grp_name=CLEAN_BACKUP_GRP):
+    """
+    Clean given item by exporting it as an obj file, re-importing it and
+    re-applying its shaders.
+    """
+    cmds.makeIdentity(item, apply=True, t=True, r=True, s=True, n=False,
+                     pn=True)
+    cmds.delete(item, ch=True)
+
+    items = cmds.ls(item, long=False)
+    if not items:
+        raise RuntimeError(f'No item named "{item}" exists in the scene.')
+    if len(items) > 1:
+        raise RuntimeError(f'More than 1 item is named "{item}" in the scene.')
+
+    # get shader
+    assigned_shaders = []
+    for shape in cmds.listRelatives(item, shapes=True, noIntermediate=True) or []:
+        shaders = get_assigned_shaders(shape)
+        if shaders:
+            assigned_shaders.extend(shaders)
+    LOGGER.info(f'assigned_shaders: {assigned_shaders}')
+
+    assigned_shaders = list(set(assigned_shaders))
+
+    assigned_shader = None
+    if assigned_shaders:
+        if len(assigned_shaders) > 1:
+            raise RuntimeError(f'More than one ({len(assigned_shaders)}) '
+                               f'shaders are connected to item : {item}.')
+        assigned_shader = assigned_shaders[0]
+    # Store item_nice name, getting rid of Maya invalid caracters
+    if obj_export:
+        export_item(item, backup_grp_name)
+
+    if assigned_shader:
+        # shader_type = assigned_shader.type()  # Pymel
+        shader_type = cmds.objectType(assigned_shader)
+        assign_shader([item], shader_type, assigned_shader, use_existing=True)

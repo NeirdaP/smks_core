@@ -9,7 +9,7 @@ import maya.cmds
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.animation.utils import remove_anim_curves
+from smks_core.src.maya.core.animation.utils import remove_anim_curves
 from smks_core.src.maya.rigging.selection_sets import create_pattern_set
 
 # Local Relative Imports

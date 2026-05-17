@@ -1,21 +1,23 @@
-from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.src.maya.animation import ANIM_CURVE_TYPES
-from smks_core.src.maya.animation.helpers import TARGET_ATTR, get_mirror_value
-from smks_core.src.maya.core.nodes.dag.transforms.controllers_utils import \
-    is_tagged_as_controller
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
+from smks_core.src.maya.core.animation import ANIM_CURVE_TYPES
+from smks_core.src.maya.core.animation.helpers import TARGET_ATTR, get_mirror_value
+from smks_core.src.maya.core.nodes.dag.transforms.controllers_utils import (
+    is_tagged_as_controller)
 from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.attribute_types import StringAttr
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import \
-    ShapePreset
-from smks_core.src.pymel.core.nodes.attributes.utils import (
-    get_incoming_connections, get_node_attrs)
-from smks_core.src.pymel.core.nodes.attributes import add_model_attribute
-from smks_core.src.pymel.core.utils import get_dimensions, create_controller
-from smks_core.src.pymel.ui.utils import reset_items_attrs
-from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
+    ShapePreset)
+
+# Local Imports
+from .nodes.attributes.utils import get_incoming_connections, get_node_attrs
+from .nodes.attributes import add_model_attribute
+from .utils import get_dimensions, create_controller
 
 
 def add_world_space_leader(item):
@@ -133,10 +135,6 @@ def mirror_items_attrs(items, attr_exceptions=()):
         amount, items_amount, 's' * (items_amount > 1))
     LOGGER.info(message)
     return amount
-
-
-def reset_selected():
-    reset_items_attrs(cmds.ls(sl=True, type='transform'))
 
 
 def get_parent_anim(parent: Transform | Joint) -> Transform | Joint | None:

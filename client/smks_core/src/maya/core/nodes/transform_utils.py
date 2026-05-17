@@ -4,7 +4,6 @@ from maya import cmds
 # Core - Utils
 from smks_core.src.smks_utils.files import clean_dict
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
-from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
 from .dag.exceptions import RotateOrderMismatchError
@@ -12,16 +11,8 @@ from .dag.exceptions import RotateOrderMismatchError
 # Local Imports
 from .attributes.constants import RO_ATTR, VISIBILITY_ATTR
 from .attributes.enums import RotateOrder
-from .dag.transforms.enums import MayaXform
-
-
-def get_transform_rotate_order(transform: str) -> RotateOrder:
-    rotate_order_index = cmds.getAttr(f'{transform}.{RO_ATTR}')
-    return RotateOrder(rotate_order_index)
-
-
-def set_transform_rotate_order(transform: str, rotate_order: RotateOrder):
-    cmds.setAttr(f'{transform}.ro', rotate_order.value)
+from .dag.transforms.utils import (set_transform_rotate_order,
+                                   get_transform_rotate_order)
 
 
 def check_rotate_order(transform_a: str, transform_b: str):
@@ -79,3 +70,9 @@ def set_rotate_orders_display(items: list[str] | tuple[str]):
         # pymel_item.rotateOrder.set(k=False, cb=True, lock=False)
         # cmds.setAttr(f'{item}.{RO_ATTR}', k=False, cb=True, lock=False)
         set_transform_rotate_orders_display(item)
+
+
+def _set_rotate_orders(ro_table: dict[str, RotateOrder]):
+    for controller_name, rotate_order in ro_table.items():
+        set_transform_rotate_order(controller_name, rotate_order)
+    set_rotate_orders_display(tuple(ro_table.keys()))

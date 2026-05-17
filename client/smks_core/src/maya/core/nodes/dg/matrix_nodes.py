@@ -4,13 +4,16 @@ from __future__ import annotations
 from maya import cmds
 from maya.api import OpenMaya as om
 
+from smks_core.src.maya.core.nodes.dag.hierarchy import get_parent
 # Core - Utils
 from smks_core.src.smks_utils.maths import Vector3
 
 # Core - Maya
 from smks_core.src.maya.core.nodes.attributes.connection_utils import (
     connect_attributes)
+from smks_core.src.maya.core.nodes.attributes.utils import get_attribute_value
 from smks_core.src.maya.core.nodes.dg import MayaDgType
+from smks_core.src.maya.core.nodes.naming.utils import get_short_name
 from smks_core.src.maya.core.plugins import load_plugin
 
 
@@ -25,14 +28,16 @@ def create_matrix_nodes(leader: str,
     """
     load_plugin('matrixNodes')
 
-    leader_sn = leader.split('|')[-1]
-    follower_sn = follower.split('|')[-1]
+    leader_sn = get_short_name(leader)
+    follower_sn = get_short_name(follower)
+
     basename = f"{follower_sn}_{leader_sn}_{suffix}"
     mm = cmds.createNode(MayaDgType.MULT_MATRIX.value, n=f'{basename}_mm')
 
     if maintain_offset:
-        rp = Vector3(cmds.getAttr(f"{follower}.rp"))
-        rpt = Vector3(cmds.getAttr(f"{follower}.rpt"))
+        rp = Vector3(*get_attribute_value(f"{follower}.rp"))
+
+        rpt = Vector3(*get_attribute_value(f"{follower}.rpt"))
         rp_ofs = -rp - rpt
 
         rp_mat = [1.0, 0.0, 0.0, 0.0,
@@ -60,7 +65,8 @@ def create_matrix_nodes(leader: str,
                        force=True)
 
     # Connect follower parent inverse
-    connect_attributes(f"{follower}.pim",
+    parent = get_parent(follower)
+    connect_attributes(f"{parent}.im",
                        f"{mm}.i[{int(maintain_offset) + 1}]", force=True)
 
     return mm

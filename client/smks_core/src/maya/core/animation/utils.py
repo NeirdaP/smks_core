@@ -1,9 +1,8 @@
-from maya import cmds, mel
+from maya import cmds
 
-from smks_core.src.maya.animation import (ANIM_CURVE_TYPES, IN_TAN_TYPES,
-                                          OUT_TAN_TYPES)
+from smks_core.src.maya.core.animation import (ANIM_CURVE_TYPES, IN_TAN_TYPES,
+                                               OUT_TAN_TYPES)
 from smks_core.src.maya.core.decorators import undoable
-from smks_core.src.maya.ui.messages import display_hud_message
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 
 
@@ -84,78 +83,6 @@ def remove_anim_curves(anim_set_name='anim_set', items=[]):
             remove_items_anim_curves(ctrls)
     else:
         remove_all_anim_curves()
-
-
-def get_current_frame():
-    """Get Current Frame.
-
-    :return: Time Slider's Current Frame number
-    :rtype: float
-    """
-    current_frame = cmds.currentTime(q=True)
-    return current_frame
-
-
-def get_current_time_range_min():
-    """Get Current Time Range Minimum.
-
-    :return: Time Range's Minimum frame number
-    :rtype: float
-    """
-    min_time = cmds.playbackOptions(q=True, minTime=True)
-    return min_time
-
-
-def get_current_time_range_max():
-    """Get Current Time Range Maximum.
-
-    :return: Time Range's Maximum frame number
-    :rtype: float
-    """
-    max_time = cmds.playbackOptions(q=True, maxTime=True)
-    return max_time
-
-
-def get_global_time_range_min():
-    """Get Global Time Range Minimum.
-
-    :return: Global Time Range's Minimum frame number
-    :rtype: float
-    """
-    global_min_time = cmds.playbackOptions(q=True, animationStartTime=True)
-    return global_min_time
-
-
-def get_global_time_range_max():
-    """Get Global Time Range Maximum.
-
-    :return: Global Time Range's Maximum frame number
-    :rtype: float
-    """
-    global_max_time = cmds.playbackOptions(q=True, animationEndTime=True)
-    return global_max_time
-
-
-def get_playback_slider():
-    """Get Playback Slider.
-
-    :return: Global Time Range's Maximum frame number
-    :rtype: unicode
-    """
-    return mel.eval('$temp_variable = $gPlayBackSlider')
-
-
-def get_selected_time_range(playback_slider=None):
-    """Get Selected Time Range.
-
-    :return: Selected time range as such: [float(minimum), float(maximum)]
-    :rtype: list
-    """
-    if not playback_slider:
-        playback_slider = get_playback_slider()
-    selected_time_range = cmds.timeControl(playback_slider, query=True,
-                                         rangeArray=True)
-    return selected_time_range
 
 
 def get_item_anim_data(
@@ -515,17 +442,49 @@ def get_item_anim_connections(item, attrs=[]):
     return animated_attributes
 
 
-def toggleManipTool(mode='Move'):
-    """
-    Toggles given manip tool mode to change following this order:
-    Object, Local, World in Move mode
-    and Object, Local, Gimbal in Rotate mode
-    Default mode is 'Move'
-    """
-    cmd_dict = {'Move': (cmds.manipMoveContext, ('Objet', 'Local', 'World')),
-                'Rotate': (cmds.manipRotateContext, ('Objet', 'World', 'Gimbal'))}
-    manip_command, modes = cmd_dict.get(mode)
-    val = manip_command(mode, q=True, mode=True)
-    val = 0 if val == 2 else val + 1
-    display_hud_message(f'{mode} { modes[val]}')
-    manip_command(mode, e=True, mode=val)
+def copy_anim(controllers_list=None, old_namespace='', new_namespace='',
+              time_start=0, time_end=0, debug=0):
+
+    logger = LOGGER.getLogger("smks_core.maya")
+
+    for item in controllers_list:
+        new_item = item.replace(old_namespace, new_namespace)
+        # print new_item
+        not_found_items = []
+        if not cmds.objExists(new_item):
+            not_found_items.append(new_item)
+        else:
+            if debug:
+                print((
+                    "copying animation keys from {} to {}"
+                    .format(item, new_item)))
+
+            for frame in range(time_start, time_end + 1):
+                if debug:
+                    print("Setting frame to {}".format(frame))
+                # cmds.currentTime(frame)
+
+                if debug:
+                    print("Selecting item: {}".format(item))
+                cmds.select(item, replace=True)
+                # maya.mel.eval("timeSliderCopyKey;")
+                anim_data = cmds.copyKey(item, time=(frame, frame))
+                if anim_data:
+                    if debug:
+                        print("Selecting new_item: {}".format(new_item))
+                    cmds.select(new_item, replace=True)
+                    # maya.mel.eval("timeSliderPasteKey false;")
+                    cmds.pasteKey(new_item, time=(frame, frame))
+                else:
+                    if debug:
+                        print('No anim data at frame {}'.format(frame))
+
+        if not_found_items:
+            print('\nFollowing items could not be found:')
+            for not_found_item in not_found_items:
+                print(('    - {}'.format(not_found_item)))
+            print('\n')
+
+            logger.warning(
+                'Some items could not be found! '
+                '(see script editor for detail)')

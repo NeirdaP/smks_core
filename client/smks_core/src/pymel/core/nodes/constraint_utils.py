@@ -2,58 +2,41 @@ from __future__ import annotations
 
 # Pymel
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, Constraint
+from pymel.core import PyNode
+from pymel.core.nodetypes import Transform, Constraint, Joint
 
-# Core - Maya
-from smks_core.src.maya.core.nodes.dag.transforms.utils import (
-    reset_local_transform)
-
-# Core -Utils
-from smks_core.src.smks_utils.python import as_list
+from smks_core.src.maya.core.nodes.constraint_utils import (
+    matrix_constraint as matrix_constraint_cmds)
 
 # Core - Maya
 from smks_core.src.maya.core.nodes.constraints.constants import (
     CONSTRAINT_TYPES)
 from smks_core.src.maya.core.nodes.constraints.enums import ConstraintType
-
-# Core - Pymel
-from smks_core.src.pymel.core.nodes.dg.utils import create_matrix_nodes
+from smks_core.src.smks_utils.python import as_list
 
 
-def matrix_constraint(leader, followers, chn=(1, 1, 1, 1), mo=True,
-                      suffix='mx_const'):
+def matrix_constraint(leader: Transform | Joint,
+                      followers: list[Transform | Joint],
+                      chn: tuple[bool]=(1, 1, 1, 1),
+                      mo: bool=True,
+                      suffix: str | None=None):
     """
     Perform a MatrixConstraint applied by given leader, on each provided
     followers.
+    Args:
+        leader:
+        followers:
+        chn:
+        mo:
+        suffix: Optional. Defaults to 'mx_const'
+
+    Returns:
+        A list of node lists, one for each follower.
     """
-    if type(leader) is not pm.nodetypes.Transform:
-        leader = pm.PyNode(leader)
-
-    rv = []
-    for follower in as_list(followers):
-        if type(follower) is not pm.nodetypes.Transform:
-            follower = pm.PyNode(follower)
-
-        mm = create_matrix_nodes(leader, follower, mo, suffix)
-
-        if chn == (1, 1, 1, 1):
-            pm.connectAttr(mm.matrixSum, follower.offsetParentMatrix, f=True)
-            reset_local_transform(follower.fullPathName())
-            rv.append([mm])
-        else:
-            basename = f"{follower.nodeName()}_{leader.nodeName()}_{suffix}"
-            pm_node = pm.createNode('pickMatrix', n=f'{basename}_pm')
-            pm.connectAttr(mm.matrixSum, pm_node.inputMatrix, f=True)
-            pm_node.useTranslate.set(chn[0])
-            pm_node.useRotate.set(chn[1])
-            pm_node.useScale.set(chn[2])
-            pm_node.useShear.set(chn[3])
-            pm.connectAttr(pm_node.outputMatrix, follower.offsetParentMatrix,
-                           f=True)
-            reset_local_transform(follower.fullPathName())
-            rv.append([mm, pm_node])
-
-    return rv
+    followers_str = [str(f) for f in as_list(followers)]
+    node_lists = matrix_constraint_cmds(str(leader), followers_str, chn=chn,
+                                        mo=mo, suffix=suffix)
+    return [[PyNode(n) for n in lst] for lst in node_lists]
 
 
 def mass_constrain_items(leader_nulls, leader_items_dict, follower_items):

@@ -36,7 +36,7 @@ from .dag.transforms.enums import MayaXform
 from .dag.shapes.enums import MayaShapeType
 from .naming.utils import resolve_shape_name
 from .node_types import get_maya_type
-from .transform_utils import set_transform_rotate_order
+from .dag.transforms.utils import set_transform_rotate_order
 from .dag.utils import (set_inverse_scale, validate_inputs, validate_transform,
                         set_lib_curve_direction, scale_shapes,
                         create_surface_shape)

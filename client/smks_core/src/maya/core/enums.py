@@ -88,9 +88,8 @@ class MayaColor(Enum):
 
 class RigMode(Enum):
     """Types of RigModes"""
-    DEFAULT = 0
     PARENT_CONSTRAINT = 0
-    CONNECTION = 1
+    LOCAL = 1
     HIERARCHY = 2
 
 
@@ -111,3 +110,15 @@ class AnimTypes:
     MICRO = 'micro'
     SWITCH = 'switch'
     SPECIAL = 'special'
+
+
+class MirrorMethod(Enum):
+    MAYA_MIRROR_JOINT_BEHAVIOR = 0
+    MAYA_MIRROR_JOINT_ORIENTATION = 1
+    LEFT_HANDED_MIRROR = 2
+
+
+class MirrorPlane(Enum):
+    X = 'YZ'
+    Y = 'XZ'
+    Z = 'XY'
