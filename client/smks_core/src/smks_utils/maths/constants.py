@@ -18,6 +18,7 @@ ALL_AXES_2D = AXES_2D + NEG_AXES_2D  # ('x', 'y', '-x', '-y')
 
 # region 3D axes
 AXES = AXES_2D + ('z',)   # ('x', 'y', 'z')
+SHEAR_CHANNELS = ("xy", "xz", "yz")
 NEG_AXES = tuple(f'-{a}' for a in AXES)  # ('-x', '-y', '-z')
 ALL_AXES = AXES + NEG_AXES  # ('x', 'y', 'z', '-x', '-y', '-z')
 # endregion

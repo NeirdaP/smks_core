@@ -23,6 +23,7 @@ class AttributeType(Enum):
     MESSAGE = "message"
     # Custom types
     SEPARATOR = "separator"
+    MATRIX = "matrix"
 
 
 class _EnumViewMeta(type):
@@ -55,6 +56,7 @@ class MayaAttributeType(metaclass=_EnumViewMeta):
     STRING_ARRAY = AttributeType.STRING_ARRAY
     ENUM = AttributeType.ENUM
     MESSAGE = AttributeType.MESSAGE
+    MATRIX = AttributeType.MATRIX
 
 
 class CustomMayaAttributeType(metaclass=_EnumViewMeta):

@@ -12,7 +12,7 @@ from smks_core.src.smks_utils.python import (list_to_tuples,
                                              ensure_lists_cardinality)
 
 # Local
-from .constants import MULTI_ATTRIBUTE_TYPES, DECOMPOSED_MATRIX
+from .constants import MULTI_ATTRIBUTE_TYPES, DECOMPOSED_MATRIX, CHANNEL_AXES
 from .lock_utils import (ensure_attribute_is_unlocked,
                          restore_attribute_lock_state, unlock_attr, lock_attr)
 from .validator_utils import check_attribute
@@ -315,7 +315,7 @@ def connect_transform_attributes(leader: str, follower: str,
     for channel in channels:
         if not channel in DECOMPOSED_MATRIX:
             raise ValueError(f'Expected {DECOMPOSED_MATRIX}, got: {channel}.')
-        for axis in AXES:
+        for axis in CHANNEL_AXES.get(channel, AXES):
             attr = f'{channel}{axis}'
             connect_attributes(f'{leader}.{attr}',
                                f'{follower}.{attr}')

@@ -20,7 +20,7 @@ from smks_core.src.maya.core.nodes.dg.matrix_nodes import create_matrix_nodes
 
 
 def matrix_constraint(leader: str,
-                      followers: list[str],
+                      followers: str | list[str],
                       chn: tuple[bool]=(1, 1, 1, 1),
                       mo: bool=True,
                       suffix: str | None=None):

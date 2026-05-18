@@ -7,6 +7,8 @@ from typing import Iterable, List
 from maya import cmds
 # Maya
 from maya.api import OpenMaya as om
+from maya.api.OpenMaya import (MPoint, MVector, MMatrix, MTransformationMatrix,
+                               MSpace, MEulerRotation)
 
 
 
@@ -47,8 +49,8 @@ def filter_fake_list_value(value) -> tuple:
 
 def get_end_position(start_pos, direction, length):
     # Step 1: Create MVector objects for start position and direction
-    start_vector = om.MVector(start_pos.x, start_pos.y, start_pos.z)
-    direction_vector = om.MVector(direction.x, direction.y, direction.z)
+    start_vector = MVector(start_pos.x, start_pos.y, start_pos.z)
+    direction_vector = MVector(direction.x, direction.y, direction.z)
 
     # Step 2: Normalize the direction vector
     normalize(direction_vector)
@@ -61,14 +63,14 @@ def get_end_position(start_pos, direction, length):
     end_vector = start_vector + scaled_direction_vector
 
     # Step 5: Convert the end vector back to a Maya API MPoint (if needed)
-    end_position = om.MPoint(end_vector.x, end_vector.y, end_vector.z)
+    end_position = MPoint(end_vector.x, end_vector.y, end_vector.z)
 
     return end_position
 
 
 def aim_up_to_matrix(aim_vector, up_vector):
-    aim = om.MVector(aim_vector[0], aim_vector[1], aim_vector[2]).normal()
-    up = om.MVector(up_vector[0], up_vector[1], up_vector[2]).normal()
+    aim = MVector(aim_vector[0], aim_vector[1], aim_vector[2]).normal()
+    up = MVector(up_vector[0], up_vector[1], up_vector[2]).normal()
 
     # Calculer les axes X, Y et Z de la matrice de transformation
     x_axis = aim
@@ -76,7 +78,7 @@ def aim_up_to_matrix(aim_vector, up_vector):
     y_axis = (z_axis ^ x_axis).normal()
 
     # Créer une matrice de transformation à partir des axes X, Y et Z
-    matrix = om.MMatrix([[x_axis.x, x_axis.y, x_axis.z, 0],
+    matrix = MMatrix([[x_axis.x, x_axis.y, x_axis.z, 0],
                          [y_axis.x, y_axis.y, y_axis.z, 0],
                          [z_axis.x, z_axis.y, z_axis.z, 0],
                          [0,        0,        0,        1]])
@@ -91,7 +93,7 @@ def position_to_matrix(position_vector):
     :return: identity matrix (for orientation) with given vector position
     :rtype: MMatrix
     """
-    pos = om.MVector(*position_vector)
+    pos = MVector(*position_vector)
     matrix = [1, 0, 0, 0,
               0, 1, 0, 0,
               0, 0, 1, 0,

@@ -309,16 +309,17 @@ def set_potentially_locked_attribute(node: str, attribute: str, value: Any):
 
 def set_attribute(node: str, attribute: str, value: Any):
     attr = f"{node}.{attribute}"
-
     attr_type = cmds.getAttr(attr, type=True)
-    kwargs = {}
-    if attr_type == MayaAttributeType.STRING.value:
-        kwargs = {"type": MayaAttributeType.STRING.value}
 
-    try:
-        cmds.setAttr(attr, value, **kwargs)
-    except RuntimeError:
-        cmds.setAttr(attr, *value, **kwargs)
+    if attr_type == MayaAttributeType.STRING.value:
+        cmds.setAttr(attr, value, type=MayaAttributeType.STRING.value)
+    elif attr_type == MayaAttributeType.MATRIX.value:
+        cmds.setAttr(attr, *value, type=MayaAttributeType.MATRIX.value)
+    else:
+        try:
+            cmds.setAttr(attr, value)
+        except RuntimeError:
+            cmds.setAttr(attr, *value)
 
 
 def get_node_notes(node: str, attr: str="notes") -> str:

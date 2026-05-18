@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from smks_core.src.smks_utils.maths import AXES
+from smks_core.src.smks_utils.maths.constants import SHEAR_CHANNELS
+
 from .attribute_types import (BoolAttr, ShortAttr, Short2Attr, Short3Attr,
                               LongAttr, Long2Attr, Long3Attr, FloatAttr,
                               Float2Attr, Float3Attr, DoubleAttr, Double2Attr,
@@ -95,3 +97,7 @@ NEW_ATTRIBUTE_SETTING_TYPES = {
 }
 NON_RESETABLE_ATTRIBUTE_TYPES = list(MULTI_ATTRIBUTE_TYPES) + ['string']
 DECOMPOSED_MATRIX = ("t", "r", "s", "sh")
+
+CHANNEL_AXES = {
+    "sh": SHEAR_CHANNELS,
+}
