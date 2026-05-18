@@ -3,7 +3,7 @@ from .api import (retrieve_root_data_directory_from_pipe,
                   retrieve_task_type_from_pipe, get_initialized_pipe_directory,
                   resolve_pipe_directory, resolve_item_data_directory,
                   get_asset_task_skinning_data_directory_from_pipe,
-                  get_best_item_file_path)
+                  get_best_item_file_path, retrieve_obj_export_temp_directory)
 from .constants import CLEAN_BACKUP_GRP, SKIN_DATA_EXT
 from .context import PipeContext
 from .data_types import get_data_type_from_name
@@ -31,4 +31,5 @@ __all__ = [
     "get_task_model_file_path",
     "SKIN_DATA_EXT",
     "DataTypesExtension",
+    "retrieve_obj_export_temp_directory",
 ]

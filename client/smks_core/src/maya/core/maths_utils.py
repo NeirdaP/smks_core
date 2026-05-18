@@ -1,22 +1,21 @@
+# standard Libraries
 from __future__ import annotations
-
 import operator
 from functools import reduce
-from typing import Iterable, List
+from typing import Iterable
 
-from maya import cmds
 # Maya
-from maya.api import OpenMaya as om
+from maya import cmds
 from maya.api.OpenMaya import (MPoint, MVector, MMatrix, MTransformationMatrix,
                                MSpace, MEulerRotation)
 
-
-
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.maths import normalize, Vector3
+from smks_core.src.smks_utils.maths import (normalize, Vector3,
+                                            compare_list_values)
 from smks_core.src.smks_utils.python import check_type
 
+# Core - Maya
 from smks_core.src.exceptions import ParallelError
 from smks_core.src.maya.core.nodes.dag.constants import (
     LEFT_HANDED_TRANSFORMATION_MATRIX)
@@ -386,9 +385,26 @@ def get_mirrored_matrix(input_matrix: list[float],
     raise RuntimeError(f'method: {method} is invalid.')
 
 
-def mirror_transform(transform, method: MirrorMethod) -> List[float]:
+def mirror_transform(transform, method: MirrorMethod) -> list[float]:
     """Mirror given transform"""
     initial_matrix = cmds.xform(transform, q=True, ws=True, matrix=True)
     mirrored_matrix = get_mirrored_matrix(initial_matrix, method=method)
     cmds.xform(transform, ws=True, m=mirrored_matrix)
     return mirrored_matrix
+
+
+def compare_matrices(matrix1, matrix2):
+    """
+    Args:
+        matrix1: matrix to compared with matrix2.
+        matrix2: matrix to compare with matrix1.
+
+    Raises:
+        ValueError: if some values at the same index are different between
+        given matrices.
+    """
+    if not all(compare_list_values(matrix1, matrix2)):
+        for i1, i2 in zip(matrix1, matrix2):
+            LOGGER.debug(f'{i1} {i2}')
+        raise ValueError(f'Some values do not match between {matrix1} and '
+                         f'{matrix2}.')

@@ -2,32 +2,13 @@
 from maya import cmds
 
 # Core - Utils
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.maths import (Vector3, compare_list_values,
-                                            similar_float_lists, MIRROR_VECTOR,
+from smks_core.src.smks_utils.maths import (Vector3, similar_float_lists,
+                                            MIRROR_VECTOR,
                                             get_mirror_local_position)
 from smks_core.src.smks_utils.python import check_type
 
 # Local Relative Imports
-from ...maths_utils import get_facing_ratios
 from smks_core.src.maya.core.nodes.dag.constants import MAYA_IDENTITY
-
-
-def compare_matrices(matrix1, matrix2):
-    """
-    Args:
-        matrix1: matrix to compared with matrix2.
-        matrix2: matrix to compare with matrix1.
-
-    Raises:
-        ValueError: if some values at the same index are different between
-        given matrices.
-    """
-    if not all(compare_list_values(matrix1, matrix2)):
-        for i1, i2 in zip(matrix1, matrix2):
-            LOGGER.debug(f'{i1} {i2}')
-        raise ValueError(f'Some values do not match between {matrix1} and '
-                         f'{matrix2}.')
 
 
 def check_item_matrix(item: str, ref_matrix: list[float]) -> True:
@@ -51,64 +32,6 @@ def check_item_matrix(item: str, ref_matrix: list[float]) -> True:
                          f'bend_anim {item}, got:\n'
                          f'{bend_anim_matrix}')
     return True
-
-
-def get_closest_axis(item: str,
-                     ignore_axis=Vector3(0, 0, 0),
-                     target_world_axis=Vector3(0, 0, 1)):
-    """
-    return the axis that is:
-    - the most aligned with given world_up_axis
-    - AND different from ignore_axis.
-    """
-    LOGGER.info(f'item: {item}')
-    LOGGER.info(f'ignore_axis: {ignore_axis}')
-    LOGGER.info(f'target_world_axis: {target_world_axis}')
-
-    matrix = get_world_matrix(item)
-    facing_ratios = get_facing_ratios(matrix, target_world_axis)
-
-    # Map the indices of facing_ratios to their respective local canonical axes
-    local_axes = [Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)]
-    best_axis = Vector3(0, 0, 0)
-    max_dot = -1
-
-    for i, local_axis in enumerate(local_axes):
-        # 1. Safe local-to-local check. Skip the axis we want to ignore.
-        if abs(local_axis @ ignore_axis) > 0.9:
-            continue
-
-        # 2. Grab the scalar dot product for this specific axis
-        ratio = facing_ratios[i]
-        abs_ratio = abs(ratio)
-
-        # 3. Find the most aligned axis
-        if abs_ratio > max_dot:
-            max_dot = abs_ratio
-
-            # This comparison now works perfectly because ratio is a float
-            direction = 1.0 if ratio >= 0 else -1.0
-            best_axis = local_axis * direction
-
-    # up_axis_ratios = []
-    # for axis, ratio in zip(ignore_axis, facing_ratios):
-    #     if axis:
-    #         up_axis_ratios.append(0)
-    #     else:
-    #         up_axis_ratios.append(ratio)
-
-    # abs_ratios = [abs(_) for _ in up_axis_ratios]
-    #
-    # most_facing_value = max(abs_ratios)
-    #
-    # up_axis = []
-    # for ratio in up_axis_ratios:
-    #     if abs(ratio) == most_facing_value:
-    #         up_axis.append(ratio / abs(ratio))
-    #     else:
-    #         up_axis.append(0)
-    # return Vector3(*up_axis)
-    return best_axis
 
 
 def get_matrix_from_position(position, base_matrix=tuple(MAYA_IDENTITY)):

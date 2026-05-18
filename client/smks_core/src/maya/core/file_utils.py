@@ -15,8 +15,8 @@ from smks_core.src.smks_utils.python import get_timestamp
 # Pipe
 from smks_core.src.pipe import (DataType, retrieve_task_type_from_pipe,
                                 get_task_skin_file_path,
-                                get_task_model_file_path, CLEAN_BACKUP_GRP)
-from smks_core.src.pipe.api import retrieve_obj_export_temp_directory
+                                get_task_model_file_path, CLEAN_BACKUP_GRP,
+                                retrieve_obj_export_temp_directory)
 
 # Local Imports
 from .plugins import load_plugin

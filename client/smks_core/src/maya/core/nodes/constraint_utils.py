@@ -1,22 +1,21 @@
+# Maya
 from maya import cmds
 
-from smks_core.src.maya.core.nodes.attributes import \
-    connect_transform_attributes
-from smks_core.src.maya.core.nodes.attributes.constants import \
-    DECOMPOSED_MATRIX
-
-from smks_core.src.maya.core.nodes.attributes.utils import set_attribute
-from smks_core.src.maya.core.nodes.xforms.utils import get_world_matrix
+# Core - Utils
 from smks_core.src.smks_utils.python import as_list
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.attributes.connection_utils import (
-    connect_attributes)
-from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
-from smks_core.src.maya.core.nodes.dag.transforms.utils import (
-    reset_local_transform)
-from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.dg.matrix_nodes import create_matrix_nodes
+from smks_core.src.maya.core.maths_utils import compare_matrices
+
+# Local Imports
+from .attributes import (DECOMPOSED_MATRIX, connect_transform_attributes,
+                         set_attribute)
+from .attributes.connection_utils import connect_attributes
+from .dag.transforms.enums import MayaXform
+from .dag.transforms.utils import reset_local_transform
+from .dg import MayaDgType
+from .dg.matrix_nodes import create_matrix_nodes
+from .xforms.utils import (get_world_matrix)
 
 
 def matrix_constraint(leader: str,
@@ -77,5 +76,5 @@ def matrix_constraint(leader: str,
 
 def drive_local_matrix(leader: str, follower: str):
     baked_matrix = get_world_matrix(leader)
-    set_attribute(leader, "offsetParentMatrix", baked_matrix)
+    set_attribute(follower, "offsetParentMatrix", baked_matrix)
     connect_transform_attributes(leader, follower, channels=DECOMPOSED_MATRIX)
