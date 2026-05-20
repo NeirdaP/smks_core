@@ -9,7 +9,7 @@ from smks_core.src.maya.core.nodes.attributes.add import (add_attr,
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
 
 
-def test_resolve_types(maya_scene):
+def test_resolve_types(maya_test_scene):
     children = [BoolAttr("first"), Double3Attr("second"), StringAttr("third")]
     resolved_attr_length = len(children)
     resolved_types = _resolve_types(MayaAttributeType.COMPOUND,
@@ -24,7 +24,7 @@ def test_resolve_types(maya_scene):
                               ]
 
 
-def test_resolve_parents(maya_scene):
+def test_resolve_parents(maya_test_scene):
     types = [MayaAttributeType.COMPOUND,
              MayaAttributeType.BOOL,
              MayaAttributeType.DOUBLE3,
@@ -47,7 +47,7 @@ def test_resolve_parents(maya_scene):
 
 
 @pytest.mark.parametrize("attribute_type", list(MayaAttributeType))
-def test_add_attr(maya_scene, attribute_type: MayaAttributeType):
+def test_add_attr(maya_test_scene, attribute_type: MayaAttributeType):
     transform_name = "test_transform"
     attribute_name = "test_attribute"
     test_transform = cmds.createNode("transform", n=transform_name)

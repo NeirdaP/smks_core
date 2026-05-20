@@ -4,7 +4,7 @@ from maya import cmds
 import pymel.core as pm
 from pymel.core.nodetypes import NurbsCurve
 
-from smks_core.src.maya.core.nodes.xforms.utils import get_local_position
+from smks_core.src.maya import maya_scene
 from smks_core.src.maya.core.decorators import undoable
 
 
@@ -90,8 +90,8 @@ def copy_cv_position(curves: list[str]):
         raise RuntimeError(message)
 
     for src_cv, dest_cv in zip(src_cvs, dest_cvs):
-        source_position = get_local_position(src_cv)
-        dest_position = get_local_position(dest_cv)
+        source_position = maya_scene.get_local_position(src_cv)
+        dest_position = maya_scene.get_local_position(dest_cv)
         base_offset = dest_position - source_position
         cmds.xform(dest_cv, os=True, t=source_position + base_offset)
 

@@ -14,7 +14,7 @@ from smks_core.src.maya.ui.utils import (set_select_type,
 
 
 @pytest.mark.parametrize("select_type", list(SelectType))
-def test_set_select_type_sets_the_correct_type(maya_scene,
+def test_set_select_type_sets_the_correct_type(maya_test_scene,
                                                select_type: SelectType):
     set_select_type(select_type)
     actual_select_type = cmds.selectType(q=True)

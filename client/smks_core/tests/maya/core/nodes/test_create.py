@@ -13,7 +13,7 @@ from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 
 
-def test_create_shape_dry_does_not_create_nodes(maya_scene):
+def test_create_shape_dry_does_not_create_nodes(maya_test_scene):
     maya_default_nodes = cmds.ls()
     create_shape(MayaShapeType.NURBS_CURVE,
                  'fake_transform',
@@ -24,7 +24,7 @@ def test_create_shape_dry_does_not_create_nodes(maya_scene):
                                   'create any node in dry mode.')
 
 
-def test_dag_node_dry_does_not_create_nodes(maya_scene):
+def test_dag_node_dry_does_not_create_nodes(maya_test_scene):
     maya_default_nodes = cmds.ls()
     dag_node(name='test_transform',
              transform_type=MayaXform.TRANSFORM,
@@ -35,7 +35,7 @@ def test_dag_node_dry_does_not_create_nodes(maya_scene):
                                   'create any node in dry mode.')
 
 
-def test_dag_node_with_rig_dag_type_dry_does_not_create_nodes(maya_scene):
+def test_dag_node_with_rig_dag_type_dry_does_not_create_nodes(maya_test_scene):
     maya_default_nodes = cmds.ls()
     dag_node(name='test_transform',
              rig_dag_type=RigDagType.GUIDE,

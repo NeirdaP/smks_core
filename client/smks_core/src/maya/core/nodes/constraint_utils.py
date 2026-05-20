@@ -4,31 +4,39 @@ from maya import cmds
 # Core - Utils
 from smks_core.src.smks_utils.python import as_list
 
-# Core - Maya
-from smks_core.src.maya.core.maths_utils import compare_matrices
-
 # Local Imports
-from .attributes import (DECOMPOSED_MATRIX, connect_transform_attributes,
-                         set_attribute)
+from .attributes import set_attribute
 from .attributes.connection_utils import connect_attributes
 from .dag.transforms.enums import MayaXform
 from .dag.transforms.utils import reset_local_transform
 from .dg import MayaDgType
 from .dg.matrix_nodes import create_matrix_nodes
-from .xforms.utils import (get_world_matrix)
 
 
 def matrix_constraint(leader: str,
                       followers: str | list[str],
-                      chn: tuple[bool]=(1, 1, 1, 1),
+                      chn: tuple[bool] | None=None,
                       mo: bool=True,
                       suffix: str | None=None):
     """
     Perform a MatrixConstraint applied by given leader, on each provided
     followers.
+    Args:
+        leader:
+        followers:
+        chn: defaults to (True, True, True, True)
+        mo:
+        suffix:
+
+    Returns:
+
     """
     if suffix is None:
         suffix = 'mx_const'
+    if chn is None:
+        chn = (True, True, True, True)
+
+
     if not cmds.objectType(leader) in (MayaXform.TRANSFORM.value,
                                        MayaXform.JOINT.value):
         raise TypeError(f"Expected transform or joint, got: {leader=} of "
@@ -43,7 +51,7 @@ def matrix_constraint(leader: str,
 
         mm = create_matrix_nodes(leader, follower, mo, suffix)
 
-        if chn == (1, 1, 1, 1):
+        if chn == (True, True, True, True):
             connect_attributes(f'{mm}.matrixSum',
                                f'{follower}.offsetParentMatrix',
                                force=True)
@@ -75,6 +83,9 @@ def matrix_constraint(leader: str,
 
 
 def drive_local_matrix(leader: str, follower: str):
-    baked_matrix = get_world_matrix(leader)
-    set_attribute(follower, "offsetParentMatrix", baked_matrix)
-    connect_transform_attributes(leader, follower, channels=DECOMPOSED_MATRIX)
+    connect_attributes(f"{leader}.matrix",
+                       f"{follower}.offsetParentMatrix")
+
+def drive_world_matrix(leader: str, follower: str):
+    connect_attributes(f"{leader}.worldMatrix",
+                       f"{follower}.offsetParentMatrix")

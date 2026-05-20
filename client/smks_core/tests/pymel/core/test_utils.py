@@ -23,16 +23,16 @@ from smks_core.src.pymel.core.utils import (create_guide,
 
 # ─────────────────────────────────────────────────────────────
 # Test fixtures
-from smks_core.tests.conftest import maya_scene
+from smks_core.tests.conftest import maya_test_scene
 
 
-def test_create_guide(maya_scene):
+def test_create_guide(maya_test_scene):
     expected_name = 'position_guide'
     dag_node = create_guide(expected_name)
     assert str(dag_node.transform) == expected_name
 
 
-def test_create_guide_dry_creates_expected_names(maya_scene):
+def test_create_guide_dry_creates_expected_names(maya_test_scene):
     name = DEFAULT_NAMING_CONVENTION.compute_name(
             "position", item_type=RigDagType.GUIDE)
     built_guide_dag_node = create_guide(name, rig_dag_type=RigDagType.GUIDE,
@@ -43,12 +43,12 @@ def test_create_guide_dry_creates_expected_names(maya_scene):
     assert "position_guide_zShape" in built_guide_dag_node.shapes
 
 
-def test_create_guide_dry_does_not_create_guide(maya_scene):
+def test_create_guide_dry_does_not_create_guide(maya_test_scene):
     guide_dry_names = create_guide('position', dry=True)
     assert not cmds.ls(guide_dry_names.all_names)
 
 
-def test_export_import_skin_weights(maya_scene, test_cube, test_joints):
+def test_export_import_skin_weights(maya_test_scene, test_cube, test_joints):
     center, lower, higher = test_joints
 
     skin_cluster = cmds.skinCluster(center, lower, higher, test_cube)[0]
@@ -73,7 +73,7 @@ def test_export_import_skin_weights(maya_scene, test_cube, test_joints):
                                            f'got: {restored_weight}.')
 
 
-def test_copy_skin(maya_scene, test_cube, destination_test_cube, test_joints):
+def test_copy_skin(maya_test_scene, test_cube, destination_test_cube, test_joints):
     center, lower, higher = test_joints
 
     source_skin_cluster = cmds.skinCluster(center, lower, higher, test_cube)[0]

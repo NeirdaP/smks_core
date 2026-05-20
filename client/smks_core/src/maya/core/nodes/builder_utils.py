@@ -36,7 +36,7 @@ from .dag.transforms.enums import MayaXform
 from .dag.shapes.enums import MayaShapeType
 from .naming.utils import resolve_shape_name
 from .node_types import get_maya_type
-from .dag.transforms.utils import set_transform_rotate_order
+from .dag.transforms.utils import set_transform_rotate_order, set_world_matrix
 from .dag.utils import (set_inverse_scale, validate_inputs, validate_transform,
                         set_lib_curve_direction, scale_shapes,
                         create_surface_shape)
@@ -47,7 +47,7 @@ from .type_utils import get_transform_type
 from .utils import set_color
 from .validator_utils import get_valid_transform_type, get_valid_shape_type
 from .attributes.enums import RotateOrder
-from .xforms.utils import set_world_matrix, get_world_matrix
+from .transform_utils import get_world_matrix
 
 
 def get_maya_item_type(item_type: MayaNode | RigDagType):

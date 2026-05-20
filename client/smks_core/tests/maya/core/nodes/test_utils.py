@@ -10,19 +10,21 @@ from smks_core.src.maya.core.nodes.builder_utils import (
     multiply_double_attributes)
 
 
-def test_multiply_double_attributes_returns_an_attribute(maya_scene):
+def test_multiply_double_attributes_returns_an_attribute(maya_test_scene):
     persp = 'persp'
     result = multiply_double_attributes(f'{persp}.tx', f'{persp}.ty')
     assert attribute_exists(result[0])
 
 
-def test_multiply_double_attributes_returns_a_multiply_divide_node(maya_scene):
+def test_multiply_double_attributes_returns_a_multiply_divide_node(
+        maya_test_scene):
     persp = 'persp'
     result = multiply_double_attributes(f'{persp}.tx', f'{persp}.ty')
     assert cmds.objectType(result[1]) == MayaDgType.MULT_DOUBLE_LINEAR.value
 
 
-def test_multiply_double_attributes_multiplies_input_attributes(maya_scene):
+def test_multiply_double_attributes_multiplies_input_attributes(
+        maya_test_scene):
     persp = 'persp'
     tx_attr = f'{persp}.tx'
     ty_attr = f'{persp}.ty'

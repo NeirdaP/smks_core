@@ -2,10 +2,11 @@ from enum import Enum
 
 from maya import cmds
 
-from smks_core.src.maya.core.nodes.xforms.utils import (
-    get_matrix_from_position, get_item_position)
-from smks_core.src.maya.core.nodes.dag.constants import MAYA_IDENTITY
 
+from smks_core.src.maya.core.nodes.dag.constants import MAYA_IDENTITY
+from smks_core.src.maya.core.nodes.dag.transforms.utils import (
+    get_item_position)
+from smks_core.src.maya.core.maths_utils import get_matrix_from_position
 
 DEFAULT_MATRICES = [list(MAYA_IDENTITY), ]
 

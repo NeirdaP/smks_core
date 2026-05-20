@@ -3,7 +3,7 @@ from smks_core.src.pymel.core.nodes.attributes.utils import (
     get_node_attrs as get_pymel_node_attrs)
 
 
-def test_get_node_attrs(maya_scene):
+def test_get_node_attrs(maya_test_scene):
     persp_cam = "perspShape"
     cmds_result = get_node_attrs(persp_cam)
     pymel_result = get_pymel_node_attrs(persp_cam)

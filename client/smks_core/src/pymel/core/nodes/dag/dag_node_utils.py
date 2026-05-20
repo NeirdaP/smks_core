@@ -8,7 +8,6 @@ from pymel import core as pm
 from pymel.core import MayaNodeError
 from pymel.core.nodetypes import Transform, Shape, Joint, MakeNurbCircle
 
-from smks_core.src.maya.core.nodes.naming.utils import resolve_shape_name
 # Core - Utils
 from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.linguistics import SideName
@@ -16,10 +15,9 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.smks_utils.python import check_type
 
-
 # Core - Maya
-
 # Core - Maya - Core
+from smks_core.src.maya.core.nodes.naming.utils import resolve_shape_name
 from smks_core.src.maya.core.maths_utils import check_matrix_is_valid
 from smks_core.src.maya.core.nodes.attributes_utils import (
     get_vector3_scale_from_joint_radius)
@@ -46,13 +44,11 @@ from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.validator_utils import (
     get_valid_transform_type, get_valid_shape_type)
-from smks_core.src.maya.core.nodes.xforms.utils import (
-    check_joint_rotations_are_null, reset_xform)
 from smks_core.src.maya.core.nodes.dag.constants import (MAYA_IDENTITY,
                                                          DEFAULT_SCALE,
                                                          TRANSFORM_TYPES)
-from smks_core.src.maya.core.nodes.dag.transforms.utils import \
-    set_transform_rotate_order
+from smks_core.src.maya.core.nodes.dag.transforms.utils import (
+    set_transform_rotate_order, reset_xform, check_joint_rotations_are_null)
 from smks_core.src.maya.naming_conventions import (DefaultNames)
 from smks_core.src.maya.rigging.constants import (DEFAULT_FK_SHAPE_PRESET,
                                                   ALWAYS_DRAW_ON_TOP,

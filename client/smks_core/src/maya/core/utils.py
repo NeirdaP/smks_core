@@ -9,7 +9,7 @@ from smks_core.src.smks_utils.maths import Vector3
 from .decorators import undoable
 from .maths_utils import get_facing_ratios
 from .nodes.utils import set_item_display_type
-from .nodes.xforms.utils import get_world_matrix
+from .nodes.transform_utils import get_world_matrix
 
 
 def run_maya_script(command_string: str):

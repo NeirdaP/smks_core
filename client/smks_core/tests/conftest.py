@@ -7,7 +7,7 @@ maya.standalone.initialize()
 
 
 @pytest.fixture(scope='function')
-def maya_scene():
+def maya_test_scene():
     import maya.cmds as cmds
     # Create a new Maya scene
     cmds.file(new=True, force=True)

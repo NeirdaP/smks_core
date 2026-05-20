@@ -36,11 +36,11 @@ from .dag.hierarchy import add_null
 from .dag.shapes.color_utils import (set_color_index, check_color_format)
 from .dag.shapes.enums import MayaShapeType
 from .dag.shapes.utils import get_transform_shapes
+from .dag.transforms.utils import set_world_matrix
 from .exceptions import MayaNodeTypeError
 from .node_types import get_maya_type
 from .selection_utils import get_selected_transforms
-from .transform_utils import set_rotate_orders_display
-from .xforms.utils import set_world_matrix, get_world_matrix
+from .transform_utils import set_rotate_orders_display, get_world_matrix
 
 
 def lock_rig(self):

@@ -24,11 +24,11 @@ from smks_core.src.pymel.core.nodes.attributes import (add_attr,
 
 # ─────────────────────────────────────────────────────────────
 # Test fixtures
-from smks_core.tests.conftest import maya_scene
+from smks_core.tests.conftest import maya_test_scene
 
 
 @pytest.mark.parametrize("attribute_type", list(MayaAttributeType))
-def test_add_attr(maya_scene, attribute_type: MayaAttributeType):
+def test_add_attr(maya_test_scene, attribute_type: MayaAttributeType):
     transform_name = "test_transform"
     attribute_name = "test_attribute"
     test_transform = cmds.createNode("transform", n=transform_name)
@@ -61,7 +61,7 @@ def test_add_attr(maya_scene, attribute_type: MayaAttributeType):
 @pytest.mark.parametrize("new_attribute_settings_type",
                          NEW_ATTRIBUTE_SETTING_TYPES)
 def test_add_model_attribute(
-        maya_scene, new_attribute_settings_type: Type[NewAttributeSettings]):
+        maya_test_scene, new_attribute_settings_type: Type[NewAttributeSettings]):
     maya_node = "test_transform"
     attribute = "test_attribute"
     maya_node = cmds.createNode("transform", n=maya_node)  # test node

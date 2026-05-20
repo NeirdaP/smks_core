@@ -2,11 +2,11 @@ from maya import cmds
 
 from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.maya.core.nodes.transform_utils import _set_rotate_orders
+from smks_core.src.maya.core.nodes.transform_utils import (_set_rotate_orders,
+                                                           parent_dag_nodes)
 from smks_core.src.pymel.core.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.core.nodes.builder_utils import (create_node,
                                                          multiply_double_attributes)
-from smks_core.src.maya.core.nodes.dag.hierarchy import parent_dag_nodes
 from smks_core.src.pymel.core.nodes.dag.shapes.utils import scale_shapes
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder

@@ -1,18 +1,26 @@
 # Maya
+import traceback
+
 from maya import cmds
 
 # Core - Utils
 from smks_core.src.smks_utils.files import clean_dict
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
+from smks_core.src.smks_utils.maths import similar_float_lists, AXES
+from smks_core.src.smks_utils.python import check_type
+from .attributes import set_attribute
 
 # Core - Maya
 from .dag.exceptions import RotateOrderMismatchError
 
 # Local Imports
-from .attributes.constants import RO_ATTR, VISIBILITY_ATTR
+from .attributes.constants import RO_ATTR
 from .attributes.enums import RotateOrder
 from .dag.transforms.utils import (set_transform_rotate_order,
-                                   get_transform_rotate_order)
+                                   get_transform_rotate_order,
+                                   get_world_matrix,
+                                   set_rotate_orders_display)
+from ..maths_utils import compare_matrices
 
 
 def check_rotate_order(transform_a: str, transform_b: str):
@@ -38,7 +46,6 @@ def get_rotate_orders_table():
         LOGGER.info(f'{SPACE * 2}- rotate_order: {rotate_order}')
         node_name = ro_attribute.nodeName()
         if rotate_order:
-            # controller_key = str(ro_attribute.nodeName(stripNamespace=True))
             try:
                 key = str(node_name.name(stripNamespace=True))
             except AttributeError:
@@ -52,27 +59,69 @@ def get_rotate_orders_table():
     return rotate_orders
 
 
-def set_transform_rotate_orders_display(transform: str):
-    cmds.setAttr(f'{transform}.{RO_ATTR}', k=False, cb=True, lock=False)
-
-
-def set_transform_visibility_display(transform: str):
-    cmds.setAttr(f'{transform}.{VISIBILITY_ATTR}', k=False, cb=True, lock=False)
-
-
-def set_rotate_orders_display(items: list[str] | tuple[str]):
-    """
-    Set items rotate order settable and visible in the channel box but
-    non-keyable.
-    """
-    for item in items:
-        # pymel_item = get_pymel_item(item)
-        # pymel_item.rotateOrder.set(k=False, cb=True, lock=False)
-        # cmds.setAttr(f'{item}.{RO_ATTR}', k=False, cb=True, lock=False)
-        set_transform_rotate_orders_display(item)
-
-
 def _set_rotate_orders(ro_table: dict[str, RotateOrder]):
     for controller_name, rotate_order in ro_table.items():
         set_transform_rotate_order(controller_name, rotate_order)
     set_rotate_orders_display(tuple(ro_table.keys()))
+
+
+def check_item_matrix(item: str, ref_matrix: list[float]) -> True:
+    """
+    Check that given item's world matrix is equal to ref_matrix.
+    Args:
+        item: item to check.
+        ref_matrix: list of 16 float values.
+
+    Returns:
+        True if item's world space matrix is identical to ref_matrix.
+
+    Raises:
+        ValueError: if some values are not identical between item's
+        world matrix and ref_matrix.
+
+    """
+    bend_anim_matrix = get_world_matrix(item)
+    if not similar_float_lists(bend_anim_matrix, ref_matrix):
+        raise ValueError(f'Expected matrix:\n{ref_matrix}\nfor new '
+                         f'bend_anim {item}, got:\n'
+                         f'{bend_anim_matrix}')
+    return True
+
+
+def check_matrices_are_identical(item_a: str, item_b: str):
+    matrix_a = get_world_matrix(item_a)
+    matrix_b = get_world_matrix(item_b)
+    compare_matrices(matrix_a, matrix_b)
+
+
+def parent_dag_nodes(child: str, parent: str):
+    """
+
+    Args:
+        child:
+        parent:
+
+    Returns:
+
+    """
+    check_type(child, str, 'item')
+    check_type(parent, str, 'parent')
+
+    try:
+        cmds.parent(child, parent)
+    except Exception as e:
+        traceback.print_exc()
+        LOGGER.error(f'Unable to parent {child} to {parent}: {e}')
+        raise
+
+    for attr in ('r', 'jo'):
+        full_attr = f'{child}.{attr}'
+        if not cmds.objExists(full_attr):
+            continue
+        LOGGER.info(f'Resetting {full_attr} attribute...')
+        for axis in AXES:
+            try:
+                set_attribute(child, f"{attr}{axis}", 0)
+            except Exception as e:
+                traceback.print_exc()
+                raise

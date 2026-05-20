@@ -22,7 +22,7 @@ from smks_core.src.maya.core.nodes.builder_utils import (
     create_node, get_geometry_nearest_uv)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.xforms.utils import get_world_matrix
+from smks_core.src.maya.core.nodes.transform_utils import get_world_matrix
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 
 

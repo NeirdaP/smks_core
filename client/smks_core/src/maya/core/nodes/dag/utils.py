@@ -30,8 +30,6 @@ from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.exceptions import MayaNodeTypeError
 from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.core.nodes.type_utils import get_node_type
-from smks_core.src.maya.core.nodes.xforms.utils import get_local_matrix
-
 
 # Local Imports
 from .constants import DEFAULT_SCALE
@@ -41,6 +39,7 @@ from .shapes.constants import (SHAPE_TYPES, DEFORMABLE_TYPES, COMPONENT_NAMES,
 from .shapes.enums import MayaShapeType
 from .shapes.nurbs_curves.presets.constants import (AXIS_TO_ROTATION_DICT,
                                                     DEFAULT_ORIENTATION)
+from .transforms.utils import get_local_matrix
 
 
 def get_anims_controllers() -> list[str]:

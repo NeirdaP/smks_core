@@ -4,7 +4,7 @@ from smks_core.src.pymel.core.nodes.dag.xforms.utils import \
     get_local_normalized_vector
 
 
-def test_get_local_normalized_vector(maya_scene):
+def test_get_local_normalized_vector(maya_test_scene):
 
     pm.spaceLocator(n='test_locator1')
     pm.spaceLocator(n='test_locator2')

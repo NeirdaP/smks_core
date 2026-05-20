@@ -1,5 +1,4 @@
 # Maya
-import traceback
 
 from maya import cmds
 
@@ -10,22 +9,19 @@ from pymel.core.nodetypes import Transform
 # Core - Smks Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import AXES
-from smks_core.src.smks_utils.python import check_type
-from ..attributes.utils import set_attribute
 
 # Core - Maya
-from ...decorators import undoable
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 from smks_core.src.maya.core.nodes.naming.utils import resolve_name
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
-from smks_core.src.maya.core.nodes.xforms.utils import (set_world_matrix,
-                                                        get_world_matrix)
 
 # Local Imports
 from .transforms.enums import MayaXform
+from .transforms.utils import get_world_matrix, set_world_matrix
 from .exceptions import MoreThanOneParentError
 
 
@@ -54,39 +50,6 @@ def get_all_ancestors(node) -> list[str] | None:
     if parent is None:
         return []
     return [parent].extend(get_all_ancestors(parent))
-
-
-def parent_dag_nodes(child: str, parent: str):
-    """
-
-    Args:
-        child:
-        parent:
-
-    Returns:
-
-    """
-    check_type(child, str, 'item')
-    check_type(parent, str, 'parent')
-
-    try:
-        cmds.parent(child, parent)
-    except Exception as e:
-        traceback.print_exc()
-        LOGGER.error(f'Unable to parent {child} to {parent}: {e}')
-        raise
-
-    for attr in ('r', 'jo'):
-        full_attr = f'{child}.{attr}'
-        if not cmds.objExists(full_attr):
-            continue
-        LOGGER.info(f'Resetting {full_attr} attribute...')
-        for axis in AXES:
-            try:
-                set_attribute(child, f"{attr}{axis}", 0)
-            except Exception as e:
-                traceback.print_exc()
-                raise
 
 
 def parent_maya_nodes(child: str, parent: str):

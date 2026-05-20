@@ -5,7 +5,7 @@ from smks_core.src.maya.core.nodes.attributes.connection_utils import (
 from smks_core.src.pymel.core.nodes.attributes.utils import connect_attributes
 
 
-def test_connect_attributes(maya_scene):
+def test_connect_attributes(maya_test_scene):
     """test maya pymel connect attribute function"""
     source_attr = "persp.translateX"
     destination_attr = "persp.translateY"
@@ -14,7 +14,7 @@ def test_connect_attributes(maya_scene):
     assert source_attr in incoming_connections
 
 
-def test_connect_attr(maya_scene):
+def test_connect_attr(maya_test_scene):
     """test maya api 2.0 connect attribute function"""
     source_attr = "persp.translateX"
     destination_attr = "persp.translateY"

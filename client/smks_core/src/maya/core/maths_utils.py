@@ -18,7 +18,7 @@ from smks_core.src.smks_utils.python import check_type
 # Core - Maya
 from smks_core.src.exceptions import ParallelError
 from smks_core.src.maya.core.nodes.dag.constants import (
-    LEFT_HANDED_TRANSFORMATION_MATRIX)
+    LEFT_HANDED_TRANSFORMATION_MATRIX, MAYA_IDENTITY)
 from smks_core.src.maya.core.enums import MirrorMethod
 
 
@@ -408,3 +408,31 @@ def compare_matrices(matrix1, matrix2):
             LOGGER.debug(f'{i1} {i2}')
         raise ValueError(f'Some values do not match between {matrix1} and '
                          f'{matrix2}.')
+    return True
+
+
+def update_matrix_position(origin_matrix, new_position):
+    assert len(new_position) == 3, (f'Expected a 3 dimensional vector position,'
+                                    f' got: {new_position} of type: '
+                                    f'{type(new_position)}.')
+    length = len(origin_matrix)
+    assert length == 16, f'Expected a 16 components matrix, got: {length}.'
+
+    output_matrix = list(origin_matrix)
+    output_matrix[12:15] = new_position
+
+    length = len(output_matrix)
+    assert length == 16, f'Invalid output_matrix size: {length}.'
+    return output_matrix
+
+
+def get_matrix_from_position(position, base_matrix=tuple(MAYA_IDENTITY)):
+    if not len(position) == 3:
+        raise ValueError(f'Expected a 3 dimensional vector position, got: '
+                         f'{position} of type: {type(position)}.')
+    matrix = list(base_matrix)
+    matrix[12:15] = position
+    length = len(matrix)
+    if length != 16:
+        raise RuntimeError(f'matrix had invalid size {length}')
+    return matrix

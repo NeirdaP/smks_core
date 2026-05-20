@@ -22,7 +22,8 @@ from smks_core.src.pipe import (DataType, retrieve_task_type_from_pipe,
 from .plugins import load_plugin
 from .nodes.attributes.utils import set_attribute
 from .nodes.dag.create_items import create_system_grp
-from .nodes.dag.hierarchy import parent_dag_nodes, get_parent
+from .nodes.dag.hierarchy import get_parent
+from .nodes.transform_utils import parent_dag_nodes
 
 
 def import_file(file_path, namespace='default_import_namespace'):

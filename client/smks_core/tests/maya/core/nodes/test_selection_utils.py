@@ -11,7 +11,7 @@ from smks_core.src.maya.core.nodes.selection_utils import (
     get_selected_transforms_of_shape_type, get_selected_items)
 
 
-def test_get_selected_transforms_of_shape_type(maya_scene):
+def test_get_selected_transforms_of_shape_type(maya_test_scene):
 
 
     cube, cube_node = cmds.polyCube()
@@ -33,7 +33,7 @@ def test_get_selected_transforms_of_shape_type(maya_scene):
     (cmds.polyCube, "e", [1, 3, 5], MayaShapeType.MESH),
     (cmds.circle, "cv", [1, 2, 5, 7], MayaShapeType.NURBS_CURVE)
 ])
-def test_get_selected_items_returns_selected_vertices(maya_scene, settings):
+def test_get_selected_items_returns_selected_vertices(maya_test_scene, settings):
     func, component_suffix, indices, item_type= settings
     test_transform = "test_transform"
     transform, make_node = func(name=test_transform)  # run cmds function

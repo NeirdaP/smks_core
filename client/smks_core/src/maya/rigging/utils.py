@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from smks_core.src.maya.core.nodes.dag.transforms.utils import \
+    get_world_position
+
 """Rig Tools Module."""
 
 import pymel.core as pm
@@ -23,9 +26,6 @@ from smks_core.src.maya.naming_conventions.maya_naming_convention import (
 # Core - Maya - Nodes
 
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-
-from smks_core.src.maya.core.nodes.xforms.utils import get_world_position
-
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 
 

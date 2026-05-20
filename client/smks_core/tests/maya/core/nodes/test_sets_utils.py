@@ -3,7 +3,7 @@ from maya import cmds
 from smks_core.src.maya.core.nodes.sets_utils import get_flat_set_members
 
 
-def test_get_flat_set_members(maya_scene):
+def test_get_flat_set_members(maya_test_scene):
     transform_a = cmds.createNode("transform", n="transform_a")
     set_a = cmds.sets(transform_a, n="set_a")
 

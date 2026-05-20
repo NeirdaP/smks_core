@@ -17,13 +17,12 @@ from .attributes.connection_utils import connect_attributes
 from .attributes.enums import MayaAttributeType
 from .attributes.utils import set_attribute
 from .constants import SCALE_FACTOR_DEFAULT_ATTR
+from .dag.constants import MAYA_IDENTITY
 from .dag.utils import break_connections
 from .dg.utils import dg_node
 from .builder_utils import create_controller
 from .dg import MayaDgType
-from .xforms import MAYA_IDENTITY
-from .xforms.utils import update_matrix_position, get_world_matrix
-
+from .transform_utils import get_world_matrix
 
 MAYA_IDENTITY = tuple(MAYA_IDENTITY)
 
