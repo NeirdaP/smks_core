@@ -209,6 +209,7 @@ from .nodes.shader_utils import get_shader_connections, get_assigned_shaders
 
 from .virtual_instances.utils import get_pymel_item
 from ...maya.core.nodes.constants import SCALE_FACTOR_DEFAULT_ATTR
+from ...maya.core.nodes.dag.transforms.utils import get_world_matrix
 
 MAYA_IDENTITY = tuple(MAYA_IDENTITY)
 
@@ -2294,29 +2295,29 @@ def rig_items(items: list,
 
     # return controllers
     for i, item in enumerate(items):
-        matrix = pm.xform(item, query=True, ws=True, matrix=True)
         scale_vector = get_item_scale_vector_from_scalar(item, scale=scale)
 
         # Define core_name
         item_name = item.nodeName()
         core_name = naming_convention.get_core_name(item_name)
 
+        # Get side from item's name through naming_convention -----------------
+        side = naming_convention.get_side_from_name(item_name)
+
         # Get controller's parent (usually Last controller) -------------------
         parent = get_controller_parent(item, controller_parents, parent,
                                        reparent)
 
-        # Get side from item's name through naming_convention -----------------
-        side = naming_convention.get_side_from_name(item_name)
-
         # Create controller ---------------------------------------------------
         result = create_controller(core_name=core_name,
-                                        matrix=matrix,
-                                        naming_convention=naming_convention,
-                                        parent=parent,
-                                        side=side, scale=scale_vector,
-                                        shape_direction=direction,
-                                        shape_preset=shape_preset,
-                                        transform_type=DEFAULT_TRANSFORM_TYPE)
+                                   matrix=get_world_matrix(str(item)),
+                                   naming_convention=naming_convention,
+                                   parent=parent,
+                                   side=side,
+                                   scale=scale_vector,
+                                   shape_direction=direction,
+                                   shape_preset=shape_preset,
+                                   transform_type=DEFAULT_TRANSFORM_TYPE)
         controller = result.transform
         controller_parents[item.name()] = controller
         # -----------------------------------------------------------------

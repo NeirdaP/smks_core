@@ -160,7 +160,7 @@ def connect_items(item: str, controller: str, tolerance: float=0.0001):
                 reset_item = True
     if reset_item:
         add_null(item)
-    connect_transform_attributes(controller, item, channels='trs')
+    connect_transform_attributes(controller, item, channels=["t", "r", "s"])
 
 
 def get_shapes_from_node_type(node: str) -> list[str]:

@@ -1,9 +1,11 @@
 from maya import cmds
 from maya.api import OpenMaya as om
 
+from smks_core.src.smks_utils.logging import LOGGER
 # Core - Utils
 from smks_core.src.smks_utils.maths import (Vector3, MIRROR_VECTOR,
-                                             get_mirror_local_position)
+                                            get_mirror_local_position,
+                                            compare_list_values)
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
@@ -16,7 +18,8 @@ from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
 def reset_local_transform(node: str) -> None:
     sel = om.MSelectionList()
     sel.add(node)
-    om.MFnTransform(sel.getDagPath(0)).setTransformation(om.MTransformationMatrix())
+    om.MFnTransform(sel.getDagPath(0)).setTransformation(
+            om.MTransformationMatrix())
 
 
 def set_transform_rotate_order(transform: str, rotate_order: RotateOrder):
@@ -48,6 +51,18 @@ def get_local_matrix(transform: str) -> list[float]:
     return cmds.xform(transform, q=True, ws=False, matrix=True)
 
 
+def check_parent_matrix_is_identity(transform: str) -> bool:
+    local_matrix = get_local_matrix(transform)
+    world_matrix = get_world_matrix(transform)
+    if not all(compare_list_values(local_matrix, world_matrix)):
+        LOGGER.error(f"{transform}'s local matrix does not match world "
+                     f"matrix:")
+        for i, (local, world) in enumerate(zip(local_matrix, world_matrix)):
+            LOGGER.error(f"{[i]} {local} - {world}")
+        return False
+    return True
+
+
 def set_world_matrix(transform_name: str, matrix: list[float]):
     """
     Args:
@@ -74,12 +89,6 @@ def get_all_transforms():
     :rtype: List
     """
     return cmds.ls(type='transform')
-
-
-def get_item_position(item):
-    if len(cmds.ls(item, fl=True)) != 1:
-        raise RuntimeError('Please provide only a single item')
-    return cmds.xform(item, q=True, ws=True, t=True)
 
 
 def get_distance_between_items(item_a: str, item_b: str):
@@ -139,11 +148,13 @@ def reset_xform(maya_transform: str, t=True, r=True, s=True):
 
 
 def set_transform_rotate_orders_display(transform: str):
-    cmds.setAttr(f'{transform}.{RO_ATTR}', k=False, cb=True, lock=False)
+    cmds.setAttr(f'{transform}.{RO_ATTR}', k=False, cb=True,
+                 lock=False)
 
 
 def set_transform_visibility_display(transform: str):
-    cmds.setAttr(f'{transform}.{VISIBILITY_ATTR}', k=False, cb=True, lock=False)
+    cmds.setAttr(f'{transform}.{VISIBILITY_ATTR}', k=False, cb=True,
+                 lock=False)
 
 
 def set_rotate_orders_display(items: list[str] | tuple[str]):

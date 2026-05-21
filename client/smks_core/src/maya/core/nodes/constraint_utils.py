@@ -85,7 +85,9 @@ def matrix_constraint(leader: str,
 def drive_local_matrix(leader: str, follower: str):
     connect_attributes(f"{leader}.matrix",
                        f"{follower}.offsetParentMatrix")
+    reset_local_transform(follower)
 
 def drive_world_matrix(leader: str, follower: str):
     connect_attributes(f"{leader}.worldMatrix",
                        f"{follower}.offsetParentMatrix")
+    reset_local_transform(follower)
