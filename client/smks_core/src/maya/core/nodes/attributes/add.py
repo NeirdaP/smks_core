@@ -176,6 +176,10 @@ class AttrDefinition(TypedDict, total=False):
     lock: bool
 
 
+def _apply_channel_box(main_attr, channel_box, keyable):
+    cmds.setAttr(main_attr, channelBox=channel_box, keyable=keyable)
+
+
 def add_attr(maya_node: str,
              attr_type: AttributeType,
              ln: str,
@@ -263,6 +267,7 @@ def add_attr(maya_node: str,
     main_attr = attr_names[0]
 
     _apply_default_values(main_attr, resolved_dvs)
+    _apply_channel_box(main_attr, channel_box, keyable)
     _apply_lock_state(attr_names,
                       attr_type is CustomMayaAttributeType.SEPARATOR or lock)
 
