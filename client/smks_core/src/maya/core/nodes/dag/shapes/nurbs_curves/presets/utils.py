@@ -69,7 +69,7 @@ def _generate_enum_from_shape_presets():
     enum_code = _generate_enum_code(shape_names)
     with open(ENUM_OUTPUT, "w") as f:
         f.write(enum_code)
-    print(f"✅ Generated Enum with {len(shape_names)} shapes in {ENUM_OUTPUT}")
+    print(f"[+] Generated Enum with {len(shape_names)} shapes in {ENUM_OUTPUT}")
 
 
 def _generate_enum_code(shape_names):
@@ -101,7 +101,7 @@ def _add_shape_definition(shape_name: str,
                           override=False):
     shape_file = Path(SHAPE_PRESETS_DIRECTORY, f'{shape_name.lower()}.json')
     write_json_file(curve_script, shape_file)
-    print(f"✅ Generated json file with {len(shape_name)} shapes at: "
+    print(f"[+] Generated json file with {len(shape_name)} shapes at: "
           f"{shape_file}")
 
 def _is_available_shape_name(shape_name) -> bool:

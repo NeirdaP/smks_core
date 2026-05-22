@@ -10,5 +10,5 @@ def split_data_file():
     for shape_name, shape_definition in shape_data_dict.items():
         shape_file = Path(SHAPES_FOLDER, f'{shape_name.lower()}.json')
         write_json_file(shape_definition, shape_file)
-        print(f"✅ Generated json file with {len(shape_name)} shapes at: "
+        print(f"[+] Generated json file with {len(shape_name)} shapes at: "
               f"{shape_file}")

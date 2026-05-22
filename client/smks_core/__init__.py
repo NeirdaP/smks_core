@@ -14,7 +14,7 @@ try:
     from .src.pymel import pymel_builder  # Pymel dependant
 
 except ModuleNotFoundError as e:
-    print(f"⚠️ smks_core initialisation encountered an error: {e}")
+    print(f"[!] smks_core initialisation encountered an error: {e}")
     maya_builder = None
     pymel_builder = None
 
