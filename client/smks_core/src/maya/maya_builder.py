@@ -21,7 +21,8 @@ from .core.nodes.dag.hierarchy import parent_maya_nodes
 from .core.nodes.dag.shapes.tools import mirror_nurbs_curve
 from .core.nodes.dag.transforms.utils import (
     set_transform_rotate_orders_display, set_transform_visibility_display,
-    set_world_matrix, set_world_position)
+    set_world_matrix, set_world_position, set_offset_parent_matrix,
+    reset_local_transform)
 from .core.nodes.dg.deformers.skin_clusters.utils import (
     set_curve_skin_weights_by_index)
 from .core.nodes.hierarchy_utils import parent_locked_transforms
@@ -53,12 +54,14 @@ __all__ = ["add_model_attribute",
            "parent_maya_nodes",
            "parent_dag_nodes",
            "restore_attribute_lock_state",
+           "reset_local_transform",
            "resolve_shape_name",
            "set_anim_color",
            "set_attribute",
            "set_attr_value_and_dv",
            "set_curve_skin_weights_by_index",
            "set_joint_radius",
+           "set_offset_parent_matrix",
            "set_transform_rotate_orders_display",
            "set_transform_visibility_display",
            "set_world_matrix",

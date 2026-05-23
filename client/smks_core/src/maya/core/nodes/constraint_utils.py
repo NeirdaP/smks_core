@@ -8,6 +8,7 @@ from smks_core.src.smks_utils.python import as_list
 from .attributes import set_attribute
 from .attributes.connection_utils import connect_attributes
 from .dag.transforms.enums import MayaXform
+from .dag.transforms.joint_utils import reset_joint_orient
 from .dag.transforms.utils import reset_local_transform
 from .dg import MayaDgType
 from .dg.matrix_nodes import create_matrix_nodes
@@ -83,7 +84,7 @@ def matrix_constraint(leader: str,
 
 
 def drive_local_matrix(leader: str, follower: str):
-    connect_attributes(f"{leader}.matrix",
+    connect_attributes(f"{leader}.dagLocalMatrix",
                        f"{follower}.offsetParentMatrix")
     reset_local_transform(follower)
 
@@ -91,3 +92,4 @@ def drive_world_matrix(leader: str, follower: str):
     connect_attributes(f"{leader}.worldMatrix",
                        f"{follower}.offsetParentMatrix")
     reset_local_transform(follower)
+    reset_joint_orient(follower)

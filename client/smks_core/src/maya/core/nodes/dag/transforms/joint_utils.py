@@ -1,13 +1,22 @@
+# Maya
 from maya import cmds
+from maya.api import OpenMaya as om
 
-from smks_core.src.maya.core.decorators import undoable
 # Core - Utils
 from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.maths.enums import Axes3D
 
+# Core - Maya
+from smks_core.src.maya.core.decorators import undoable
+
 # Local Imports
 from .enums import JointDisplayModes, LimbType
+
+
+# Maya Scene (getters)
+def is_joint(dag_path) -> bool:
+    return dag_path.hasFn(om.MFn.kJoint)
 
 
 def get_joint_radius(joint_name: str) -> float:
@@ -29,6 +38,16 @@ def get_joint_type_index(type_name: str) -> int:
         index within range(30)
     """
     return LimbType[type_name.upper()].value
+
+
+# Maya Builder (setters / creators)
+def reset_joint_orient(node: str) -> None:
+    sel = om.MSelectionList()
+    sel.add(node)
+    dag = sel.getDagPath(0)
+    if not is_joint(dag):
+        return
+    om.MFnIkJoint(dag).setOrientation(om.MQuaternion())
 
 
 def set_joint_draw_style(joint: str, draw_style: JointDisplayModes):

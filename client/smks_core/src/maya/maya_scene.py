@@ -20,11 +20,13 @@ from .core.nodes.selection_utils import get_selected_deformables
 from .core.nodes.transform_utils import (check_item_matrix,
                                          get_world_matrix,
                                          check_matrices_are_identical)
+from .core.utils import get_closest_axis
 from .rigging.script_curve import get_curve_dict_from_transforms
 
 __all__ = ["attribute_exists",
            "check_parent_matrix_is_identity",
            "get_anims_controllers",
+           "get_closest_axis",
            "get_curve_dict_from_transforms",
            "get_dimensions_from_transforms",
            "get_hierarchy_depth",

@@ -1,6 +1,7 @@
 from maya import cmds
 from maya.api import OpenMaya as om
 
+from smks_core.src.maya.core.nodes.attributes import set_attribute
 from smks_core.src.smks_utils.logging import LOGGER
 # Core - Utils
 from smks_core.src.smks_utils.maths import (Vector3, MIRROR_VECTOR,
@@ -70,6 +71,15 @@ def set_world_matrix(transform_name: str, matrix: list[float]):
         matrix: list of 16 floats that represents a matrix.
     """
     cmds.xform(transform_name, ws=True, matrix=matrix)
+
+
+def set_offset_parent_matrix(transform_name: str, matrix: list[float]):
+    """
+    Args:
+        transform_name: name of the transform node to apply the matrix to.
+        matrix: list of 16 floats that represents a matrix.
+    """
+    set_attribute(transform_name, "offsetParentMatrix", matrix)
 
 
 def set_world_position(transform_name: str, position: Vector3):
