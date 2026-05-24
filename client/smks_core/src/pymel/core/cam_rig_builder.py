@@ -23,8 +23,9 @@ from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.core.nodes.dag.object_sets import add_items_to_object_set
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.dag.object_sets import (
+    add_items_to_object_set)
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
@@ -276,7 +277,7 @@ class CamRigBuilder:
                     transform_type=self.transform_type)
             anim_name = str(anim)
             color = get_rgb_code_from_name(color_name)
-            set_color(anim_name, color)
+            set_dag_nod_shape_color(anim_name, color)
             anims.append(anim)
         self._aim_anim = anims[0]
         self._up_anim = anims[1]
@@ -487,7 +488,7 @@ class CamRigBuilder:
 
             anim_name = str(anim)
             color = get_rgb_code_from_name(color_name)
-            set_color(anim_name, color)
+            set_dag_nod_shape_color(anim_name, color)
             if anims:
                 LOGGER.debug(f'{SPACE * 2}Parenting {anim} to {anims[-1]}...')
                 anim = pm.parent(anim, anims[-1])[0]

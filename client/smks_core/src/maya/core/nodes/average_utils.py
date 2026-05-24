@@ -5,7 +5,7 @@ import maya.cmds
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 
 AXES = ('X', 'Y', 'Z')
 COLORS = ('R', 'G', 'B')
@@ -173,7 +173,7 @@ def create_rotation_limit_lines(system, avg_null, as_joints=False):
 
         logger.info(f'line: {line}')
         logger.info(f'color: {color}')
-        set_color(line, color)
+        set_dag_nod_shape_color(line, color)
         maya.cmds.parent(line, avg_null, r=True)
         limit_lines.append(line)
 

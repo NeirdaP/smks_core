@@ -15,7 +15,7 @@ from smks_core.src.maya.naming_conventions.constants import (
 
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.constraints.utils import remove_constraints
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 from smks_core.src.pymel.core.utils import (create_controller,
                                             get_dimensions)
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node
@@ -132,7 +132,7 @@ def create_body_squash(geometries):
                                         remove_list=[])
     pm.xform(body_squash_handle, ws=True, t=[0, 0, 0])
     pm.parent(body_squash_handle, squash_anim)
-    set_color(squash_anim, 'orange')
+    set_dag_nod_shape_color(squash_anim, 'orange')
     LOGGER.info('body_squash_handle: {}'.format(body_squash_handle))
 
     body_squash = get_deformer_from_handle(body_squash_handle)

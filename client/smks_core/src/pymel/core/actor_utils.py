@@ -9,7 +9,7 @@ from smks_core.src.pipe.kabaret.burrow.assets import get_asset, get_asset_name
 # Core - Maya
 from smks_core.src.maya.core.constants import DEFAULT_SIZE
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 
 from ...maya.core.decorators import undoable
@@ -93,7 +93,7 @@ def actorize(items,
 
         # Set controller color
         color = ctrl_dict.get('color', DEFAULT_COLOR)
-        set_color(anim, color)
+        set_dag_nod_shape_color(anim, color)
 
         anim = pm.PyNode(anim)
         if anims:

@@ -1,7 +1,7 @@
 from maya import cmds
 import pymel.core as pm
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 
 
 def create_item(item_type=None, name='', transform_reference=None,
@@ -46,7 +46,7 @@ def create_snapped_locators(add_frame=True):
                 name='{}{}_loc'.format(transform, current_frame),
                 transform_reference=transform,
                 parent=None)
-            set_color(locator, 'yellow')
+            set_dag_nod_shape_color(locator, 'yellow')
             locators.append(locator)
     plural = False
     amount = len(locators)

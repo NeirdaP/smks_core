@@ -44,7 +44,7 @@ from .dg import MayaDgType
 from .enums import MayaNode
 from .rigging_enums import RigDagType
 from .type_utils import get_transform_type
-from .utils import set_color
+from .utils import set_dag_nod_shape_color
 from .validator_utils import get_valid_transform_type, get_valid_shape_type
 from .attributes.enums import RotateOrder
 from .transform_utils import get_world_matrix
@@ -377,9 +377,9 @@ def create_curve_shape(shape_dict: dict,
     shape = shapes[0]
 
     if override_color:
-        set_color(shape, override_color)
+        set_dag_nod_shape_color(shape, override_color)
     if override_color_rgb:
-        set_color(shape, Color(*override_color_rgb))
+        set_dag_nod_shape_color(shape, Color(*override_color_rgb))
     if always_on_top:
         # cmds.setAttr(f'{shape}.alwaysDrawOnTop', always_on_top)
         set_draw_on_top(shape, always_on_top)

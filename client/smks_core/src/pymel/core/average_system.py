@@ -5,7 +5,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import AXES, get_sign
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 from smks_core.src.maya.core.nodes.naming.utils import get_base_name
 from smks_core.src.maya.core.nodes.average_utils import (COLORS,
                                                          create_item_from_ref_item,
@@ -372,7 +372,7 @@ class AverageSystem:
                 n=f'{self.base_name}_avg_center_skin')[0]
         maya.cmds.parentConstraint(self.base_jnt, self.center_jnt)
         maya.cmds.scaleConstraint(self.base_jnt, self.center_jnt)
-        set_color(self.center_jnt, 'yellow')
+        set_dag_nod_shape_color(self.center_jnt, 'yellow')
         logger.debug(f'self.center_jnt: {self.center_jnt}')
 
         maya.cmds.parent(self.center_jnt, self.avg_null)
@@ -416,7 +416,7 @@ class AverageSystem:
                 maya.cmds.setAttr(
                     '{}.localScale{}'.format(dir_default_loc_shape, axis),
                     default_offset / 8)
-            set_color(dir_default_loc, 'light blue')
+            set_dag_nod_shape_color(dir_default_loc, 'light blue')
 
             maya.cmds.parent(dir_default_loc, self.orient_offset_loc, r=True)
             # offset = default_offset * self.axis_sign * sign
@@ -540,7 +540,7 @@ class AverageSystem:
                         '{}.localScale{}'.format(limit_loc_shape, axis),
                         (default_offset / 12))
                 if limit == 'min':
-                    set_color(limit_loc, 'green')
+                    set_dag_nod_shape_color(limit_loc, 'green')
                     maya.cmds.connectAttr(
                         limit_loc_switch_out_attr,
                         '.'.join((direction_setRange, 'minZ')))
@@ -549,7 +549,7 @@ class AverageSystem:
                     elif direction == 'negative':
                         self.negative_min_loc = limit_loc
                 elif limit == 'max':
-                    set_color(limit_loc, 'red')
+                    set_dag_nod_shape_color(limit_loc, 'red')
                     maya.cmds.connectAttr(limit_loc_switch_out_attr,
                                           f'{direction_setRange}.maxX')
                     if direction == 'positive':

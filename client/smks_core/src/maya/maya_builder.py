@@ -29,7 +29,7 @@ from .core.nodes.hierarchy_utils import parent_locked_transforms
 from .core.nodes.naming.utils import resolve_shape_name
 from .core.nodes.scene_utils import ensure_node_exists, ensure_no_cycles
 from .core.nodes.transform_utils import parent_dag_nodes
-from .core.nodes.utils import set_anim_color
+from .core.nodes.utils import set_dag_nod_shape_color
 from .core.nodes.dag.transforms.local_rotation_axes import show_local_axes
 
 __all__ = ["add_model_attribute",
@@ -56,9 +56,9 @@ __all__ = ["add_model_attribute",
            "restore_attribute_lock_state",
            "reset_local_transform",
            "resolve_shape_name",
-           "set_anim_color",
            "set_attribute",
            "set_attr_value_and_dv",
+           "set_dag_nod_shape_color",
            "set_curve_skin_weights_by_index",
            "set_joint_radius",
            "set_offset_parent_matrix",

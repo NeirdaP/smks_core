@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 # Core - Maya
 from ...maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from ...maya.core.nodes.constraints.utils import remove_constraints
@@ -56,7 +56,7 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
     root_guide = guides[items[0]]
     tip_guide = guides[items[-1]]
     segments_amount = len(items) - 1
-    set_color(guide, 'light blue')
+    set_dag_nod_shape_color(guide, 'light blue')
     pt_const = pm.pointConstraint(root_guide, tip_guide, guide, mo=False)[0]
     LOGGER.info('{}pt_const: {}'.format(SPACE * 3, pt_const))
 
@@ -186,12 +186,12 @@ def guide_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0), radius=1.0,
         null = pm.createNode('transform', n=f'{item}_guide_null')
         guide, guide_sphere_node = pm.sphere(r=radius, n=f'{item}_guide')
         guide = pm.parent(guide, null)[0]
-        set_color(guide, 'green')
+        set_dag_nod_shape_color(guide, 'green')
         if i == 0:
             guide_up, guide_up_sphere_node = pm.sphere(r=radius * 0.25,
                                                        n=f'{item}_guide_up')
             guide_up = pm.parent(guide_up, guide)[0]
-            set_color(guide_up, 'orange')
+            set_dag_nod_shape_color(guide_up, 'orange')
             up_offset = [_ * length for _ in up_axis]
             pm.setAttr('{}.t'.format(guide_up), *up_offset)
             # Share the same up for entire limbs

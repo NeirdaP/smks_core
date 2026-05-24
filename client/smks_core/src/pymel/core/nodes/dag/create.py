@@ -12,7 +12,7 @@ from smks_core.src.smks_utils.maths import Vector3
 # Core - Maya
 from smks_core.src.maya.core.nodes.dag.shapes.color_utils import (
     set_color_index)
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 
 from smks_core.src.maya.core.nodes.dag.constants import DEFAULT_SCALE
@@ -68,7 +68,7 @@ def create_axes_locator_shape(transform: Transform | str,
             name_shape_name = f'{new_shape}'
             # color = color_dict.get(axis)
             color = AxisColor[axis.upper()].value
-            set_color(name_shape_name, color)
+            set_dag_nod_shape_color(name_shape_name, color)
         new_shapes.append(new_shape)
 
     result = BuiltPymelDagNode(transform=transform, shapes=new_shapes)

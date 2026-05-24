@@ -5,7 +5,7 @@ from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.pymel.core.nodes.attributes.utils import (
     connect_attributes, get_output_connections)
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import \
     ShapePreset
 from smks_core.src.pymel.core.nodes.dg.utils import create_add_double_linear
@@ -166,7 +166,7 @@ def create_prop_anim(side='center'):
                                          shape_preset='Sphere', side=side)
     prop_anim = create_controller(core_name=PROP_CORE_NAME,
                                   shape_preset=ShapePreset.CUBE, side=side)
-    set_color(prop_anim, 'green')
+    set_dag_nod_shape_color(prop_anim, 'green')
     pm.parent(prop_offset_anim, prop_anim)
     controller_null = add_null(prop_anim)
     LOGGER.debug('Added controller_null: {}'.format(controller_null))

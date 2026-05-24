@@ -26,7 +26,7 @@ from smks_core.src.maya.core.nodes.dag.shapes.convert_geometries import (
     convert_nurbs_to_poly)
 from smks_core.src.maya.core.nodes.exceptions import MayaNodeNameError
 from smks_core.src.maya.core.nodes.type_utils import (get_shape_type)
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 
 from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
 from smks_core.src.maya.core.nodes.attributes.utils import set_joint_radius
@@ -391,7 +391,7 @@ def create_controller_shape(transform: Transform,
             always_on_top=ALWAYS_DRAW_ON_TOP,
             line_width=CONTROLLER_WIDTH)
     for shape in pymel_dag_node.shape_names:
-        set_color(shape, color)
+        set_dag_nod_shape_color(shape, color)
     return pymel_dag_node.shapes
 
 
@@ -477,7 +477,7 @@ def build_joint_shape(joint: Joint,
 
     if not dry:
         for shape in result.shape_names:
-            set_color(shape, color)
+            set_dag_nod_shape_color(shape, color)
     return result
 
 def build_poly_msh_from_surface(nurbs_surface: str, name: str,

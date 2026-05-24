@@ -5,7 +5,7 @@ from qtpy.QtWidgets import QPushButton
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.selection import get_selected_items
@@ -24,6 +24,6 @@ class ColorButton(QPushButton):
         selected_items = get_selected_items()
         if selected_items:
             for item in selected_items:
-                set_color(item, self.color_name)
+                set_dag_nod_shape_color(item, self.color_name)
         select_items([])
         self.dialog.accept()

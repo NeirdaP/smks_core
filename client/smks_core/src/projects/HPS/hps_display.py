@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.core.decorators import undoable
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 from smks_core.src.maya.rigging.constants import DEFAULT_COLOR, COLORS
 
 # Core - Projects
@@ -31,7 +31,7 @@ def set_auto_color(items):
         LOGGER.debug("{}Getting corresponding color...".format(SPACE * 2))
         color = COLORS.get(side, DEFAULT_COLOR)
         LOGGER.debug("{}Setting color: '{}'".format(SPACE * 3, color))
-        set_color(item, color)
+        set_dag_nod_shape_color(item, color)
 
 
 def add_to_display_layer(items, layer_name, color_index=None):

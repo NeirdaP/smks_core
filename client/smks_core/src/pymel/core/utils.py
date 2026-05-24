@@ -89,7 +89,7 @@ from smks_core.src.maya.core.nodes.dag.shapes.utils import (
     get_shape_scale, delete_shapes_from_transform, get_shape_color,
     get_line_width, get_locator_scale_attributes)
 from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
-from smks_core.src.maya.core.nodes.utils import (connect_items, set_color,
+from smks_core.src.maya.core.nodes.utils import (connect_items, set_dag_nod_shape_color,
                                                  conform_shape_names)
 from smks_core.src.maya.core.nodes.dg.deformers.blendshape_utils import (
     get_weight_names_from_blendshape_node,
@@ -2443,7 +2443,7 @@ def create_snapped_controller():
             controller = result.transform
 
             pm.parent(controller, locator, relative=True)
-            set_color(controller, PrefColor.LIGHT_BLUE.value)
+            set_dag_nod_shape_color(controller, PrefColor.LIGHT_BLUE.value)
     return locators
 
 
@@ -2485,7 +2485,7 @@ def set_auto_color(items):
         LOGGER.debug(f"{SPACE * 2}Getting corresponding color...")
         color = COLORS.get(side, DEFAULT_COLOR)
         LOGGER.debug(f"{SPACE * 3}Setting color: '{color}'")
-        set_color(str(item), color)
+        set_dag_nod_shape_color(str(item), color)
 
 
 def create_auto_up(item, auto_up_axis=(0, 1, 0),

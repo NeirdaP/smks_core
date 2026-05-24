@@ -197,7 +197,7 @@ def get_connected_constraints(transform: str):
     return list(set(incoming_constraints))
 
 
-def set_color(item: str, color: int | Color):
+def set_dag_nod_shape_color(item: str, color: int | Color):
     color_targets = get_shapes_from_node_type(item)
     for target in color_targets:
         target_name = target
@@ -210,16 +210,10 @@ def set_color(item: str, color: int | Color):
                              f'got: {color} of type: {type(color)}')
 
 
-def set_anim_color(item: str, color: Color):
-    check_color_format(color)
-    for shape in get_shapes_from_node_type(item):
-        set_color_rgb(shape, color)
-
-
 def set_transforms_shapes_color(transforms: list[str], color: Color):
     for transform in transforms:
         try:
-            set_color(transform, color)
+            set_dag_nod_shape_color(transform, color)
         except NoShapeError as e:
             LOGGER.warning(f"Could not set {transform=}'s color: {e}")
 
@@ -227,10 +221,11 @@ def set_transforms_shapes_color(transforms: list[str], color: Color):
 def set_shapes_color_on_selected_transforms(color):
     transforms = get_selected_transforms()
     for transform in transforms:
-        set_color(transform, color)
+        set_dag_nod_shape_color(transform, color)
 
 
 def set_color_rgb(node: str, color: Color):
+    check_color_format(color)
     cmds.setAttr(f'{node}.overrideEnabled', 1)
     cmds.setAttr(f'{node}.overrideRGBColors', True)
     cmds.setAttr(f'{node}.overrideColorRGB', *color.as_float)

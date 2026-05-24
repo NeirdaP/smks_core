@@ -23,7 +23,7 @@ from smks_core.src.maya.core.nodes.create import (get_shapes_from_transform,
                                                   parent_shapes_to_transform,
                                                   delete_tmp_transform)
 from smks_core.src.maya.core.nodes.naming.utils import resolve_shape_name
-from smks_core.src.maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 
 
 # Core - Maya - Nodes
@@ -357,9 +357,9 @@ def create_curve_shape(shape_dict: dict,
     shape = shapes[0]
 
     if override_color:
-        set_color(shape, override_color)
+        set_dag_nod_shape_color(shape, override_color)
     if override_color_rgb:
-        set_color(shape, Color(*override_color_rgb))
+        set_dag_nod_shape_color(shape, Color(*override_color_rgb))
     if always_on_top:
         cmds.setAttr(f'{shape}.alwaysDrawOnTop', always_on_top)
     if line_width is not None:
