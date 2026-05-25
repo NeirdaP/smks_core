@@ -26,8 +26,9 @@ from .core.nodes.dag.dag_node_utils import (create_joint,
                                             build_group,
                                             dag_node)
 from .core.nodes.dag.xforms.joints import get_radius
-from .core.nodes.dag.xforms.utils import get_projected_position
+from .core.nodes.dag.xforms.utils import get_projected_position, set_limits
 from .core.nodes.dg.skin_clusters import update_dest_skin_cluster
+from .core.nodes.dg.utils import add_target_to_blend_matrix_node
 from .core.nodes.skin_cluster_utils import skin_geometry
 from .core.nodes.utils import build_multiply_divide_node, build_node
 from .core.utils import (create_guide, create_controller,
@@ -35,10 +36,11 @@ from .core.utils import (create_guide, create_controller,
                          get_items_bounding_box, add_constraint_switch,
                          assign_lambert, copy_skin,
                          create_plane_from_items_bounding_box,
-                         create_skin_cluster)
+                         create_skin_cluster, set_auto_color)
 
 __all__ = ["add_attr",
            "add_input_blendshape",
+           "add_target_to_blend_matrix_node",
            "add_model_attribute",
            "aim_constraint",
            "add_constraint_switch",
@@ -80,6 +82,8 @@ __all__ = ["add_attr",
            "revolve_around_curve",
            "scale_constraint",
            "set_default_value",
+           "set_auto_color",
+           "set_limits",
            "skin_geometry",
            "update_dest_skin_cluster",
            ]

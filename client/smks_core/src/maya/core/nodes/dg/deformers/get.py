@@ -50,11 +50,10 @@ def get_connected_deformers(item='', deformer_type='') -> list:
     return searched_items
 
 
-def check_skinnable_geometries(transforms):
+def check_skinnable_geometries(transforms: list[str]):
     for transform in transforms:
-        shapes = pm.listRelatives(transform, s=True)
-        no_intermediate_shapes = pm.listRelatives(transform, s=True,
-                                                  ni=True)
+        shapes = cmds.listRelatives(transform, c=True, s=True)
+        no_intermediate_shapes = cmds.listRelatives(transform, s=True, ni=True)
         assert no_intermediate_shapes, (f'Expected noIntermediate shapes for '
                                         f'transform {transform}, got: '
                                         f'{no_intermediate_shapes}.')

@@ -88,7 +88,7 @@ class MayaColor(Enum):
 
 class RigMode(Enum):
     """Types of RigModes"""
-    PARENT_CONSTRAINT = 0
+    WORLD = 0
     LOCAL = 1
     HIERARCHY = 2
 

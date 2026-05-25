@@ -1,6 +1,7 @@
 from .core.defaults import (DEFAULT_FK_CONTROLLER, DEFAULT_AIM_AXIS,
                             MINIMUM_WIDTH)
 from .naming_conventions.constants import ANIMATION_CONTROLLERS_SET
+from .rigging.actor_config import ActorizeMode
 from .rigging.constants import (CONTROLLER_WIDTH, DEFAULT_FK_SHAPE_PRESET,
                                 DEFAULT_TRANSFORM_TYPE, ALWAYS_DRAW_ON_TOP)
 
@@ -13,4 +14,5 @@ __all__ = [
     "DEFAULT_FK_SHAPE_PRESET",
     "DEFAULT_TRANSFORM_TYPE",
     "MINIMUM_WIDTH",
+    "ActorizeMode",
 ]

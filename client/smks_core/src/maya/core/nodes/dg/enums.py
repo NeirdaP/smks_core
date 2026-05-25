@@ -83,3 +83,17 @@ class ShaderType(Enum):
     SURFACE_SHADER = 'surfaceShader'
     LAYERED_SHADER = 'layeredShader'
     RAMP_SHADER = 'rampShader'
+
+
+class MultiplyDivideOperation(Enum):
+    NO_OPERATION = 0
+    MULTIPLY = 1
+    DIVIDE = 2
+    POWER = 3
+
+
+class PlusMinusAverageOperation(Enum):
+    NO_OPERATION = 0
+    SUM = 1
+    SUBTRACT = 2
+    AVERAGE = 3

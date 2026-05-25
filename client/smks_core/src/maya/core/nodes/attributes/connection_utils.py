@@ -39,7 +39,7 @@ def split_attr(attr: str):
 
 def ensure_not_already_connected(source_attribute: str,
                                  destination_attribute: str):
-    existing_connections = get_connections(destination_attribute)
+    existing_connections = list_connections(destination_attribute)
     if existing_connections and source_attribute in existing_connections:
         message = (f'element {source_attribute} is already connected to '
                    f'{destination_attribute}. Skipping connection.')
@@ -105,8 +105,27 @@ def get_available_attr_from_multi(attr: str) -> str:
     return f'{node}.{multi_attr}[{index}]'
 
 
-def get_connections(attribute: str) -> list[str]:
-    return cmds.listConnections(attribute) or []
+def list_connections(attribute: str,
+                     connections: bool=False,
+                     destination: bool=True,
+                     exact_type: bool=True,
+                     full_node_name: bool=True,
+                     plugs: bool=False,
+                     shapes: bool=False,
+                     skip_conversion_nodes: bool=False,
+                     source: bool=True,
+                     node_type: str | None=None,
+                     ) -> list[str]:
+    return cmds.listConnections(attribute,
+                                connections=connections,
+                                destination=destination,
+                                exactType=exact_type,
+                                fullNodeName=full_node_name,
+                                plugs=plugs,
+                                shapes=shapes,
+                                skipConversionNodes=skip_conversion_nodes,
+                                source=source,
+                                type=node_type or '') or []
 
 
 def dependencies_of(objects, level=-1):
@@ -321,13 +340,10 @@ def connect_transform_attributes(leader: str, follower: str,
                                f'{follower}.{attr}')
 
 
-def connect_scales(pattern):
-    """Connect Scales on a pattern-based joints list. UNUSED?"""
-    joints = cmds.ls(pattern, sn=True)
-
-    LOGGER.info(f'joints ({len(joints)}):')
-    for jnt in joints:
-        connect_attributes('stretch_ratio_divide_md.outputX', f'{jnt}.scaleX')
+def connect_scales(leader: str, follower: str):
+    for axis in AXES:
+        attr = f"s{axis}"
+        connect_attributes(f"{leader}.{attr}",f"{follower}.{attr}")
 
 
 def get_plug_index(attribute: str):

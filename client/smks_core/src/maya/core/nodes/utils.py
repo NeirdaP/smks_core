@@ -25,7 +25,7 @@ from smks_core.src.maya.naming_conventions import compute_shape_name
 # Local Relative Imports
 from .attributes import (XFORM_ATTRIBUTES, lock_attributes,
                          connect_transform_attributes)
-from .attributes.connection_utils import get_connections
+from .attributes.connection_utils import list_connections
 from .attributes.constants import RO_ATTR
 from .attributes.lock_utils import (ensure_attrs_are_unlocked,
                                     restore_attrs_lock_state)
@@ -422,7 +422,7 @@ def _check_shapes(shapes: list[str]):
         ReferencedShadingError: if any shape is connected to a reference node.
     """
     for shape in shapes:
-        for connection in get_connections(f'{shape}.instObjGroups'):
+        for connection in list_connections(f'{shape}.instObjGroups'):
             LOGGER.info(f'{get_(1)}- {connection} ('
                         f'{cmds.objectType(connection)})')
             if cmds.objectType(connection) == 'reference':

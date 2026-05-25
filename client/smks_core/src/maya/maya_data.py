@@ -13,6 +13,8 @@ from .core.nodes.dg.deformers.skin_clusters.constants import (
 from .core.nodes.dg.deformers.skin_clusters.enums import (SurfaceAssociation,
                                                           InfluenceAssociation,
                                                           SkinClusterArg)
+from .core.nodes.dg.enums import (MultiplyDivideOperation,
+                                  PlusMinusAverageOperation)
 from .core.nodes.dg.operation_nodes import get_node_type_from_operation
 from .core.nodes.enums import MayaNode
 from .core.nodes.rigging_enums import RigDagType
@@ -20,6 +22,8 @@ from .naming_conventions import MayaNamingConvention
 
 __all__ = [
     "DEFAULT_SCALE",
+    "MultiplyDivideOperation",
+    "PlusMinusAverageOperation",
     "get_node_type_from_operation",
     "InfluenceAssociation",
     "MayaAttributeType",

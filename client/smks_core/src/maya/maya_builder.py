@@ -1,6 +1,7 @@
 # Local Imports
 from .core.nodes.attributes.add import add_separator
-from .core.nodes.attributes.connection_utils import connect_attributes
+from .core.nodes.attributes.connection_utils import (connect_attributes,
+                                                     connect_scales)
 from .core.nodes.attributes.lock_utils import (lock_xform_attributes,
                                                ensure_attribute_is_unlocked,
                                                restore_attribute_lock_state,
@@ -18,6 +19,7 @@ from .core.nodes.constraint_utils import drive_local_matrix, drive_world_matrix
 from .core.nodes.constraints.utils import (aim_constraint, point_constraint,
                                            parent_constraint)
 from .core.nodes.dag.hierarchy import parent_maya_nodes
+from .core.nodes.dag.shapes.color_utils import copy_color_settings
 from .core.nodes.dag.shapes.tools import mirror_nurbs_curve
 from .core.nodes.dag.transforms.utils import (
     set_transform_rotate_orders_display, set_transform_visibility_display,
@@ -35,11 +37,14 @@ from .core.nodes.dag.transforms.local_rotation_axes import show_local_axes
 __all__ = ["add_model_attribute",
            "add_separator",
            "aim_constraint",
+           "connect_scales",
            "drive_local_matrix",
            "point_constraint",
            "parent_constraint",
            "connect_attributes",
            "copy_attributes_values",
+           "copy_color_settings",
+           "copy_curve_shape",
            "drive_world_matrix",
            "ensure_no_cycles",
            "ensure_attribute_exists",
@@ -69,3 +74,5 @@ __all__ = ["add_model_attribute",
            "show_local_axes",
            "store_reset_data_for_all_attributes",
            ]
+
+from .rigging.curve_tools import copy_curve_shape

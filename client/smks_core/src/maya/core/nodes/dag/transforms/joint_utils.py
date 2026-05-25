@@ -1,6 +1,7 @@
 # Maya
 from maya import cmds
 from maya.api import OpenMaya as om
+from maya.api import OpenMayaAnim as oma
 
 # Core - Utils
 from smks_core.src.smks_utils.linguistics import SideName
@@ -47,7 +48,7 @@ def reset_joint_orient(node: str) -> None:
     dag = sel.getDagPath(0)
     if not is_joint(dag):
         return
-    om.MFnIkJoint(dag).setOrientation(om.MQuaternion())
+    oma.MFnIkJoint(dag).setOrientation(om.MQuaternion())
 
 
 def set_joint_draw_style(joint: str, draw_style: JointDisplayModes):
