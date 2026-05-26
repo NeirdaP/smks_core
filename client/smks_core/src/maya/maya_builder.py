@@ -60,6 +60,7 @@ __all__ = ["add_model_attribute",
            "copy_color_settings",
            "copy_curve_shape",
            "drive_world_matrix",
+           "disconnect_inverse_scales",
            "ensure_no_cycles",
            "ensure_attribute_exists",
            "ensure_attribute_is_unlocked",
@@ -90,3 +91,5 @@ __all__ = ["add_model_attribute",
            "store_reset_data_for_all_attributes",
            "unlock_item_xforms",
            ]
+
+from ..pymel.core.nodes.dag.xforms.joints import disconnect_inverse_scales

@@ -2,6 +2,7 @@
 from .core.animation_utils import get_parent_anim
 from .core.attributes_utils import duplicate_attribute
 from .core.build_pymel_dag_node import BuiltPymelDagNode
+from .core.deformer_utils import add_non_linear
 from .core.nodes.attributes.utils import (add_model_attribute, hide_item,
                                           add_attr, create_switch_attribute,
                                           connect_attributes,
@@ -40,6 +41,7 @@ from .core.utils import (create_guide, create_controller,
 
 __all__ = ["add_attr",
            "add_input_blendshape",
+           "add_non_linear",
            "add_target_to_blend_matrix_node",
            "add_model_attribute",
            "aim_constraint",

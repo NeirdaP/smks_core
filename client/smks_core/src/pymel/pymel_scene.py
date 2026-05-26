@@ -7,10 +7,12 @@ from .core.nodes.dag.xforms.utils import (get_local_normalized_vector,
 from .core.nodes.dg.skin_clusters import get_skin_cluster_config_dict
 from .core.nodes.skin_cluster_utils import get_skin_cluster
 from .core.nodes.utils import check_attrs_dv
-from .core.utils import get_source_skin_cluster, get_item_bounding_box
+from .core.utils import (get_source_skin_cluster, get_item_bounding_box,
+                         get_dimensions)
 
 __all__ = [
     "check_attrs_dv",
+    "get_dimensions",
     "get_distance_between_items",
     "get_incoming_constraints",
     "get_xform_incoming_connection_nodes",
