@@ -1,4 +1,5 @@
 # Local Imports
+# Attributes
 from .core.nodes.attributes.add import add_separator
 from .core.nodes.attributes.connection_utils import (connect_attributes,
                                                      connect_scales)
@@ -14,25 +15,38 @@ from .core.nodes.attributes.utils import (copy_attributes_values,
                                           ensure_attribute_exists,
                                           set_attribute, set_attr_value_and_dv,
                                           store_reset_data_for_all_attributes,
-                                          set_joint_radius)
+                                          set_joint_radius,
+                                          hide_joint_radius_attribute)
+# Constraints
 from .core.nodes.constraint_utils import drive_local_matrix, drive_world_matrix
 from .core.nodes.constraints.utils import (aim_constraint, point_constraint,
                                            parent_constraint)
+# Dag
 from .core.nodes.dag.hierarchy import parent_maya_nodes
 from .core.nodes.dag.shapes.color_utils import copy_color_settings
 from .core.nodes.dag.shapes.tools import mirror_nurbs_curve
+from .core.nodes.dag.transforms.joint_utils import set_joint_draw_style
+from .core.nodes.dag.transforms.local_rotation_axes import show_local_axes
 from .core.nodes.dag.transforms.utils import (
     set_transform_rotate_orders_display, set_transform_visibility_display,
     set_world_matrix, set_world_position, set_offset_parent_matrix,
     reset_local_transform)
+# Dg
 from .core.nodes.dg.deformers.skin_clusters.utils import (
     set_curve_skin_weights_by_index)
+# Hierarchy
 from .core.nodes.hierarchy_utils import parent_locked_transforms
+# Naming
 from .core.nodes.naming.utils import resolve_shape_name
+# Scene
 from .core.nodes.scene_utils import ensure_node_exists, ensure_no_cycles
+# Transform
 from .core.nodes.transform_utils import parent_dag_nodes
+# Utils
 from .core.nodes.utils import set_dag_nod_shape_color
-from .core.nodes.dag.transforms.local_rotation_axes import show_local_axes
+
+# Rigging
+from .rigging.curve_tools import copy_curve_shape
 
 __all__ = ["add_model_attribute",
            "add_separator",
@@ -50,7 +64,7 @@ __all__ = ["add_model_attribute",
            "ensure_attribute_exists",
            "ensure_attribute_is_unlocked",
            "ensure_node_exists",
-           "unlock_item_xforms",
+           "hide_joint_radius_attribute",
            "lock_item_xforms",
            "lock_xform_attributes",
            "mirror_nurbs_curve",
@@ -66,6 +80,7 @@ __all__ = ["add_model_attribute",
            "set_dag_nod_shape_color",
            "set_curve_skin_weights_by_index",
            "set_joint_radius",
+           "set_joint_draw_style",
            "set_offset_parent_matrix",
            "set_transform_rotate_orders_display",
            "set_transform_visibility_display",
@@ -73,6 +88,5 @@ __all__ = ["add_model_attribute",
            "set_world_position",
            "show_local_axes",
            "store_reset_data_for_all_attributes",
+           "unlock_item_xforms",
            ]
-
-from .rigging.curve_tools import copy_curve_shape

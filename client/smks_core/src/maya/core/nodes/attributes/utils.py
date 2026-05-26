@@ -500,6 +500,11 @@ def set_joint_radius(maya_joint: str, radius_value: float):
     set_attribute(maya_joint, "radius", radius_value)
 
 
+def hide_joint_radius_attribute(maya_joint: str):
+    """Hide a joint's radius attribute from the channel box."""
+    cmds.setAttr(f"{maya_joint}.radius", cb=False)
+
+
 def set_attr_value_and_dv(attr_name: str, value: float):
     """
     Set both the attribute's value and its default value. Warning: Only

@@ -5,7 +5,7 @@ from .core.nodes.constraints.enums import WorldUpType
 from .core.nodes.dag.constants import MAYA_IDENTITY, DEFAULT_SCALE
 from .core.nodes.dag.shapes.enums import MayaShapeType
 from .core.nodes.dag.shapes.nurbs_curves.presets import ShapePreset
-from .core.nodes.dag.transforms.enums import MayaXform
+from .core.nodes.dag.transforms.enums import MayaXform, JointDisplayModes
 from .core.nodes.dg import MayaDgType, RigDgType
 from .core.nodes.dg.deformers.skin_clusters.config import MirrorTuple
 from .core.nodes.dg.deformers.skin_clusters.constants import (
@@ -26,6 +26,7 @@ __all__ = [
     "PlusMinusAverageOperation",
     "get_node_type_from_operation",
     "InfluenceAssociation",
+    "JointDisplayModes",
     "MayaAttributeType",
     "MayaColorName",
     "MayaDgType",
