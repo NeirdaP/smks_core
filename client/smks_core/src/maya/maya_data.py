@@ -1,6 +1,7 @@
 from .core.enums import MayaColorName, RigMode
 from .core.nodes.attributes import NewAttributeSettings
 from .core.nodes.attributes.enums import RotateOrder, MayaAttributeType
+from .core.nodes.constants import DEFAULT_NODES
 from .core.nodes.constraints.enums import WorldUpType
 from .core.nodes.dag.constants import MAYA_IDENTITY, DEFAULT_SCALE
 from .core.nodes.dag.shapes.enums import MayaShapeType
@@ -21,6 +22,7 @@ from .core.nodes.rigging_enums import RigDagType
 from .naming_conventions import MayaNamingConvention
 
 __all__ = [
+    "DEFAULT_NODES",
     "DEFAULT_SCALE",
     "MultiplyDivideOperation",
     "PlusMinusAverageOperation",
