@@ -4,6 +4,7 @@ from .core.nodes.attributes.connection_utils import list_connections
 from .core.nodes.attributes.utils import attribute_exists
 from .core.nodes.attributes_utils import get_vector3_scale_from_joint_radius
 from .core.nodes.dag.bounding_boxes import get_dimensions_from_transforms
+from .core.nodes.dag.colors.utils import extract_item_color
 from .core.nodes.dag.hierarchy import get_hierarchy_depth
 from .core.nodes.dag.shapes.utils import get_shapes
 from .core.nodes.dag.transforms.joint_utils import (get_joint_radius,
@@ -32,6 +33,7 @@ __all__ = ["attribute_exists",
            "check_matrices_are_identical",
            "check_parent_matrix_is_identity",
            "check_skinnable_geometries",
+           "extract_item_color",
            "get_anims_controllers",
            "get_closest_axis",
            "get_curve_dict_from_transforms",

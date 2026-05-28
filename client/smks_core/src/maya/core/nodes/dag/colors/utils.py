@@ -1,12 +1,12 @@
-from typing import Union
+from smks_core.src.smks_utils.colors import Color
+
+# Core - Maya
+from smks_core.src.maya.core.constants import MAYA_COLORS
 
 from pymel.core.nodetypes import Joint, Transform
 
-from smks_core.src.smks_utils.colors import Color
-from smks_core.src.maya.core.constants import MAYA_COLORS
 
-
-def extract_item_color(item: Union[Transform, Joint]):
+def extract_item_color(item: Transform | Joint):
     """
     Get the color name based on the shape's overrideColor of given item.
     Args:
