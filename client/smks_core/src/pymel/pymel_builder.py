@@ -6,7 +6,8 @@ from .core.deformer_utils import add_non_linear
 from .core.nodes.attributes.utils import (add_model_attribute, hide_item,
                                           add_attr, create_switch_attribute,
                                           connect_attributes,
-                                          set_default_value, add_separator)
+                                          set_default_value, add_separator,
+                                          hide_items, show_items)
 from .core.nodes.constraint_utils import matrix_constraint
 from .core.nodes.dag.blendshape_utils import add_input_blendshape
 from .core.nodes.dag.constraint_utils import (aim_constraint,
@@ -79,6 +80,7 @@ __all__ = ["add_attr",
            "get_parent_anim",
            "get_projected_position",
            "hide_item",
+           "hide_items",
            "matrix_constraint",
            "parent_constraint",
            "revolve_around_curve",
@@ -86,6 +88,7 @@ __all__ = ["add_attr",
            "set_default_value",
            "set_auto_color",
            "set_limits",
+           "show_items",
            "skin_geometry",
            "update_dest_skin_cluster",
            ]
