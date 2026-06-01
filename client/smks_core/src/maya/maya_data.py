@@ -1,5 +1,6 @@
 from .core.enums import MayaColorName, RigMode
 from .core.nodes.attributes import NewAttributeSettings
+from .core.nodes.attributes.attribute_types import MessageAttr
 from .core.nodes.attributes.enums import RotateOrder, MayaAttributeType
 from .core.nodes.constants import DEFAULT_NODES
 from .core.nodes.constraints.enums import WorldUpType
@@ -35,6 +36,7 @@ __all__ = [
     "MAYA_IDENTITY",
     "MayaNamingConvention",
     "MayaNode",
+    "MessageAttr",
     "MayaShapeType",
     "MayaXform",
     "MirrorTuple",

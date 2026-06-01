@@ -8,6 +8,7 @@ from .core.nodes.attributes.utils import (add_model_attribute, hide_item,
                                           connect_attributes,
                                           set_default_value, add_separator,
                                           hide_items, show_items)
+from .core.nodes.blendshape_utils import add_output_blendshape
 from .core.nodes.constraint_utils import matrix_constraint
 from .core.nodes.dag.blendshape_utils import add_input_blendshape
 from .core.nodes.dag.constraint_utils import (aim_constraint,
@@ -42,6 +43,7 @@ from .core.utils import (create_guide, create_controller,
 
 __all__ = ["add_attr",
            "add_input_blendshape",
+           "add_output_blendshape",
            "add_non_linear",
            "add_target_to_blend_matrix_node",
            "add_model_attribute",
