@@ -2,12 +2,15 @@
 # Attributes
 from .core.nodes.attributes.add import add_separator
 from .core.nodes.attributes.connection_utils import (connect_attributes,
-                                                     connect_scales)
+                                                     connect_scales,
+                                                     disconnect_potentially_locked_attrs)
 from .core.nodes.attributes.lock_utils import (lock_xform_attributes,
                                                ensure_attribute_is_unlocked,
                                                restore_attribute_lock_state,
                                                lock_item_xforms,
-                                               unlock_item_xforms)
+                                               unlock_item_xforms,
+                                               restore_attrs_lock_state,
+                                               ensure_attrs_are_unlocked)
 from .core.nodes.attributes.new_attribute_settings_utils import (
     normalize_attribute)
 from .core.nodes.attributes.utils import (copy_attributes_values,
@@ -36,6 +39,8 @@ from .core.nodes.dg.deformers.skin_clusters.utils import (
     set_curve_skin_weights_by_index)
 # Hierarchy
 from .core.nodes.hierarchy_utils import parent_locked_transforms
+from .core.nodes.lock_utils import (restore_node_lock_states,
+                                    ensure_nodes_are_unlocked)
 # Naming
 from .core.nodes.naming.utils import resolve_shape_name
 # Scene
@@ -61,10 +66,13 @@ __all__ = ["add_model_attribute",
            "copy_curve_shape",
            "drive_world_matrix",
            "disconnect_inverse_scales",
+           "disconnect_potentially_locked_attrs",
            "ensure_no_cycles",
            "ensure_attribute_exists",
            "ensure_attribute_is_unlocked",
            "ensure_node_exists",
+           "ensure_nodes_are_unlocked",
+           "ensure_attrs_are_unlocked",
            "hide_joint_radius_attribute",
            "lock_item_xforms",
            "lock_xform_attributes",
@@ -74,8 +82,10 @@ __all__ = ["add_model_attribute",
            "parent_maya_nodes",
            "parent_dag_nodes",
            "restore_attribute_lock_state",
+           "restore_node_lock_states",
            "reset_local_transform",
            "resolve_shape_name",
+           "restore_attrs_lock_state",
            "set_attribute",
            "set_attr_value_and_dv",
            "set_dag_nod_shape_color",

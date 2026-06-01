@@ -72,7 +72,5 @@ def test_offset_parent_matrix_connections_gives_same_result_as_constraints():
 
     follower = cmds.createNode("transform", n="test_follower")
     drive_world_matrix(leader, follower)
-    # assert all(compare_list_values(get_world_matrix(leader), test_matrix))
-    # assert all(compare_list_values(get_world_matrix(follower), test_matrix))
     assert all(compare_list_values(get_world_matrix(follower),
                                    get_world_matrix(leader)))

@@ -1,7 +1,11 @@
 from .core.maths_utils import (position_to_matrix, get_matrix_from_position,
                                get_lines_intersection_point)
-from .core.nodes.attributes.connection_utils import list_connections
+from .core.nodes.attributes.connection_utils import (
+    list_connections, get_output_connections_from_attribute,
+    get_input_connections_from_attribute)
 from .core.nodes.attributes.utils import attribute_exists
+from .core.nodes.attributes.validator_utils import (
+    ensure_expected_multi_state, check_attribute)
 from .core.nodes.attributes_utils import get_vector3_scale_from_joint_radius
 from .core.nodes.dag.bounding_boxes import get_dimensions_from_transforms
 from .core.nodes.dag.colors.utils import extract_item_color
@@ -29,10 +33,12 @@ from .core.utils import get_closest_axis
 from .rigging.script_curve import get_curve_dict_from_transforms
 
 __all__ = ["attribute_exists",
+           "check_attribute",
            "check_item_matrix",
            "check_matrices_are_identical",
            "check_parent_matrix_is_identity",
            "check_skinnable_geometries",
+           "ensure_expected_multi_state",
            "extract_item_color",
            "get_anims_controllers",
            "get_closest_axis",
@@ -45,6 +51,8 @@ __all__ = ["attribute_exists",
            "get_lines_intersection_point",
            "get_local_position",
            "get_matrix_from_position",
+           "get_input_connections_from_attribute",
+           "get_output_connections_from_attribute",
            "get_shapes",
            "get_short_name",
            "get_selected_deformables",
