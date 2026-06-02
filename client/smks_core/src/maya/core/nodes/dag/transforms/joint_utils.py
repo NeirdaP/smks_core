@@ -25,7 +25,7 @@ def get_joint_radius(joint_name: str) -> float:
 
 
 def get_joint_side(joint_name: str) -> SideName:
-    return cmds.getAttr(f"{joint_name}.side", asString=True)
+    return SideName[cmds.getAttr(f"{joint_name}.side", asString=True).upper()]
 
 
 def get_joint_type_index(type_name: str) -> int:
