@@ -385,3 +385,11 @@ def get_1d_coordinates(u: float, u_vector: Vector3) -> Vector3:
         Vector3: point along the line
     """
     return u_vector * u
+
+def get_position_along_vector(vector: Vector3,
+                              start_position: float,
+                              spacing: float,
+                              index: int):
+    """Set joint position along a line"""
+    offset = spacing * index  # offset from start position.
+    return get_1d_coordinates(start_position + offset, vector)

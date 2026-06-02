@@ -25,7 +25,7 @@ from .core.nodes.dg.deformers.get import check_skinnable_geometries
 from .core.nodes.dg.deformers.skin_clusters.utils import get_skin_cluster
 from .core.nodes.naming.utils import (get_short_name,
                                       remove_namespaces_from_maya_name)
-from .core.nodes.selection_utils import get_selected_deformables
+from .core.nodes.selection_utils import get_selected_deformables, select_nodes
 from .core.nodes.transform_utils import (check_item_matrix,
                                          get_world_matrix,
                                          check_matrices_are_identical)
@@ -66,4 +66,5 @@ __all__ = ["attribute_exists",
            "list_connections",
            "remove_namespaces_from_maya_name",
            "position_to_matrix",
+           "select_nodes",
            ]

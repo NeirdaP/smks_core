@@ -1,5 +1,6 @@
 from .core.defaults import (DEFAULT_FK_CONTROLLER, DEFAULT_AIM_AXIS,
                             MINIMUM_WIDTH)
+from .core.nodes.dag.shapes.nurbs_curves.presets.utils import get_shape_dicts
 from .core.nodes.dag.transforms.constants import MIN_RADIUS
 from .naming_conventions.constants import ANIMATION_CONTROLLERS_SET
 from .rigging.actor_config import ActorizeMode
@@ -17,4 +18,5 @@ __all__ = [
     "MINIMUM_WIDTH",
     "MIN_RADIUS",
     "ActorizeMode",
+    "get_shape_dicts",
 ]

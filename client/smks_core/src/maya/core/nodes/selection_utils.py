@@ -180,6 +180,12 @@ def get_selected_items(item_type: str | MayaNode | list[str | MayaNode],
         it.next()
 
     return result
+
+def select_nodes(nodes: list[str] | None = None):
+    if not nodes or nodes is None:
+        cmds.select(cl=True)
+    else:
+        cmds.select(*nodes)
 # endregion
 
 
