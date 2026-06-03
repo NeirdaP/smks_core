@@ -3,14 +3,14 @@ from .core.maths_utils import (position_to_matrix, get_matrix_from_position,
 from .core.nodes.attributes.connection_utils import (
     list_connections, get_output_connections_from_attribute,
     get_input_connections_from_attribute)
-from .core.nodes.attributes.utils import attribute_exists
+from .core.nodes.attributes.utils import attribute_exists, get_attribute_value
 from .core.nodes.attributes.validator_utils import (
     ensure_expected_multi_state, check_attribute)
 from .core.nodes.attributes_utils import get_vector3_scale_from_joint_radius
 from .core.nodes.dag.bounding_boxes import get_dimensions_from_transforms
 from .core.nodes.dag.colors.utils import extract_item_color
 from .core.nodes.dag.hierarchy import get_hierarchy_depth
-from .core.nodes.dag.shapes.utils import get_shapes
+from .core.nodes.dag.shapes.utils import get_shapes, get_shape
 from .core.nodes.dag.transforms.joint_utils import (get_joint_radius,
                                                     get_joint_side)
 from .core.nodes.dag.transforms.utils import (get_transform_rotate_order,
@@ -41,6 +41,7 @@ __all__ = ["attribute_exists",
            "ensure_expected_multi_state",
            "extract_item_color",
            "get_anims_controllers",
+           "get_attribute_value",
            "get_closest_axis",
            "get_curve_dict_from_transforms",
            "get_dimensions_from_transforms",
@@ -54,6 +55,7 @@ __all__ = ["attribute_exists",
            "get_input_connections_from_attribute",
            "get_output_connections_from_attribute",
            "get_shapes",
+           "get_shape",
            "get_short_name",
            "get_selected_deformables",
            "get_skin_cluster",

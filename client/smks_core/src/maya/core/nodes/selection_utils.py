@@ -181,11 +181,11 @@ def get_selected_items(item_type: str | MayaNode | list[str | MayaNode],
 
     return result
 
-def select_nodes(nodes: list[str] | None = None):
+def select_nodes(nodes: list[str] | None = None, replace: bool=True):
     if not nodes or nodes is None:
-        cmds.select(cl=True)
+        cmds.select(cl=True, replace=replace)
     else:
-        cmds.select(*nodes)
+        cmds.select(*nodes, replace=replace)
 # endregion
 
 

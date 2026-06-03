@@ -3,6 +3,8 @@ from .core.nodes.attributes import NewAttributeSettings
 from .core.nodes.attributes.attribute_types import MessageAttr
 from .core.nodes.attributes.enums import (RotateOrder, MayaAttributeType,
                                           CustomMayaAttributeType)
+from .core.nodes.attributes.new_attribute_settings_utils import (
+    normalize_attribute)
 from .core.nodes.constants import DEFAULT_NODES
 from .core.nodes.constraints.enums import WorldUpType
 from .core.nodes.dag.constants import MAYA_IDENTITY, DEFAULT_SCALE
@@ -41,6 +43,7 @@ __all__ = [
     "MayaShapeType",
     "MayaXform",
     "MirrorTuple",
+    "normalize_attribute",
     "NewAttributeSettings",
     "CustomMayaAttributeType",
     "OPTIONAL_INFLUENCE_ASSOCIATIONS",

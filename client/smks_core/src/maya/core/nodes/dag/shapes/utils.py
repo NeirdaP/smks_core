@@ -94,8 +94,10 @@ def get_shapes(transform: str, shape_type = None) -> list[str]:
     Returns:
         List of shapes.
     """
-    return cmds.listRelatives(transform, c=True, s=True, fullPath=True,
-                              type=shape_type)
+    kwargs = dict(c=True, s=True, fullPath=True)
+    if shape_type is not None:
+        kwargs["type"] = shape_type
+    return cmds.listRelatives(transform, **kwargs)
 
 
 def get_shape(transform: str, shape_type=None) -> str | None:
