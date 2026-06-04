@@ -28,7 +28,7 @@ from .core.nodes.dag.dag_node_utils import (create_joint,
                                             build_poly_msh_from_surface,
                                             build_group,
                                             dag_node)
-from .core.nodes.dag.xforms.joints import get_radius
+from .core.nodes.dag.xforms.joints import get_radius, disconnect_inverse_scales
 from .core.nodes.dag.xforms.utils import get_projected_position, set_limits
 from .core.nodes.dg.skin_clusters import update_dest_skin_cluster
 from .core.nodes.dg.utils import add_target_to_blend_matrix_node
@@ -73,6 +73,7 @@ __all__ = ["add_attr",
            "create_switch_attribute",
            "create_controller_shape",
            "dag_node",
+           "disconnect_inverse_scales",
            "duplicate_attribute",
            "ensure_group_exists",
            "geometry_constraint",

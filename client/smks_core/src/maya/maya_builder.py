@@ -1,9 +1,8 @@
 # Local Imports
 # Attributes
 from .core.nodes.attributes.add import add_separator
-from .core.nodes.attributes.connection_utils import (connect_attributes,
-                                                     connect_scales,
-                                                     disconnect_potentially_locked_attrs)
+from .core.nodes.attributes.connection_utils import (
+    connect_attributes, connect_scales, disconnect_potentially_locked_attrs)
 from .core.nodes.attributes.lock_utils import (lock_xform_attributes,
                                                ensure_attribute_is_unlocked,
                                                restore_attribute_lock_state,
@@ -52,9 +51,11 @@ from .core.nodes.utils import set_dag_nod_shape_color
 
 # Rigging
 from .rigging.curve_tools import copy_curve_shape
+from .rigging.volume_preservation import add_volume_preservation
 
 __all__ = ["add_model_attribute",
            "add_separator",
+           "add_volume_preservation",
            "aim_constraint",
            "connect_scales",
            "drive_local_matrix",
@@ -65,7 +66,6 @@ __all__ = ["add_model_attribute",
            "copy_color_settings",
            "copy_curve_shape",
            "drive_world_matrix",
-           "disconnect_inverse_scales",
            "disconnect_potentially_locked_attrs",
            "ensure_no_cycles",
            "ensure_attribute_exists",
@@ -101,5 +101,3 @@ __all__ = ["add_model_attribute",
            "store_reset_data_for_all_attributes",
            "unlock_item_xforms",
            ]
-
-from ..pymel.core.nodes.dag.xforms.joints import disconnect_inverse_scales

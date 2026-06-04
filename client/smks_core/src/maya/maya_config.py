@@ -7,7 +7,7 @@ from .naming_conventions.constants import ANIMATION_CONTROLLERS_SET
 from .rigging.actor_config import ActorizeMode
 from .rigging.constants import (CONTROLLER_WIDTH, DEFAULT_FK_SHAPE_PRESET,
                                 DEFAULT_TRANSFORM_TYPE, ALWAYS_DRAW_ON_TOP,
-                                MAYA_RGB_COLORS)
+                                MAYA_RGB_COLORS, FOLLOWER_CONTROLLER_WIDTH)
 
 __all__ = [
     "AnimTypes",
@@ -18,6 +18,7 @@ __all__ = [
     "DEFAULT_FK_CONTROLLER",
     "DEFAULT_FK_SHAPE_PRESET",
     "DEFAULT_TRANSFORM_TYPE",
+    "FOLLOWER_CONTROLLER_WIDTH",
     "MINIMUM_WIDTH",
     "MIN_RADIUS",
     "ActorizeMode",
