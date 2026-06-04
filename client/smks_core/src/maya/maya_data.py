@@ -20,7 +20,7 @@ from .core.nodes.dg.deformers.skin_clusters.enums import (SurfaceAssociation,
                                                           InfluenceAssociation,
                                                           SkinClusterArg)
 from .core.nodes.dg.enums import (MultiplyDivideOperation,
-                                  PlusMinusAverageOperation)
+                                  PlusMinusAverageOperation, OutsideLattice)
 from .core.nodes.dg.operation_nodes import get_node_type_from_operation
 from .core.nodes.enums import MayaNode
 from .core.nodes.rigging_enums import RigDagType
@@ -48,7 +48,9 @@ __all__ = [
     "normalize_attribute",
     "NewAttributeSettings",
     "CustomMayaAttributeType",
-    "OPTIONAL_INFLUENCE_ASSOCIATIONS", "RigDagType",
+    "OPTIONAL_INFLUENCE_ASSOCIATIONS",
+    "OutsideLattice",
+    "RigDagType",
     "RigDgType",
     "RigMode",
     "RotateOrder",
