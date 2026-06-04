@@ -97,3 +97,9 @@ class PlusMinusAverageOperation(Enum):
     SUM = 1
     SUBTRACT = 2
     AVERAGE = 3
+
+
+class OutsideLattice(Enum):
+    INSIDE = 0
+    ALL = 1
+    FALLOFF = 2

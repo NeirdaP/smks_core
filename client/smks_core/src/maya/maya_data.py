@@ -1,3 +1,4 @@
+from .core.defaults import DEFAULT_WORLD_UP_AXIS
 from .core.enums import MayaColorName, RigMode
 from .core.nodes.attributes import NewAttributeSettings
 from .core.nodes.attributes.attribute_types import MessageAttr
@@ -28,6 +29,7 @@ from .naming_conventions import MayaNamingConvention
 __all__ = [
     "DEFAULT_NODES",
     "DEFAULT_SCALE",
+    "DEFAULT_WORLD_UP_AXIS",
     "MultiplyDivideOperation",
     "PlusMinusAverageOperation",
     "get_node_type_from_operation",
@@ -46,8 +48,7 @@ __all__ = [
     "normalize_attribute",
     "NewAttributeSettings",
     "CustomMayaAttributeType",
-    "OPTIONAL_INFLUENCE_ASSOCIATIONS",
-    "RigDagType",
+    "OPTIONAL_INFLUENCE_ASSOCIATIONS", "RigDagType",
     "RigDgType",
     "RigMode",
     "RotateOrder",
