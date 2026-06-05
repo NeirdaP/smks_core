@@ -1,6 +1,6 @@
 # Local Imports
 # Attributes
-from .core.nodes.attributes.add import add_separator
+from .core.nodes.attributes.add import add_separator, add_attr
 from .core.nodes.attributes.connection_utils import (
     connect_attributes, connect_scales, disconnect_potentially_locked_attrs)
 from .core.nodes.attributes.lock_utils import (lock_xform_attributes,
@@ -9,7 +9,8 @@ from .core.nodes.attributes.lock_utils import (lock_xform_attributes,
                                                lock_item_xforms,
                                                unlock_item_xforms,
                                                restore_attrs_lock_state,
-                                               ensure_attrs_are_unlocked)
+                                               ensure_attrs_are_unlocked,
+                                               lock_attributes)
 from .core.nodes.attributes.new_attribute_settings_utils import (
     normalize_attribute)
 from .core.nodes.attributes.utils import (copy_attributes_values,
@@ -36,6 +37,8 @@ from .core.nodes.dag.transforms.utils import (
 # Dg
 from .core.nodes.dg.deformers.skin_clusters.utils import (
     set_curve_skin_weights_by_index)
+from .core.nodes.dg.display_layers import (ensure_display_layer_exists,
+                                           set_display_layer_color)
 # Hierarchy
 from .core.nodes.hierarchy_utils import parent_locked_transforms
 from .core.nodes.lock_utils import (restore_node_lock_states,
@@ -53,12 +56,14 @@ from .core.nodes.utils import set_dag_nod_shape_color
 from .rigging.curve_tools import copy_curve_shape
 from .rigging.volume_preservation import add_volume_preservation
 
-__all__ = ["add_model_attribute",
+__all__ = ["add_attr",
+           "add_model_attribute",
            "add_separator",
            "add_volume_preservation",
            "aim_constraint",
            "connect_scales",
            "drive_local_matrix",
+           "ensure_display_layer_exists",
            "point_constraint",
            "parent_constraint",
            "connect_attributes",
@@ -74,6 +79,7 @@ __all__ = ["add_model_attribute",
            "ensure_nodes_are_unlocked",
            "ensure_attrs_are_unlocked",
            "hide_joint_radius_attribute",
+           "lock_attributes",
            "lock_item_xforms",
            "lock_xform_attributes",
            "mirror_nurbs_curve",
@@ -92,6 +98,7 @@ __all__ = ["add_model_attribute",
            "set_curve_skin_weights_by_index",
            "set_joint_radius",
            "set_joint_draw_style",
+           "set_display_layer_color",
            "set_offset_parent_matrix",
            "set_transform_rotate_orders_display",
            "set_transform_visibility_display",

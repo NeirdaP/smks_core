@@ -26,6 +26,8 @@ from smks_core.src.smks_utils.maths import AXES
 from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.constants import (
     MULTI_ATTRIBUTE_TYPES, FORBIDDEN_ATTRIBUTE_TYPES, FORBIDDEN_DATA_TYPES)
+from smks_core.src.maya.core.nodes.naming.constants import (
+    GLOBAL_SCALE_ATTR_NAME, LINEUP_SIZE_ATTR_NAME)
 from smks_core.src.maya.core.nodes.attributes.lock_utils import (
     ensure_attribute_is_unlocked, restore_attribute_lock_state)
 from smks_core.src.maya.rigging.matrix_switch import get_enum
@@ -70,8 +72,7 @@ from smks_core.src.smks_utils.python.lists import compare_attribute_lists
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 
 # Local Relative Imports
-from .constants import (PM_NON_RESETABLE_ATTRIBUTE_TYPES,
-                        GLOBAL_SCALE_ATTR_NAME, LINEUP_SIZE_ATTR_NAME)
+from .constants import (PM_NON_RESETABLE_ATTRIBUTE_TYPES)
 
 
 def add_attr(maya_node: [str, Transform],
