@@ -2,13 +2,9 @@
 from maya import cmds
 
 # Core - Utils
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.python import check_type
 
 # Local Relative Imports
-from .dag.shapes.enums import MayaShapeType
-from .node_types import check_maya_type
-from .dag.transforms.enums import MayaXform
+from .dag.utils import get_shapes_from_transform
 
 
 def check_transform_has_no_shape(transform: str):
@@ -32,29 +28,3 @@ def check_transform_has_no_shape(transform: str):
     assert not relatives, (f'temporary transform new_curve_transform '
                            f'{transform} has unexpected '
                            f'relatives: {relatives}.')
-
-
-def delete_tmp_transform(tmp_transform_name: str):
-    check_type(tmp_transform_name, str, 'tmp_transform_name')
-    cmds.select(clear=True)
-    cmds.delete(tmp_transform_name)
-
-
-def get_shapes_from_transform(transform: str) -> list[str]:
-    return cmds.listRelatives(transform, c=True, shapes=True)
-
-
-def parent_shapes_to_transform(shapes: list[str], transform: str) -> list[str]:
-    check_maya_type(transform, [MayaXform.TRANSFORM, MayaXform.JOINT])
-    for shape in shapes:
-        check_maya_type(shape, list(MayaShapeType))
-
-    # Check
-    previous_shapes = cmds.listRelatives(transform, s=True, c=True)
-    if previous_shapes:
-        amount = len(previous_shapes)
-        LOGGER.debug(f'{transform=} currently has: {amount} shapes: '
-                    f'{previous_shapes=}')
-
-    cmds.select(clear=True)
-    return cmds.parent(shapes, transform, relative=True, s=True)

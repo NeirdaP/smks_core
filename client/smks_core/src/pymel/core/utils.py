@@ -62,9 +62,10 @@ from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.create import (
     disconnect_previous_skin_cluster, get_orig_shape_from_skin_cluster,
     connect_stored_connection_to_new_skin_cluster, delete_ghost_shape)
 
-from smks_core.src.maya.core.nodes.create import (parent_shapes_to_transform,
-                                                  check_transform_has_no_shape,
-                                                  delete_tmp_transform)
+from smks_core.src.maya.core.nodes.create import (check_transform_has_no_shape)
+from ...maya.core.nodes.dag.utils import (parent_shapes_to_transform,
+                                          delete_tmp_transform,
+                                          set_dag_nod_shape_color)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg.deformers.get import (
     get_deformer_weights)
@@ -89,7 +90,7 @@ from smks_core.src.maya.core.nodes.dag.shapes.utils import (
     get_shape_scale, delete_shapes_from_transform, get_shape_color,
     get_line_width, get_locator_scale_attributes)
 from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
-from smks_core.src.maya.core.nodes.utils import (connect_items, set_dag_nod_shape_color,
+from smks_core.src.maya.core.nodes.utils import (connect_items,
                                                  conform_shape_names)
 from smks_core.src.maya.core.nodes.dg.deformers.blendshape_utils import (
     get_weight_names_from_blendshape_node,

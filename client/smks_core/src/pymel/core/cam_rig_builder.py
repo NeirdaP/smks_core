@@ -25,7 +25,7 @@ from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.core.nodes.dag.object_sets import (
     add_items_to_object_set)
-from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
+from ...maya.core.nodes.dag.utils import set_dag_nod_shape_color
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)

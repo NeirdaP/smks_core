@@ -28,13 +28,18 @@ from .exceptions import MoreThanOneParentError
 def get_parent(dag_node: str) -> str | None:
     """Return given item's parent in maya hierarchy."""
     relatives = cmds.listRelatives(dag_node, parent=True)
-    if relatives:
-        if len(relatives) == 1:
-            return relatives[0]
-        raise MoreThanOneParentError(f'Expected only 1 parent, got: '
-                                     f'{relatives}')
-    else:
+    if not relatives:
         return None
+    if len(relatives) == 1:
+        return relatives[0]
+    raise MoreThanOneParentError(f'Expected only 1 parent, got: '
+                                 f'{relatives}')
+
+
+def get_children(transform: str, typ=None,
+                 all_descendants: bool=False) -> list[str]:
+    return cmds.listRelatives(transform, children=True, type=typ,
+                              allDescendents=all_descendants)
 
 
 def get_all_ancestors(node) -> list[str] | None:

@@ -30,15 +30,9 @@ from .attributes.constants import RO_ATTR
 from .attributes.lock_utils import (ensure_attrs_are_unlocked,
                                     restore_attrs_lock_state)
 from .attributes.validator_utils import is_connectable_attribute
-from .create import get_shapes_from_transform
-from .dag.transforms.enums import MayaXform
+from .dag.utils import get_shapes_from_transform, set_dag_nod_shape_color
 from .dag.hierarchy import add_null
-from .dag.shapes.color_utils import (set_color_index, check_color_format)
-from .dag.shapes.enums import MayaShapeType
-from .dag.shapes.utils import get_transform_shapes
 from .dag.transforms.utils import set_world_matrix
-from .exceptions import MayaNodeTypeError
-from .node_types import get_maya_type
 from .selection_utils import get_selected_transforms
 from .transform_utils import set_rotate_orders_display, get_world_matrix
 
@@ -163,51 +157,11 @@ def connect_items(item: str, controller: str, tolerance: float=0.0001):
     connect_transform_attributes(controller, item, channels=["t", "r", "s"])
 
 
-def get_shapes_from_node_type(node: str) -> list[str]:
-    """
-    Args:
-        node: maya node to get shapes from.
-
-    Returns:
-        List of shape names
-
-    Raises:
-        MayaNodeTypeError: if node is neither a transform nor a shape.
-        NoShapeError: if not shape target could be identified from node.
-    """
-    node_type = get_maya_type(node)
-
-    if node_type in (MayaXform.TRANSFORM, MayaXform.JOINT):
-        shapes = get_transform_shapes(node)
-    elif node_type in MayaShapeType:
-        shapes = [node]
-    else:
-        raise MayaNodeTypeError('Expected either a geometry transform or a '
-                                f'shape, got: {node_type}.')
-
-    if not shapes:
-        raise NoShapeError(f'Expected shapes from node {node}, got: {shapes}')
-    return shapes
-
-
 def get_connected_constraints(transform: str):
     check_type(transform, str)
     incoming_constraints = cmds.listConnections(
             transform, s=True, d=False, type='constraint') or []
     return list(set(incoming_constraints))
-
-
-def set_dag_nod_shape_color(item: str, color: int | Color):
-    color_targets = get_shapes_from_node_type(item)
-    for target in color_targets:
-        target_name = target
-        if isinstance(color, int):
-            set_color_index(target_name, color)
-        elif isinstance(color, Color):
-            set_color_rgb(target_name, color)
-        else:
-            raise ValueError('Expected either an int or a Color instance, '
-                             f'got: {color} of type: {type(color)}')
 
 
 def set_transforms_shapes_color(transforms: list[str], color: Color):
@@ -222,13 +176,6 @@ def set_shapes_color_on_selected_transforms(color):
     transforms = get_selected_transforms()
     for transform in transforms:
         set_dag_nod_shape_color(transform, color)
-
-
-def set_color_rgb(node: str, color: Color):
-    check_color_format(color)
-    cmds.setAttr(f'{node}.overrideEnabled', 1)
-    cmds.setAttr(f'{node}.overrideRGBColors', True)
-    cmds.setAttr(f'{node}.overrideColorRGB', *color.as_float)
 
 
 def is_referenced(maya_node: str) -> bool:

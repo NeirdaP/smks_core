@@ -5,7 +5,7 @@ from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.pymel.core.nodes.attributes.utils import (
     connect_attributes, get_output_connections)
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
+from smks_core.src.maya.core.nodes.dag.utils import set_dag_nod_shape_color
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import \
     ShapePreset
 from smks_core.src.pymel.core.nodes.dg.utils import create_add_double_linear

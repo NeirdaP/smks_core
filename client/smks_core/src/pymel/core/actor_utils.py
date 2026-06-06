@@ -9,7 +9,7 @@ from smks_core.src.pipe.kabaret.burrow.assets import get_asset, get_asset_name
 # Core - Maya
 from smks_core.src.maya.core.constants import DEFAULT_SIZE
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
-from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
+from ...maya.core.nodes.dag.utils import set_dag_nod_shape_color
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 
 from ...maya.core.decorators import undoable

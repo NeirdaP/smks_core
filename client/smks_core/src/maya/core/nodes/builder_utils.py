@@ -3,20 +3,16 @@ from __future__ import annotations
 from maya import cmds
 
 # Core - Utils
-from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.smks_utils.python import check_type
 
-# Core - Maya - Naming Conventions
+# Core - Maya
 from smks_core.src.maya.naming_conventions import (DefaultNames,
                                                    MayaNamingConvention,
                                                    DEFAULT_NAMING_CONVENTION)
-
-# Maya - Rigging
-from ..decorators import undoable
-from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE)
+from smks_core.src.maya.core.decorators import undoable
 from smks_core.src.maya.core.defaults import (DEFAULT_CONTROLLER,
                                               DEFAULT_AIM_AXIS,
                                               DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
@@ -24,30 +20,25 @@ from smks_core.src.maya.core.nodes.dag.constants import (DEFAULT_SCALE,
                                                          MAYA_IDENTITY)
 from smks_core.src.maya.core.maths_utils import (check_matrix_is_valid,
                                                  filter_fake_list_value)
+from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE)
 
 # Local Relative Imports
+from .attributes.enums import RotateOrder
 from .attributes.connection_utils import connect_attributes
-from .create import (get_shapes_from_transform, parent_shapes_to_transform,
-                     delete_tmp_transform)
-from .dag.shapes.constants import DEFAULT_LINE_WIDTH
 from .dag.shapes.nurbs_curves.presets import ShapePreset
-from .dag.shapes.nurbs_curves.presets.utils import get_shape_dicts
 from .dag.transforms.enums import MayaXform
 from .dag.shapes.enums import MayaShapeType
-from .naming.utils import resolve_shape_name
-from .node_types import get_maya_type
 from .dag.transforms.utils import set_transform_rotate_order, set_world_matrix
 from .dag.utils import (set_inverse_scale, validate_inputs, validate_transform,
-                        set_lib_curve_direction, scale_shapes,
-                        create_surface_shape)
+                        get_shapes_from_transform, create_shape,
+                        set_line_width)
 from .dg import MayaDgType
 from .enums import MayaNode
+from .node_types import get_maya_type
 from .rigging_enums import RigDagType
 from .type_utils import get_transform_type
-from .utils import set_dag_nod_shape_color
-from .validator_utils import get_valid_transform_type, get_valid_shape_type
-from .attributes.enums import RotateOrder
 from .transform_utils import get_world_matrix
+from .validator_utils import get_valid_transform_type, get_valid_shape_type
 
 
 def get_maya_item_type(item_type: MayaNode | RigDagType):
@@ -331,128 +322,10 @@ def dag_node(name: str='new_item#',
         return transform
 
 
-def create_curve_shape(shape_dict: dict,
-                       transform: str,
-                       shape_direction=DEFAULT_AIM_AXIS,
-                       scale=DEFAULT_SCALE,
-                       name: str='new_curve#',
-                       always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-                       line_width: float=DEFAULT_LINE_WIDTH,
-                       dry: bool=False) -> str:
-    """
-    Create a curve shape
-    Args:
-        shape_dict:
-        transform:
-        shape_direction:
-        scale:
-        name:
-        always_on_top:
-        line_width:
-        dry:
-
-    Returns:
-    """
-    shape_name = resolve_shape_name(name)
-
-    if dry:
-        return shape_name
-
-    _line_width = shape_dict.pop('lineWidth', None)  # remove lindWidth data
-    override_color = shape_dict.pop('overrideColor', None)
-    override_color_rgb = shape_dict.pop('overrideColorRGB', None)
-    override_rgb_colors = shape_dict.pop('overrideRGBColors', None)
-    override_enabled = shape_dict.pop('overrideEnabled', None)
-
-    tmp_transform_name = cmds.curve(name=f'{name}_tmp', **shape_dict)
-    set_lib_curve_direction(tmp_transform_name, shape_direction)
-    scale_shapes(tmp_transform_name, scale)
-    tmp_shapes = get_shapes_from_transform(tmp_transform_name)
-
-    shapes = parent_shapes_to_transform(tmp_shapes, transform)
-
-    delete_tmp_transform(tmp_transform_name)
-
-    assert len(shapes) == 1
-    shape = shapes[0]
-
-    if override_color:
-        set_dag_nod_shape_color(shape, override_color)
-    if override_color_rgb:
-        set_dag_nod_shape_color(shape, Color(*override_color_rgb))
-    if always_on_top:
-        # cmds.setAttr(f'{shape}.alwaysDrawOnTop', always_on_top)
-        set_draw_on_top(shape, always_on_top)
-    if line_width is not None:
-        # cmds.setAttr(f'{shape}.lineWidth', line_width)
-        set_line_width(shape, line_width)
-    return cmds.rename(shape, shape_name)  # return renamed shape.
-
-
-def set_draw_on_top(shape: str, state: bool):
-    cmds.setAttr(f'{shape}.alwaysDrawOnTop', state)
-
-
-def set_line_width(shape: str, value: float):
-    cmds.setAttr(f'{shape}.lineWidth', value)
-
 def set_shapes_line_width(transform: str, value: float):
     shapes = get_shapes_from_transform(transform)
     for shape in shapes:
         set_line_width(shape, value)
-
-
-def create_shape(shape_type: MayaShapeType,
-                 transform: str,
-                 shape_preset: ShapePreset=DEFAULT_CONTROLLER,
-                 shape_direction: Vector3=DEFAULT_AIM_AXIS,
-                 scale: Vector3=DEFAULT_SCALE,
-                 name='new_shape#',
-                 always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-                 line_width: float=DEFAULT_LINE_WIDTH,
-                 dry: bool=False) -> list[str]:
-
-    new_shape = None
-    new_shapes = []
-
-    if shape_type is MayaShapeType.NURBS_CURVE:
-        if not shape_preset:
-            raise ValueError(f"A shape preset is mandatory with '{shape_type}'"
-                             f" shape type.")
-        shape_dicts = get_shape_dicts(shape_preset)
-        if not shape_dicts:
-            raise NameError(f'No shape_dict were found from shape_preset name:'
-                            f' {shape_preset}')
-        for i, shape_dict in enumerate(shape_dicts):
-            shapes = create_curve_shape(shape_dict=shape_dict,
-                                        transform=f'{transform}',
-                                        shape_direction=shape_direction,
-                                        scale=scale,
-                                        always_on_top=always_on_top,
-                                        line_width=line_width,
-                                        name=f'{name}_{i + 1}',
-                                        dry=dry)
-            if dry:
-                new_shapes.append(shapes)
-            else:
-                pymel_shapes = cmds.ls(shapes, type=shape_type.value)
-                assert pymel_shapes, (f'Expected pymel_shapes, got: '
-                                      f'{pymel_shapes=}.')
-                new_shapes.extend(pymel_shapes)
-
-    else:
-        shape_name = f'{name}Shape'
-        if dry:
-            new_shapes.append(shape_name)
-        else:
-            new_shape = cmds.createNode(shape_type.value, p=transform,
-                                        name=shape_name)
-            new_shapes.append(new_shape)
-
-    if new_shape and shape_type is MayaShapeType.NURBS_SURFACE:
-        create_surface_shape(shape=new_shape, shape_preset=shape_preset,
-                             scale=scale)
-    return new_shapes
 
 
 def _normalize_uvs(

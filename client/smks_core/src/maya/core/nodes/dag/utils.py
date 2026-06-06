@@ -1,38 +1,44 @@
 # Maya
+from __future__ import annotations
+
 import pprint
 
 from maya import cmds, mel
 from maya.api import OpenMaya as om
 
 # Core - Exception
-from smks_core.src.exceptions import TransformError
+from smks_core.src.exceptions import TransformError, NoShapeError
 
 # Core - Utils
-from smks_core.src.smks_utils.colors import Color
+from smks_core.src.smks_utils.colors import Color, AxisColor
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.maths import Vector3
+from smks_core.src.smks_utils.maths import Vector3, AXES
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya - Defaults
 from smks_core.src.maya.core.defaults import (DEFAULT_AIM_AXIS,
                                               DEFAULT_UP_AXIS,
-                                              DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
+                                              DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
+                                              DEFAULT_CONTROLLER)
 
 # Core - Maya - Nodes
-from smks_core.src.maya.core.nodes.create import (get_shapes_from_transform,
-                                                  parent_shapes_to_transform,
-                                                  delete_tmp_transform)
 from smks_core.src.maya.core.nodes.naming.utils import resolve_shape_name
-from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
-
 
 # Core - Maya - Nodes
+from smks_core.src.maya.core.nodes.attributes import set_attribute
 from smks_core.src.maya.core.nodes.exceptions import MayaNodeTypeError
 from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.core.nodes.type_utils import get_node_type
+from smks_core.src.maya.core.nodes.node_types import (check_maya_type,
+                                                      get_maya_type)
 
 # Local Imports
+from .built_dag_node import BuiltDagNode
 from .constants import DEFAULT_SCALE
+from .shapes.color_utils import set_color_index, check_color_format
+from .shapes.nurbs_curves.presets import ShapePreset
+from .shapes.nurbs_curves.presets.utils import get_shape_dicts
+from .shapes.utils import get_transform_shapes
 from .transforms.enums import MayaXform
 from .shapes.constants import (SHAPE_TYPES, DEFORMABLE_TYPES, COMPONENT_NAMES,
                                DEFAULT_LINE_WIDTH)
@@ -314,7 +320,7 @@ def transform_point(obj_name: str, point, axis, translation_amount):
 def create_curve_shape(shape_dict: dict,
                        transform: str,
                        shape_direction=DEFAULT_AIM_AXIS,
-                       scale: Vector3=DEFAULT_SCALE,
+                       scale=DEFAULT_SCALE,
                        name: str='new_curve#',
                        always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
                        line_width: float=DEFAULT_LINE_WIDTH,
@@ -361,9 +367,178 @@ def create_curve_shape(shape_dict: dict,
     if override_color_rgb:
         set_dag_nod_shape_color(shape, Color(*override_color_rgb))
     if always_on_top:
-        cmds.setAttr(f'{shape}.alwaysDrawOnTop', always_on_top)
+        # cmds.setAttr(f'{shape}.alwaysDrawOnTop', always_on_top)
+        set_draw_on_top(shape, always_on_top)
     if line_width is not None:
-        cmds.setAttr(f'{shape}.lineWidth', line_width)
-
-    LOGGER.debug(f'Renaming {shape=} into {shape_name=}...')
+        # cmds.setAttr(f'{shape}.lineWidth', line_width)
+        set_line_width(shape, line_width)
     return cmds.rename(shape, shape_name)  # return renamed shape.
+
+
+def create_axes_locator_shape(transform: str,
+                              scale: Vector3=DEFAULT_SCALE,
+                              dry: bool=False) -> BuiltDagNode:
+    """
+    Create and parent a triple coloured locator shape to given transform
+    Args:
+        transform: transform that will be the parent of the new shapes.
+        scale: scale value
+        dry: Set to True to only return shape names without creating them.
+        Defaults to False.
+
+    Returns:
+        new shapes
+    """
+    new_shapes = []
+    for axis in AXES:
+        name = f'{transform}_{axis}'
+
+        result = create_shape(shape_type=MayaShapeType.LOCATOR,
+                              transform=transform, scale=scale,
+                              name=name, dry=dry)
+        if len(result.shapes) > 1:
+            raise IndexError(f'Expected only one new_axis_shape, got '
+                             f'{result.shapes=}.')
+        new_shape = result.shapes[0]
+
+        if not dry:
+            set_attribute(new_shape, "localScale", Vector3(0, 0, 0))
+            set_attribute(new_shape, f"localScale{axis.upper()}", 1)
+            color = AxisColor[axis.upper()].value
+            set_dag_nod_shape_color(new_shape, color)
+        new_shapes.append(new_shape)
+    return BuiltDagNode(transform=transform, shapes=new_shapes)
+
+
+def get_shapes_from_transform(transform: str) -> list[str]:
+    return cmds.listRelatives(transform, c=True, shapes=True)
+
+
+def parent_shapes_to_transform(shapes: list[str], transform: str) -> list[str]:
+    check_maya_type(transform, [MayaXform.TRANSFORM, MayaXform.JOINT])
+    for shape in shapes:
+        check_maya_type(shape, list(MayaShapeType))
+
+    # Check
+    previous_shapes = cmds.listRelatives(transform, s=True, c=True)
+    if previous_shapes:
+        amount = len(previous_shapes)
+        LOGGER.debug(f'{transform=} currently has: {amount} shapes: '
+                    f'{previous_shapes=}')
+
+    cmds.select(clear=True)
+    return cmds.parent(shapes, transform, relative=True, s=True)
+
+
+def delete_tmp_transform(tmp_transform_name: str):
+    check_type(tmp_transform_name, str, 'tmp_transform_name')
+    cmds.select(clear=True)
+    cmds.delete(tmp_transform_name)
+
+
+def create_shape(shape_type: MayaShapeType,
+                 transform: str,
+                 shape_preset: ShapePreset=DEFAULT_CONTROLLER,
+                 shape_direction: Vector3=DEFAULT_AIM_AXIS,
+                 scale: Vector3=DEFAULT_SCALE,
+                 name='new_shape#',
+                 always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
+                 line_width: float=DEFAULT_LINE_WIDTH,
+                 dry: bool=False) -> BuiltDagNode:
+
+    new_shape = None
+    new_shapes = []
+
+    if shape_type is MayaShapeType.NURBS_CURVE:
+        if not shape_preset:
+            raise ValueError(f"A shape preset is mandatory with '{shape_type}'"
+                             f" shape type.")
+        shape_dicts = get_shape_dicts(shape_preset)
+        if not shape_dicts:
+            raise NameError(f'No shape_dict were found from shape_preset name:'
+                            f' {shape_preset}')
+        for i, shape_dict in enumerate(shape_dicts):
+            shapes = create_curve_shape(shape_dict=shape_dict,
+                                        transform=transform,
+                                        shape_direction=shape_direction,
+                                        scale=scale,
+                                        always_on_top=always_on_top,
+                                        line_width=line_width,
+                                        name=f'{name}_{i + 1}',
+                                        dry=dry)
+            if dry:
+                new_shapes.append(shapes)
+            else:
+                pymel_shapes = cmds.ls(shapes, type=shape_type.value)
+                assert pymel_shapes, (f'Expected pymel_shapes, got: '
+                                      f'{pymel_shapes=}.')
+                new_shapes.extend(pymel_shapes)
+
+    else:
+        shape_name = f'{name}Shape'
+        if dry:
+            new_shapes.append(shape_name)
+        else:
+            new_shape = cmds.createNode(shape_type.value, p=transform,
+                                        name=shape_name)
+            new_shapes.append(new_shape)
+
+    if new_shape and shape_type is MayaShapeType.NURBS_SURFACE:
+        create_surface_shape(shape=new_shape, shape_preset=shape_preset,
+                             scale=scale)
+    return BuiltDagNode(transform=transform, shapes=new_shapes)
+
+
+def get_shapes_from_node_type(node: str) -> list[str]:
+    """
+    Args:
+        node: maya node to get shapes from.
+
+    Returns:
+        List of shape names
+
+    Raises:
+        MayaNodeTypeError: if node is neither a transform nor a shape.
+        NoShapeError: if not shape target could be identified from node.
+    """
+    node_type = get_maya_type(node)
+
+    if node_type in (MayaXform.TRANSFORM, MayaXform.JOINT):
+        shapes = get_transform_shapes(node)
+    elif node_type in MayaShapeType:
+        shapes = [node]
+    else:
+        raise MayaNodeTypeError('Expected either a geometry transform or a '
+                                f'shape, got: {node_type}.')
+
+    if not shapes:
+        raise NoShapeError(f'Expected shapes from node {node}, got: {shapes}')
+    return shapes
+
+
+def set_dag_nod_shape_color(item: str, color: int | Color):
+    color_targets = get_shapes_from_node_type(item)
+    for target in color_targets:
+        target_name = target
+        if isinstance(color, int):
+            set_color_index(target_name, color)
+        elif isinstance(color, Color):
+            set_color_rgb(target_name, color)
+        else:
+            raise ValueError('Expected either an int or a Color instance, '
+                             f'got: {color} of type: {type(color)}')
+
+
+def set_color_rgb(node: str, color: Color):
+    check_color_format(color)
+    cmds.setAttr(f'{node}.overrideEnabled', 1)
+    cmds.setAttr(f'{node}.overrideRGBColors', True)
+    cmds.setAttr(f'{node}.overrideColorRGB', *color.as_float)
+
+
+def set_draw_on_top(shape: str, state: bool):
+    cmds.setAttr(f'{shape}.alwaysDrawOnTop', state)
+
+
+def set_line_width(shape: str, value: float):
+    cmds.setAttr(f'{shape}.lineWidth', value)

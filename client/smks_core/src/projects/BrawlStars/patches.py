@@ -15,7 +15,7 @@ from smks_core.src.maya.naming_conventions.constants import (
 
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.constraints.utils import remove_constraints
-from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
+from smks_core.src.maya.core.nodes.dag.utils import set_dag_nod_shape_color
 from smks_core.src.pymel.core.utils import (create_controller,
                                             get_dimensions)
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node

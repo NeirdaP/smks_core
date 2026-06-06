@@ -1,7 +1,7 @@
 from maya import cmds
 import pymel.core as pm
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
+from smks_core.src.maya.core.nodes.dag.utils import set_dag_nod_shape_color
 
 
 def create_item(item_type=None, name='', transform_reference=None,

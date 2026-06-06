@@ -26,12 +26,12 @@ from smks_core.src.maya.core.nodes.dag.shapes.convert_geometries import (
     convert_nurbs_to_poly)
 from smks_core.src.maya.core.nodes.exceptions import MayaNodeNameError
 from smks_core.src.maya.core.nodes.type_utils import (get_shape_type)
-from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
 
 from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
 from smks_core.src.maya.core.nodes.attributes.utils import set_joint_radius
 from smks_core.src.maya.core.nodes.dag.utils import (validate_inputs,
-                                                     create_curve_shape)
+                                                     create_curve_shape,
+                                                     set_dag_nod_shape_color)
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     DEFAULT_LINE_WIDTH)

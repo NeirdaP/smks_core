@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 # Core - Maya
 from ...maya.core.decorators import undoable
 from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
-from smks_core.src.maya.core.nodes.utils import set_dag_nod_shape_color
+from ...maya.core.nodes.dag.utils import set_dag_nod_shape_color
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from ...maya.core.nodes.constraints.utils import remove_constraints

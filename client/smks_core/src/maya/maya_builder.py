@@ -19,7 +19,8 @@ from .core.nodes.attributes.utils import (copy_attributes_values,
                                           set_attribute, set_attr_value_and_dv,
                                           store_reset_data_for_all_attributes,
                                           set_joint_radius,
-                                          hide_joint_radius_attribute)
+                                          hide_joint_radius_attribute,
+                                          set_potentially_locked_attribute)
 # Constraints
 from .core.nodes.constraint_utils import drive_local_matrix, drive_world_matrix
 from .core.nodes.constraints.utils import (aim_constraint, point_constraint,
@@ -34,6 +35,8 @@ from .core.nodes.dag.transforms.utils import (
     set_transform_rotate_orders_display, set_transform_visibility_display,
     set_world_matrix, set_world_position, set_offset_parent_matrix,
     reset_local_transform)
+from .core.nodes.dag.utils import (create_axes_locator_shape,
+                                   set_dag_nod_shape_color)
 # Dg
 from .core.nodes.dg.deformers.skin_clusters.utils import (
     set_curve_skin_weights_by_index)
@@ -50,7 +53,6 @@ from .core.nodes.scene_utils import ensure_node_exists, ensure_no_cycles
 # Transform
 from .core.nodes.transform_utils import parent_dag_nodes
 # Utils
-from .core.nodes.utils import set_dag_nod_shape_color
 
 # Rigging
 from .rigging.curve_tools import copy_curve_shape
@@ -62,6 +64,7 @@ __all__ = ["add_attr",
            "add_volume_preservation",
            "aim_constraint",
            "connect_scales",
+           "create_axes_locator_shape",
            "drive_local_matrix",
            "ensure_display_layer_exists",
            "point_constraint",
@@ -94,12 +97,13 @@ __all__ = ["add_attr",
            "restore_attrs_lock_state",
            "set_attribute",
            "set_attr_value_and_dv",
-           "set_dag_nod_shape_color",
            "set_curve_skin_weights_by_index",
+           "set_dag_nod_shape_color",
            "set_joint_radius",
            "set_joint_draw_style",
            "set_display_layer_color",
            "set_offset_parent_matrix",
+           "set_potentially_locked_attribute",
            "set_transform_rotate_orders_display",
            "set_transform_visibility_display",
            "set_world_matrix",
