@@ -1,3 +1,4 @@
+"""semantic grouping for everything related to query/read operations"""
 from .core.maths_utils import (position_to_matrix, get_matrix_from_position,
                                get_lines_intersection_point)
 from .core.nodes.attributes.connection_utils import (
@@ -28,8 +29,7 @@ from .core.nodes.dg.deformers.skin_clusters.utils import get_skin_cluster
 from .core.nodes.naming.utils import (get_short_name,
                                       remove_namespaces_from_maya_name)
 from .core.nodes.selection_utils import get_selected_deformables, select_nodes
-from .core.nodes.transform_utils import (check_item_matrix,
-                                         get_world_matrix,
+from .core.nodes.transform_utils import (check_item_matrix, get_world_matrix,
                                          check_matrices_are_identical)
 from .core.utils import get_closest_axis
 from .rigging.script_curve import get_curve_dict_from_transforms

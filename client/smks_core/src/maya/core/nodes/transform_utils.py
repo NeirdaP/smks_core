@@ -91,23 +91,28 @@ def check_item_matrix(item: str, ref_matrix: list[float]) -> True:
 
 
 def check_matrices_are_identical(item_a: str, item_b: str):
+    """
+
+    Args:
+        item_a:
+        item_b:
+
+    Raises:
+        ValueError: If item_a and item_b have different world matrices.
+    """
     matrix_a = get_world_matrix(item_a)
     matrix_b = get_world_matrix(item_b)
     errors = 0
     for i, (a, b) in enumerate(zip(matrix_a, matrix_b)):
-        LOGGER.error(f"{i}: {a}, {b}")
         if not isclose(a, b):
-            LOGGER.error(f"[!] {i}: {a} != {b}")
+            print(f"[!] {i}: {a} != {b}")
             errors += 1
         else:
-            LOGGER.info(f"[+] {i}: {a} == {b}")
+            print(f"[+] {i}: {a} == {b}")
     if errors:
-        LOGGER.error(f"[!] {item_a=} & {item_b=} have different world "
+        raise ValueError(f"[!] {item_a=} & {item_b=} have different world "
                      f"matrices")
-        return False
-    else:
-        LOGGER.info(f"[+] {item_a=} & {item_b=} have similar world matrices")
-        return True
+    LOGGER.info(f"[+] {item_a=} & {item_b=} have similar world matrices")
 
 
 def parent_dag_nodes(child: str, parent: str):

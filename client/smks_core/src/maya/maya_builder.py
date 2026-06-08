@@ -1,5 +1,7 @@
+"""semantic grouping for everything related to mutation/build operations"""
+
 # Local Imports
-# Attributes
+#  Attributes
 from .core.nodes.attributes.add import add_separator, add_attr
 from .core.nodes.attributes.connection_utils import (
     connect_attributes, connect_scales, disconnect_potentially_locked_attrs)
@@ -20,7 +22,7 @@ from .core.nodes.attributes.utils import (copy_attributes_values,
                                           store_reset_data_for_all_attributes,
                                           set_joint_radius,
                                           hide_joint_radius_attribute)
-# Constraints
+#  Constraints
 from .core.nodes.constraint_utils import drive_local_matrix, drive_world_matrix
 from .core.nodes.constraints.utils import (aim_constraint, point_constraint,
                                            parent_constraint)
@@ -36,24 +38,22 @@ from .core.nodes.dag.transforms.utils import (
     reset_local_transform)
 from .core.nodes.dag.utils import (create_axes_locator_shape,
                                    set_dag_nod_shape_color)
-# Dg
+#  Dg
 from .core.nodes.dg.deformers.skin_clusters.utils import (
     set_curve_skin_weights_by_index)
 from .core.nodes.dg.display_layers import (ensure_display_layer_exists,
                                            set_display_layer_color)
-# Hierarchy
+#  Hierarchy
 from .core.nodes.hierarchy_utils import parent_locked_transforms
 from .core.nodes.lock_utils import (restore_node_lock_states,
                                     ensure_nodes_are_unlocked)
-# Naming
+#  Naming
 from .core.nodes.naming.utils import resolve_shape_name
-# Scene
+#  Scene
 from .core.nodes.scene_utils import ensure_node_exists, ensure_no_cycles
-# Transform
+#  Transform
 from .core.nodes.transform_utils import parent_dag_nodes
-# Utils
-
-# Rigging
+#  Rigging
 from .rigging.curve_tools import copy_curve_shape
 from .rigging.volume_preservation import add_volume_preservation
 

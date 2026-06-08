@@ -18,6 +18,7 @@ from smks_core.src.exceptions import MissingResetAttributeError
 
 # Core - Maya
 from smks_core.src.maya.core.maths_utils import filter_fake_list_value
+from smks_core.src.maya.core.constants import SIDE_TO_COLOR
 from smks_core.src.maya.core.nodes.lock_utils import (restore_node_lock_state,
                                                       ensure_node_is_unlocked)
 from smks_core.src.maya.rigging.reset_attributes import DV_TABLE
@@ -33,7 +34,6 @@ from .new_attribute_settings import NewAttributeSettings
 from .attribute_types import StringAttr
 from .reset_utils import get_stored_reset_attr_data
 from .validator_utils import check_attribute, is_attribute
-from ...constants import SIDE_TO_COLOR
 
 
 def get_node_attrs(node: str, ignore_parents_for_multi=False,
@@ -312,6 +312,7 @@ def set_potentially_locked_attribute(node: str, attribute: str, value: Any):
 def set_attribute(node: str, attribute: str, value: Any, lock: bool = False):
     full_attr = Attribute(str(node), attribute)
     previous_lock = unlock_attr(full_attr)
+
     try:
         if isinstance(value, SideName):
             cmds.setAttr(full_attr, SIDE_TO_COLOR[value])

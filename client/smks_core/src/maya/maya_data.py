@@ -1,3 +1,6 @@
+"""Semantic grouping for pure data related objects."""
+
+# Relative Imports
 from .core.defaults import DEFAULT_WORLD_UP_AXIS
 from .core.enums import MayaColorName, RigMode
 from .core.nodes.attributes import NewAttributeSettings
