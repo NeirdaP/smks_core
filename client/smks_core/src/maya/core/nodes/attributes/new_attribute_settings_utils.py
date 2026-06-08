@@ -9,11 +9,9 @@ def normalize_attribute(attribute: str | NewAttributeSettings) -> str:
     string, extracting the long name (.ln) if a NewAttributeSettings object is
     passed.
     """
-    if isinstance(attribute, NewAttributeSettings):
-        return attribute.ln
-
     if isinstance(attribute, str):
         return attribute
-
+    elif isinstance(attribute, NewAttributeSettings):
+        return attribute.ln
     raise TypeError(f"Expected either str or NewAttributeSettings, got: "
                     f"{attribute} of type: {type(attribute).__name__}.")

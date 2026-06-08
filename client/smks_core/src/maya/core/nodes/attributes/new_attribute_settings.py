@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 
 from smks_core.src.maya.core.nodes.attributes.enums import AttributeType
 
@@ -22,20 +22,6 @@ class NewAttributeSettings:
     channel_box: bool = False
     multi: bool = False
     attribute_type: AttributeType=None
-
-    # def get_add_attr_kwargs(self) -> dict:
-    #     """Returns only the non-None values for cmds.addAttr."""
-    #     # Standard dataclass to dict conversion
-    #     full_dict = asdict(self)
-    #
-    #     exclude = [
-    #         'ln', 'attribute_type',
-    #         # 'lock', 'channel_box'
-    #     ]
-    #
-    #     # Filter out None and internal names if necessary
-    #     return {k: v for k, v in full_dict.items()
-    #             if v is not None and k not in exclude}
 
     def get_add_attr_kwargs(self) -> dict:
         import dataclasses

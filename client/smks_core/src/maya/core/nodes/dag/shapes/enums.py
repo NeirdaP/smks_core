@@ -4,15 +4,15 @@ from smks_core.src.maya.core.nodes.enums import MayaNode
 
 
 class MayaShapeType(MayaNode):
-    NURBS_CURVE = 'nurbsCurve'
-    NURBS_SURFACE = 'nurbsSurface'
-    MESH = 'mesh'
-    LATTICE = 'lattice'
-    LOCATOR = 'locator'
-    CAMERA = 'camera'
-    FOLLICLE = 'follicle'
-    DEFORM_SQUASH = 'deformSquash'
-    DEFORM_BEND = 'deformBend'
+    NURBS_CURVE: str = 'nurbsCurve'
+    NURBS_SURFACE: str = 'nurbsSurface'
+    MESH: str = 'mesh'
+    LATTICE: str = 'lattice'
+    LOCATOR: str = 'locator'
+    CAMERA: str = 'camera'
+    FOLLICLE: str = 'follicle'
+    DEFORM_SQUASH: str = 'deformSquash'
+    DEFORM_BEND: str = 'deformBend'
 
 
 class MayaFilterExpand(Enum):

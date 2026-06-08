@@ -1,12 +1,14 @@
 # Maya
 import traceback
+from math import isclose
 
 from maya import cmds
 
 # Core - Utils
 from smks_core.src.smks_utils.files import clean_dict
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
-from smks_core.src.smks_utils.maths import similar_float_lists, AXES
+from smks_core.src.smks_utils.maths import (similar_float_lists, AXES,
+                                            compare_list_values)
 from smks_core.src.smks_utils.python import check_type
 from .attributes import set_attribute
 
@@ -91,7 +93,21 @@ def check_item_matrix(item: str, ref_matrix: list[float]) -> True:
 def check_matrices_are_identical(item_a: str, item_b: str):
     matrix_a = get_world_matrix(item_a)
     matrix_b = get_world_matrix(item_b)
-    compare_matrices(matrix_a, matrix_b)
+    errors = 0
+    for i, (a, b) in enumerate(zip(matrix_a, matrix_b)):
+        LOGGER.error(f"{i}: {a}, {b}")
+        if not isclose(a, b):
+            LOGGER.error(f"[!] {i}: {a} != {b}")
+            errors += 1
+        else:
+            LOGGER.info(f"[+] {i}: {a} == {b}")
+    if errors:
+        LOGGER.error(f"[!] {item_a=} & {item_b=} have different world "
+                     f"matrices")
+        return False
+    else:
+        LOGGER.info(f"[+] {item_a=} & {item_b=} have similar world matrices")
+        return True
 
 
 def parent_dag_nodes(child: str, parent: str):

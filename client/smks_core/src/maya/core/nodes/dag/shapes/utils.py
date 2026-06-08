@@ -84,7 +84,16 @@ def is_intermediate(shape: str) -> bool:
     return cmds.getAttr(f"{shape}.intermediateObject")
 
 
-def get_shapes(transform: str, shape_type = None) -> list[str]:
+def normalize_shape_type(shape_type: str | MayaShapeType) -> str:
+    if isinstance(shape_type, str):
+        return shape_type
+    elif isinstance(shape_type, MayaShapeType):
+        return shape_type.value
+    raise TypeError(f"Unsupported {shape_type=}.")
+
+
+def get_shapes(transform: str,
+               shape_type: str | MayaShapeType = None) -> list[str]:
     """
 
     Args:
@@ -96,7 +105,7 @@ def get_shapes(transform: str, shape_type = None) -> list[str]:
     """
     kwargs = dict(c=True, s=True, fullPath=True)
     if shape_type is not None:
-        kwargs["type"] = shape_type
+        kwargs["type"] = normalize_shape_type(shape_type)
     return cmds.listRelatives(transform, **kwargs)
 
 

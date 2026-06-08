@@ -25,6 +25,7 @@ from smks_core.src.maya.rigging.reset_attributes import DV_TABLE
 # Local
 from .add import add_attr
 from .constants import NON_RESETABLE_ATTRIBUTE_TYPES
+from .data_format import Attribute
 from .enums import MayaAttributeType, AttributeType
 from .lock_utils import (unlock_attr, lock_attr, ensure_attribute_is_unlocked,
                          restore_attribute_lock_state)
@@ -32,6 +33,7 @@ from .new_attribute_settings import NewAttributeSettings
 from .attribute_types import StringAttr
 from .reset_utils import get_stored_reset_attr_data
 from .validator_utils import check_attribute, is_attribute
+from ...constants import SIDE_TO_COLOR
 
 
 def get_node_attrs(node: str, ignore_parents_for_multi=False,
@@ -307,19 +309,25 @@ def set_potentially_locked_attribute(node: str, attribute: str, value: Any):
     lock_attr(full_attr, lock)
 
 
-def set_attribute(node: str, attribute: str, value: Any):
-    attr = f"{node}.{attribute}"
-    attr_type = cmds.getAttr(attr, type=True)
-
-    if attr_type == MayaAttributeType.STRING.value:
-        cmds.setAttr(attr, value, type=MayaAttributeType.STRING.value)
-    elif attr_type == MayaAttributeType.MATRIX.value:
-        cmds.setAttr(attr, *value, type=MayaAttributeType.MATRIX.value)
-    else:
-        try:
-            cmds.setAttr(attr, value)
-        except RuntimeError:
-            cmds.setAttr(attr, *value)
+def set_attribute(node: str, attribute: str, value: Any, lock: bool = False):
+    full_attr = Attribute(str(node), attribute)
+    previous_lock = unlock_attr(full_attr)
+    try:
+        if isinstance(value, SideName):
+            cmds.setAttr(full_attr, SIDE_TO_COLOR[value])
+        elif isinstance(value, str):
+            cmds.setAttr(full_attr, value, type=MayaAttributeType.STRING.value)
+        elif isinstance(value, om.MMatrix):
+            cmds.setAttr(full_attr, *value, type=MayaAttributeType.MATRIX.value)
+        elif isinstance(value, (list, tuple)) and len(value) == 16:
+            cmds.setAttr(full_attr, *value, type=MayaAttributeType.MATRIX.value)
+        else:
+            try:
+                cmds.setAttr(full_attr, value)
+            except (RuntimeError, TypeError):
+                cmds.setAttr(full_attr, *value)
+    finally:
+        cmds.setAttr(full_attr, lock=lock or previous_lock)
 
 
 def get_node_notes(node: str, attr: str="notes") -> str:
@@ -409,7 +417,7 @@ def get_typed_value(attribute: str):
     return value
 
 
-def get_attribute_value(attribute: str):
+def get_attribute_value(attribute: str | Attribute):
     """
     Args:
         attribute:
@@ -417,7 +425,7 @@ def get_attribute_value(attribute: str):
     Returns:
         Filtered value
     """
-    value = cmds.getAttr(attribute)
+    value = cmds.getAttr(str(attribute))
     return filter_fake_list_value(value)
 
 

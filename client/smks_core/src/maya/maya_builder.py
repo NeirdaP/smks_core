@@ -19,8 +19,7 @@ from .core.nodes.attributes.utils import (copy_attributes_values,
                                           set_attribute, set_attr_value_and_dv,
                                           store_reset_data_for_all_attributes,
                                           set_joint_radius,
-                                          hide_joint_radius_attribute,
-                                          set_potentially_locked_attribute)
+                                          hide_joint_radius_attribute)
 # Constraints
 from .core.nodes.constraint_utils import drive_local_matrix, drive_world_matrix
 from .core.nodes.constraints.utils import (aim_constraint, point_constraint,
@@ -103,7 +102,6 @@ __all__ = ["add_attr",
            "set_joint_draw_style",
            "set_display_layer_color",
            "set_offset_parent_matrix",
-           "set_potentially_locked_attribute",
            "set_transform_rotate_orders_display",
            "set_transform_visibility_display",
            "set_world_matrix",

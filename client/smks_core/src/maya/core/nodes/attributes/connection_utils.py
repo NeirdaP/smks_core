@@ -25,6 +25,7 @@ def split_attr(attr: str):
     Return a list containing single children attributes from any given
     attr example: 'xxx.rotate' --> [xxx.rotateX, xxx.rotateY, xxx.rotateZ].
     """
+    attr = str(attr)
     LOGGER.debug(f'attr: {attr}')
 
     object_name = attr.split('.')[0]

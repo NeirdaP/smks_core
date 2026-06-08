@@ -78,3 +78,25 @@ def get_valid_shape_type(shape_type, rig_dag_type) -> MayaShapeType:
     if shape_type:
         check_type(shape_type, MayaShapeType, 'shape_type')
     return shape_type
+
+
+def node_exists_and_unique(name: str) -> bool:
+    """Returns True only if exactly one node matches the given name."""
+    try:
+        om2.MSelectionList().add(name)
+        return True
+    except RuntimeError:
+        return False
+
+
+def node_status(name: str) -> str:
+    """Returns 'unique', 'missing', or 'ambiguous'."""
+    try:
+        sel = om2.MSelectionList()
+        sel.add(name)
+        return "unique"
+    except RuntimeError as e:
+        msg = str(e)
+        if "More than one" in msg or "multiple" in msg.lower():
+            return "ambiguous"
+        return "missing"
