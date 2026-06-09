@@ -35,7 +35,7 @@ from .core.nodes.dag.transforms.local_rotation_axes import show_local_axes
 from .core.nodes.dag.transforms.utils import (
     set_transform_rotate_orders_display, set_transform_visibility_display,
     set_world_matrix, set_world_position, set_offset_parent_matrix,
-    reset_local_transform)
+    reset_local_transform, set_world_rotation)
 from .core.nodes.dag.utils import (create_axes_locator_shape,
                                    set_dag_nod_shape_color)
 #  Dg
@@ -106,6 +106,7 @@ __all__ = ["add_attr",
            "set_transform_visibility_display",
            "set_world_matrix",
            "set_world_position",
+           "set_world_rotation",
            "show_local_axes",
            "store_reset_data_for_all_attributes",
            "unlock_item_xforms",

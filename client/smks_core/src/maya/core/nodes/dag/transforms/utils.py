@@ -91,6 +91,15 @@ def set_world_position(transform_name: str, position: Vector3):
     cmds.xform(transform_name, ws=True, translation=position)
 
 
+def set_world_rotation(transform_name: str, rotation: Vector3):
+    """
+    Args:
+        transform_name: name of the transform node to apply the matrix to.
+        rotation: vector 3.
+    """
+    cmds.xform(transform_name, ws=True, rotation=rotation)
+
+
 def get_all_transforms():
     """
     Get all transforms
