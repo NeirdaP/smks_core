@@ -295,26 +295,14 @@ def get_locator_scale_attributes(shape: str) -> list[str]:
     return locator_scale_attributes
 
 
-def mirror_nurbs_curve(source_shape, dest_shape):
-    sel = om.MSelectionList()
-    sel.add(source_shape)
-    sel.add(dest_shape)
-    source_dag = sel.getDagPath(0)
-    dest_dag = sel.getDagPath(1)
+def mirror_nurbs_curve(source_shape: str, dest_shape: str):
+    cmds.connectAttr(f'{source_shape}.local', f'{dest_shape}.create', force=True)
+    cmds.disconnectAttr(f'{source_shape}.local', f'{dest_shape}.create')
 
-    source_fn = om.MFnNurbsCurve(source_dag)
-    dest_fn = om.MFnNurbsCurve(dest_dag)
-
-    cmds.connectAttr(f'{source_shape}.worldSpace[0]', f'{dest_shape}.create', force=True)
-
-    for i in range(source_fn.numCVs):
-        pos = source_fn.cvPosition(i, om.MSpace.kWorld)
-        mirror_pos = om.MPoint(-pos.x, pos.y, pos.z)
-        dest_fn.setCVPosition(i, mirror_pos, om.MSpace.kWorld)
-
-    dest_fn.updateCurve()
-    cmds.refresh()
-    cmds.disconnectAttr(f'{source_shape}.worldSpace[0]', f'{dest_shape}.create')
+    cvs = cmds.ls(f'{source_shape}.cv[*]', flatten=True)
+    for i, _ in enumerate(cvs):
+        x, y, z = cmds.xform(f'{source_shape}.cv[{i}]', q=True, ws=True, t=True)
+        cmds.xform(f'{dest_shape}.cv[{i}]', ws=True, t=(-x, y, z))
 
 
 def set_smooth_level(shape, smooth_level):

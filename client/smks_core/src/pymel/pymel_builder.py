@@ -2,6 +2,7 @@
 from .core.animation_utils import get_parent_anim
 from .core.attributes_utils import duplicate_attribute
 from .core.build_pymel_dag_node import BuiltPymelDagNode
+from .core.change_shape import set_items_shape_data
 from .core.deformer_utils import add_non_linear
 from .core.nodes.attributes.utils import (add_model_attribute, hide_item,
                                           add_attr, create_switch_attribute,
@@ -93,5 +94,6 @@ __all__ = ["add_attr",
            "set_limits",
            "show_items",
            "skin_geometry",
+           "set_items_shape_data",
            "update_dest_skin_cluster",
            ]

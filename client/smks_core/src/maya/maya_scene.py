@@ -13,6 +13,7 @@ from .core.nodes.dag.bounding_boxes import get_dimensions_from_transforms
 from .core.nodes.dag.colors.utils import extract_item_color
 from .core.nodes.dag.hierarchy import (get_hierarchy_depth, get_parent,
                                        get_children)
+from .core.nodes.dag.shapes.nurbs import get_curve_scripts
 from .core.nodes.dag.shapes.utils import get_shapes, get_shape
 from .core.nodes.dag.transforms.joint_utils import (get_joint_radius,
                                                     get_joint_side)
@@ -46,6 +47,7 @@ __all__ = ["attribute_exists",
            "get_attribute_value",
            "get_closest_axis",
            "get_curve_dict_from_transforms",
+           "get_curve_scripts",
            "get_dimensions_from_transforms",
            "get_distance_between_items",
            "get_children",
