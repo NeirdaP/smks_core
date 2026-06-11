@@ -2,16 +2,19 @@ from __future__ import annotations
 
 # Maya
 from maya import cmds
+import maya.api.OpenMaya as om
 
-from smks_core.src.exceptions import NoShapeError, TooManyShapesError
+from smks_core.src.exceptions import TooManyShapesError
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, print_list
 from smks_core.src.smks_utils.maths import AXES
 
+# Core - Maya
+from smks_core.src.maya.core.decorators import undoable
+
 # Local Relative Imports
 from .constants import DEFORMABLE_TYPES
 from .enums import MayaShapeType
-
 
 
 def display_shape(item: str, state=False) -> bool:
@@ -290,3 +293,74 @@ def get_locator_scale_attributes(shape: str) -> list[str]:
             if cmds.getAttr(scale_attribute) > 0:
                 locator_scale_attributes.append(scale_attribute)
     return locator_scale_attributes
+
+
+def mirror_nurbs_curve(source_shape, dest_shape):
+    sel = om.MSelectionList()
+    sel.add(source_shape)
+    sel.add(dest_shape)
+    source_dag = sel.getDagPath(0)
+    dest_dag = sel.getDagPath(1)
+
+    source_fn = om.MFnNurbsCurve(source_dag)
+    dest_fn = om.MFnNurbsCurve(dest_dag)
+
+    cmds.connectAttr(f'{source_shape}.worldSpace[0]', f'{dest_shape}.create', force=True)
+
+    for i in range(source_fn.numCVs):
+        pos = source_fn.cvPosition(i, om.MSpace.kWorld)
+        mirror_pos = om.MPoint(-pos.x, pos.y, pos.z)
+        dest_fn.setCVPosition(i, mirror_pos, om.MSpace.kWorld)
+
+    dest_fn.updateCurve()
+    cmds.refresh()
+    cmds.disconnectAttr(f'{source_shape}.worldSpace[0]', f'{dest_shape}.create')
+
+
+def set_smooth_level(shape, smooth_level):
+    """Set smooth level."""
+    smooth_level = min(smooth_level, 3)
+    sub_shapes = cmds.ls(shape, sn=True) or []
+    for sub_shape in sub_shapes:
+        if cmds.objExists(sub_shape):
+            cmds.setAttr(f'{sub_shape}.smoothLevel', smooth_level)
+
+
+def optimize_smooth(items):
+    """Optimize smooth."""
+    if not items:
+        return
+
+    for item in items:
+        if cmds.objectType(item) == "transform":
+            shapes = cmds.listRelatives(item, children=True, shapes=True) or []
+        else:
+            shapes = [item]
+
+        for shape in shapes:
+            if cmds.objectType(shape) == "mesh":
+                set_smooth_level(shape, 1)
+
+
+def add_locator_shape(item):
+    """Add a locator shape to the given item (should be a transform)."""
+    locator = cmds.spaceLocator()[0]
+    locator_shape = cmds.listRelatives(locator, shapes=True)[0]
+
+    new_name = f'{item}_loc_shape'
+    locator_shape = cmds.rename(locator_shape, new_name)
+    cmds.parent(locator_shape, item, r=True, s=True)
+    cmds.delete(locator)
+    return True
+
+
+@undoable
+def add_locator_shape_to_items(items=None):
+    """If no items are provided, then the current selection will be used."""
+    if not items:
+        items = cmds.ls(sl=True)
+
+    for item in items:
+        add_locator_shape(item)
+    cmds.select(items, replace=True)
+    return True

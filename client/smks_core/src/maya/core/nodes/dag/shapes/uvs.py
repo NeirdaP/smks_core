@@ -1,33 +1,14 @@
-
-# Pymel
-import pymel.core as pm
-from pymel.api.plugins import Transform
+# Maya
+from maya import cmds, mel
 
 # Core
-from smks_core.src.exceptions import (NoShapeError,
-                                      TooManyShapesError)
+from smks_core.src.exceptions import NoShapeError, TooManyShapesError
+
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, Indent, print_list
 
-
-
-class SampleSpaceEnum:
-    WORLD = 0
-    LOCAL = 1
-    UV = 3
-    COMPONENT = 4
-    TOPOLOGY = 5
-
-
-SAMPLE_SPACE_LABELS = ('world',
-                       'local',
-                       '_DEPRECATED_',
-                       'uv',
-                       'component',
-                       'topology')
-
-
-TRANSFER_UVS_LABELS = ('None', 'Single', 'All')
+# Local Imports
+from .enums import SampleSpaceEnum
 
 
 def get_sorted_shapes_dict(item, shape_type='all') -> list:
@@ -44,13 +25,17 @@ def get_sorted_shapes_dict(item, shape_type='all') -> list:
         raise RuntimeError(
             "shape_type must be one the following valid_types: {}".format(
                 valid_shape_types))
-    shapes = pm.listRelatives(
-        item, shapes=True, noIntermediate=False, fullPath=True)
-    deformed_shapes = pm.listRelatives(
-        item, shapes=True, noIntermediate=True, fullPath=True)
+
+    shapes = cmds.listRelatives(item, shapes=True, noIntermediate=False,
+                                fullPath=True) or []
+    deformed_shapes = cmds.listRelatives(item, shapes=True,
+                                         noIntermediate=True,
+                                         fullPath=True) or []
+    deformed_set = set(deformed_shapes)
+
     returned_shapes = []
     for shape in shapes:
-        if shape in deformed_shapes:
+        if shape in deformed_set:
             if shape_type in ('deformed', 'all'):
                 returned_shapes.append(shape)
         else:
@@ -138,9 +123,9 @@ def set_intermediate_state(shape, state):
         intermediate_attr.set(state)
 
 
-def transfer_shape_uvs(source_shape: pm.nt.Mesh, destination_shape: pm.nt.Mesh,
+def transfer_shape_uvs(source_shape: str, destination_shape: str,
                        transfer_uvs: int=1,
-                       sample_space: int=SampleSpaceEnum.WORLD,
+                       sample_space: int= SampleSpaceEnum.WORLD,
                        delete_history: bool=True,
                        default_uv_channel: str='UVChannel_1',
                        relock: bool=False):
@@ -162,23 +147,25 @@ def transfer_shape_uvs(source_shape: pm.nt.Mesh, destination_shape: pm.nt.Mesh,
     """
     ind = Indent(0)
 
-    if not isinstance(source_shape, pm.nt.Mesh):
+    if cmds.objectType(source_shape) != 'mesh':
         raise TypeError(f'Expected source_shape of type Mesh, got '
-                        f'{type(source_shape)}.')
-    if not isinstance(destination_shape, pm.nt.Mesh):
+                        f'{cmds.objectType(source_shape)}.')
+    if cmds.objectType(destination_shape) != 'mesh':
         raise TypeError(f'Expected destination_shape of type Mesh, got '
-                        f'{type(destination_shape)}.')
+                        f'{cmds.objectType(destination_shape)}.')
 
-    destination_shape_intermediate_state = \
-        destination_shape.intermediateObject.get()
+    destination_shape_intermediate_state = cmds.getAttr(
+            f'{destination_shape}.intermediateObject')
     if destination_shape_intermediate_state:
-        destination_shape.intermediateObject.set(False)
+        cmds.setAttr(f'{destination_shape}.intermediateObject',
+                     False)
 
-    destination_shape_lock_state = pm.lockNode(destination_shape, query=True)[0]
+    destination_shape_lock_state = cmds.lockNode(destination_shape,
+                                                 query=True)[0]
     if destination_shape_lock_state:
         LOGGER.warning(f'{ind.nt(4)}{destination_shape} is locked. '
                        f'Unlocking it...')
-        pm.lockNode(destination_shape, lock=False)
+        cmds.lockNode(destination_shape, lock=False)
 
     kwargs = {'transferPositions': 0,
               'transferNormals': 0,
@@ -190,21 +177,19 @@ def transfer_shape_uvs(source_shape: pm.nt.Mesh, destination_shape: pm.nt.Mesh,
               'searchMethod': 3,
               'flipUVs': 0,
               'colorBorders': 1}
-    transfer_node = pm.transferAttributes(source_shape, destination_shape,
-                                          **kwargs)
+    cmds.transferAttributes(source_shape, destination_shape, **kwargs)
+
     if delete_history:
-        pm.delete(destination_shape, ch=True)
+        cmds.delete(destination_shape, ch=True)
 
-    # re-set shape states back to normal
     if destination_shape_intermediate_state:
-        destination_shape.intermediateObject.set(
-            destination_shape_intermediate_state)
+        cmds.setAttr(f'{destination_shape}.intermediateObject',
+                     destination_shape_intermediate_state)
 
-    # re-lock
     if destination_shape_lock_state:
-        pm.lockNode(destination_shape, lock=destination_shape_lock_state)
+        cmds.lockNode(destination_shape, lock=destination_shape_lock_state)
 
 
-def layout_uvs(mshs: list[Transform]):
-    pm.select(mshs)
-    pm.runtime.LayoutUV()
+def layout_uvs(mshs: list):
+    cmds.select(mshs)
+    mel.eval('LayoutUV')

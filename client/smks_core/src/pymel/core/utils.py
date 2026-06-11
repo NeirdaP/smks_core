@@ -66,7 +66,8 @@ from smks_core.src.maya.core.nodes.create import (check_transform_has_no_shape)
 from ...maya.core.nodes.dag.utils import (parent_shapes_to_transform,
                                           delete_tmp_transform,
                                           set_dag_nod_shape_color)
-from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dag.shapes.enums import (MayaShapeType,
+                                                            SampleSpaceEnum)
 from smks_core.src.maya.core.nodes.dg.deformers.get import (
     get_deformer_weights)
 from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.config import (
@@ -115,7 +116,7 @@ from smks_core.src.maya.core.nodes.dag.hierarchy import (
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     DEFAULT_LINE_WIDTH, DEFAULT_MAYA_SHAPE_SUFFIX)
 from smks_core.src.maya.core.nodes.dag.shapes.uvs import (
-    get_sorted_shapes_dict, SampleSpaceEnum, get_intermediate_states,
+    get_sorted_shapes_dict, get_intermediate_states,
     set_intermediate_state, transfer_shape_uvs)
 
 # Core - Maya - Naming

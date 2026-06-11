@@ -29,7 +29,7 @@ from .core.nodes.constraints.utils import (aim_constraint, point_constraint,
 # Dag
 from .core.nodes.dag.hierarchy import parent_maya_nodes
 from .core.nodes.dag.shapes.color_utils import copy_color_settings
-from .core.nodes.dag.shapes.tools import mirror_nurbs_curve
+from .core.nodes.dag.shapes.utils import mirror_nurbs_curve
 from .core.nodes.dag.transforms.joint_utils import set_joint_draw_style
 from .core.nodes.dag.transforms.local_rotation_axes import show_local_axes
 from .core.nodes.dag.transforms.utils import (
@@ -83,9 +83,7 @@ __all__ = ["add_attr",
            "hide_joint_radius_attribute",
            "lock_attributes",
            "lock_item_xforms",
-           "lock_xform_attributes",
-           "mirror_nurbs_curve",
-           "normalize_attribute",
+           "lock_xform_attributes", "normalize_attribute",
            "parent_locked_transforms",
            "parent_maya_nodes",
            "parent_dag_nodes",

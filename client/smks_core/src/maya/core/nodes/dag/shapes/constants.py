@@ -28,3 +28,10 @@ TYPED_OPTIONAL_SHAPE_TYPES = (None, ) + TYPED_SHAPE_TYPES
 
 SHAPE_TYPES = tuple(_.value for _ in TYPED_SHAPE_TYPES)
 OPTIONAL_SHAPE_TYPES = ('none', ) + SHAPE_TYPES
+SAMPLE_SPACE_LABELS = ('world',
+                       'local',
+                       '_DEPRECATED_',
+                       'uv',
+                       'component',
+                       'topology')
+TRANSFER_UVS_LABELS = ('None', 'Single', 'All')

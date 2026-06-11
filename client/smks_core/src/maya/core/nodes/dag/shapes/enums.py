@@ -49,3 +49,11 @@ class MayaFilterExpand(Enum):
     POLYGON_VERTEX_FACE = 70
     NURBS_SURFACE_FACE = 72
     SUBDIVISION_MESH_UVS = 73
+
+
+class SampleSpaceEnum:
+    WORLD = 0
+    LOCAL = 1
+    UV = 3
+    COMPONENT = 4
+    TOPOLOGY = 5
