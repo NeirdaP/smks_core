@@ -4,7 +4,7 @@
 from .core.defaults import DEFAULT_WORLD_UP_AXIS
 from .core.enums import MayaColorName, RigMode
 from .core.nodes.attributes import NewAttributeSettings
-from .core.nodes.attributes.attribute_types import MessageAttr
+from .core.nodes.attributes.attribute_types import MessageAttr, StringAttr
 from .core.nodes.attributes.enums import (RotateOrder, MayaAttributeType,
                                           CustomMayaAttributeType)
 from .core.nodes.attributes.new_attribute_settings_utils import (
@@ -45,6 +45,7 @@ __all__ = [
     "MayaNamingConvention",
     "MayaNode",
     "MessageAttr",
+    "StringAttr",
     "MayaShapeType",
     "MayaXform",
     "MirrorTuple",
