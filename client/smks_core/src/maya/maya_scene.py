@@ -1,4 +1,5 @@
 """semantic grouping for everything related to query/read operations"""
+from .core.file_utils import get_scene_full_path
 from .core.maths_utils import (position_to_matrix, get_matrix_from_position,
                                get_lines_intersection_point)
 from .core.nodes.attributes.connection_utils import (
@@ -65,6 +66,7 @@ __all__ = ["attribute_exists",
            "get_short_name",
            "get_selected_deformables",
            "get_skin_cluster",
+           "get_scene_full_path",
            "get_typed_value",
            "get_transform_rotate_order",
            "get_vector3_scale_from_joint_radius",

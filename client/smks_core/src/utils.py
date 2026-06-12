@@ -93,15 +93,3 @@ def get_root_data_directory_from_user() -> Path:
     asset_data_directory = file_dialog(file_mode=FileMode.DIR_NAME,
                                        starting_directory=scene_path)
     return _validate_root_data_directory(asset_data_directory)
-
-
-def compute_export_basename():
-    import os
-    from maya import cmds
-
-    file_path = cmds.file(q=True, sn=True)
-    if not file_path:
-        asset_name = 'NewScene'
-    else:
-        asset_name = os.path.basename(file_path).split('.')[0]
-    return asset_name

@@ -39,6 +39,9 @@ class NoPipeDataDirectoryError(PipeException): pass
 class NoPipeRootDataDirectoryError(PipeException): pass
 
 
+class NoAutomaticRootDataDirectoryError(PipeException): pass
+
+
 class NoPipeTaskIndexError(PipeException): pass
 
 

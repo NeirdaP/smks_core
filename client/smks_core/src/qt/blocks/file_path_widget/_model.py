@@ -18,8 +18,7 @@ from smks_core.src.pipe import (
 
 # Core - Files
 from smks_core.src.utils import get_latest_data_file_path
-from smks_core.src.smks_utils.files import (
-    get_latest_file_path_from_directory)
+from smks_core.src.smks_utils.files import get_latest_file_path_from_directory
 
 
 class _FilePathModel:

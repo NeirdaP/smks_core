@@ -137,8 +137,8 @@ def get_maya_path(windows_file_path):
     return maya_path
 
 
-def get_scene_full_path() -> str:
-    return cmds.file(query=True, sceneName=True)
+def get_scene_full_path() -> Path:
+    return Path(cmds.file(query=True, sceneName=True))
 
 
 def get_default_file_path(asset_data_directory, scene_type: DataType,
@@ -233,3 +233,12 @@ def _check_imported_nodes(imported_nodes: list):
         raise RuntimeError('Nothing was imported')
     if len(imported_nodes) > 2:
         raise RuntimeError('More than 2 nodes have been imported')
+
+
+def compute_export_basename():
+    file_path = cmds.file(q=True, sn=True)
+    if not file_path:
+        asset_name = 'NewScene'
+    else:
+        asset_name = os.path.basename(file_path).split('.')[0]
+    return asset_name

@@ -93,7 +93,7 @@ def get_item_side(item):
 def get_asset_name():
     scene_path = get_scene_full_path()
     LOGGER.debug('scene_path: {}'.format(scene_path))
-    scene_path_parts = split_maya_path(scene_path)
+    scene_path_parts = split_maya_path(str(scene_path))
     LOGGER.debug('scene_path_parts: {}'.format(scene_path_parts))
     file_name = scene_path_parts[-1]
     file_name_parts = file_name.split('_')

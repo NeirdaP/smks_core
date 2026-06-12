@@ -309,7 +309,8 @@ def set_potentially_locked_attribute(node: str, attribute: str, value: Any):
     lock_attr(full_attr, lock)
 
 
-def set_attribute(node: str, attribute: str, value: Any, lock: bool = False):
+def set_attribute(node: str, attribute: str | NewAttributeSettings,
+                  value: Any, lock: bool =False):
     full_attr = Attribute(str(node), attribute)
     previous_lock = unlock_attr(full_attr)
 
