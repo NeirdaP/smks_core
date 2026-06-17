@@ -114,10 +114,8 @@ def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
                        shape_preset=DEFAULT_SHAPE_PRESET,
                        aim_target_position=(),
                        up_target_position=(), local_axis:bool=True,
-                       name='placed_item#',
+                       name: str | None=None,
                        naming_convention=DEFAULT_NAMING_CONVENTION,
-                       item_type=DEFAULT_TRANSFORM_TYPE,
-                       # suffix='',
                        ) -> BuiltPymelDagNode:
     """
 
@@ -129,9 +127,8 @@ def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
         aim_target_position:
         up_target_position:
         local_axis:
-        name:
+        name: Optional. Defaults to 'placed_item#'.
         naming_convention:
-        item_type:
 
     Returns:
 
@@ -147,7 +144,10 @@ def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
     # Get Center from atomic_components
     center = get_pivots_center(atomic_components)
 
-    item_name = naming_convention.compute_name(name, item_type)
+    if name is None:
+        name = 'placed_item#'
+
+    item_name = naming_convention.compute_name(name, transform_type)
 
     # Create Placed Item
     placed_item = create_item_at_center(center=center,
@@ -159,7 +159,7 @@ def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
                                         name=item_name)
 
     if transform_type is MayaXform.JOINT:
-        # Set radius joint's from given item's bouding box
+        # Set radius joint's from given item's bounding box
         # str_atomic_components = [str(_) for _ in atomic_components]
         # bbox = cmds.xform(
         #     str_atomic_components, q=True, ws=True, boundingBox=True)
@@ -193,8 +193,7 @@ def create_placed_items(items: list,
                         up_axis: Vector3=DEFAULT_UP_AXIS,
                         mirror_plane: Vector3=DEFAULT_MIRROR_PLANE,
                         min_size: float=0.001,
-                        naming_convention=DEFAULT_NAMING_CONVENTION,
-                        item_type=DEFAULT_TRANSFORM_TYPE):
+                        naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     Args:
         items:
@@ -211,7 +210,6 @@ def create_placed_items(items: list,
         mirror_plane:
         min_size:
         naming_convention:
-        item_type:
 
     Returns:
 
@@ -265,7 +263,6 @@ def create_placed_items(items: list,
                         local_axis=True,
                         name=f'tmp_up_{n}_loc',
                         naming_convention=naming_convention,
-                        item_type=item_type,
                     )
                     up_object = result.transform
                     LOGGER.info(f'Orienting up_object: {up_object}')
@@ -289,8 +286,7 @@ def create_placed_items(items: list,
                                          up_target_position=up_target_position,
                                          local_axis=local_axis,
                                          name=f'{name}_{i + 1}',
-                                         naming_convention=naming_convention,
-                                         item_type=item_type)
+                                         naming_convention=naming_convention)
         placed_item = result.transform
         radius = size if size else min_size
         radii.append(radius)

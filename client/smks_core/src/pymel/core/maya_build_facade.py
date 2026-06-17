@@ -353,8 +353,6 @@ class MayaBuildFacade:
                 auto_parent=self.auto_parent,
                 local_axis=self.auto_show_local_axes,
                 name=base_name,
-                item_type=self._get_item_type(),
-                # suffix=self.suffix,
                 mirror_plane=self.mirror_plane,
                 naming_convention=self.ui_naming_convention, )
 
