@@ -51,7 +51,6 @@ def get_max_distance(points_list: list[Vector3]) -> float:
         The max distance found between two points in the given points_list
         using brute force O(n^2)
     """
-    LOGGER.info(f'Getting max distance from {len(points_list)} points_list')
     max_val = float(0)
     max_range = len(points_list)
     for i in range(max_range):
@@ -59,9 +58,6 @@ def get_max_distance(points_list: list[Vector3]) -> float:
             distance = get_distance_between_positions(points_list[i],
                                                       points_list[j])
             max_val = distance if distance > max_val else max_val
-            LOGGER.debug(f'max_val is now {max_val}')
-
-    LOGGER.info(f'Final max_val: {max_val}')
     return max_val
 
 

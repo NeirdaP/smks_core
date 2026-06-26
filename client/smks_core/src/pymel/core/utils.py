@@ -389,17 +389,9 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
         if replace_shape:
             pm.delete(shapes)
 
-    if color_indexes:
-        for _ in color_indexes:
-            LOGGER.info(f'{get_(2)}- {_}')
-    else:
-        LOGGER.info('No color_indexes could be found from shapes.')
-
     size = DEFAULT_SIZE
     if sizes:
         size = max(sizes)
-    else:
-        LOGGER.debug('No sizes could be found from shapes.')
     # ---------------------------------------------------------------------
 
     # store line width ---------------------------------------------------
@@ -418,7 +410,13 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
 
     ref_size = max(ref_sizes)
 
-    if ref_size and size > ref_size:
+    # Only auto-resize when smart_resize is requested AND we measured a real
+    # reference size from the shapes being replaced. Without this guard the
+    # block always fires (sizes is empty -> size == DEFAULT_SIZE == 1.0) and
+    # rescales any sub-unit shape up to 1.0 about the world origin, which
+    # offsets off-origin controllers. A plain import/update must keep the
+    # shape exactly as authored.
+    if smart_resize and sizes and ref_size and size > ref_size:
         scale = get_shape_scale(size, ref_size, scale)
 
     # Parent ref_shapes ---------------------------------------------------
@@ -456,7 +454,6 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
     for item in items:
         # item_short_name = item.split('|')[-1]
         shape_dicts = shape_data.get(item.nodeName(), None)
-        LOGGER.info(f'{shape_dicts=}')
         if shape_dicts:
             found_shape_data += 1
             # shape_amount = len(shape_dicts)
@@ -468,9 +465,6 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
             add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=True,
                                     scale=(1, 1, 1), smart_resize=False)
             pm.delete(ref_shape_item)
-
-    LOGGER.debug(f'Found {found_shape_data}/{len(items)} shape data.')
-
 
 def get_deformers_weights(item):
     """
